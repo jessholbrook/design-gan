@@ -14,9 +14,10 @@ primary_region = "iad"
   internal_port = 8080
   force_https = true
   auto_start_machines = true
-  # Keep the machine running so in-progress runs don't get killed mid-loop.
-  auto_stop_machines = "off"
-  min_machines_running = 1
+  # Sleep when idle to save cost. A run with no one watching can be stopped
+  # mid-loop; the startup sweep then marks it errored.
+  auto_stop_machines = "stop"
+  min_machines_running = 0
 
 [[mounts]]
   # The deployed volume is named `data` — `fly launch` auto-renamed it from
