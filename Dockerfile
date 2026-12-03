@@ -13,8 +13,12 @@ COPY pyproject.toml README.md ./
 COPY src ./src
 
 # Install the project, then Chromium + its Linux deps. `--with-deps` pulls in
-# the apt packages the browser needs (fonts, libnss, etc.).
-RUN pip install --upgrade pip \
+# the apt packages the browser needs (fonts, libnss, etc.). Playwright's
+# bundled Node driver needs libatomic1 before it can run at all, so install
+# that first.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libatomic1 \
+ && pip install --upgrade pip \
  && pip install . \
  && python -m playwright install --with-deps chromium \
  && apt-get clean \
