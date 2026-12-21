@@ -9,7 +9,7 @@ Last updated: 2026-08-30
 - Verified implementation commit: `48b317dde3f708591b3dd025f2d2da1dde5f9e65`
 - Working tree at handoff: clean and synchronized with `origin/main`
 - GitHub CI and Pages deployment for the handoff commit: passing
-- Public showcase: <https://jessholbrook.github.io/design-gan/>
+- Public showcase: <https://designgan.com/>
 - Live application: <https://design-gan.fly.dev/>
 - Fly app: `design-gan`, machine version 8, region `iad`, persistent volume mounted at `/data`
 

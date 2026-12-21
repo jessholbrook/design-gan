@@ -3,7 +3,7 @@
 **Describe a website. Watch AI build, test, and refine it.**
 
 [Live application](https://design-gan.fly.dev/) ·
-[Interactive showcase](https://jessholbrook.github.io/design-gan/) ·
+[Interactive showcase](https://designgan.com/) ·
 [Technical roadmap](docs/roadmap.md)
 
 Design-GAN explores whether an automated loop can improve a working website
@@ -241,6 +241,10 @@ viewer, as inline progressive enhancement — it still reads fine with JS off).
 Hand-edit the file directly; commit; GitHub Pages publishes in a minute at
 `https://<you>.github.io/design-gan/`. On GitHub, enable it under
 **Settings → Pages → Deploy from branch → `main` / `/docs`**.
+
+This repository's showcase is served at <https://designgan.com/>. The domain is
+set by [`docs/CNAME`](docs/CNAME), with DNS managed at Squarespace. If you fork
+the project, delete that file or replace it with your own domain.
 
 ## Tests
 
