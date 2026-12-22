@@ -427,6 +427,7 @@
     }
     .live-comparison figure { margin: 0; min-width: 0; }
     .live-comparison .viewer-shot { margin-top: 0; }
+    .live-comparison img { height: auto; }
     .live-comparison figcaption { font-size: 14px; color: var(--muted); }
     .snapshot-date { margin-top: 16px; font-size: 14px; color: var(--muted); }
     @media (max-width: 600px) {
@@ -487,28 +488,28 @@
       <div class="actions">
         <a class="btn primary" href="https://design-gan.fly.dev/">Try the live app &rarr;</a>
         <a class="btn" href="https://github.com/jessholbrook/design-gan">View on GitHub</a>
-        <a class="btn" href="#live-run">See the verified live run</a>
+        <a class="btn" href="#live-run">See the run we got wrong</a>
       </div>
 
       <div class="stats">
         <div class="stat">
-          <div class="stat-label">Live run #7 · before</div>
-          <div class="stat-value">0 / 10</div>
+          <div class="stat-label">First reported</div>
+          <div class="stat-value">0 &rarr; 10</div>
         </div>
         <div class="stat">
-          <div class="stat-label">After one revision</div>
+          <div class="stat-label">Re-measured · version 1</div>
           <div class="stat-value good">10 / 10</div>
         </div>
         <div class="stat">
-          <div class="stat-label">Final holdout</div>
-          <div class="stat-value good">100%</div>
+          <div class="stat-label">Re-measured · version 2</div>
+          <div class="stat-value good">10 / 10</div>
         </div>
         <div class="stat">
-          <div class="stat-label">Promotion</div>
-          <div class="stat-value good">passed</div>
+          <div class="stat-label">Task gain</div>
+          <div class="stat-value">none</div>
         </div>
       </div>
-      <p class="snapshot-date">Verified September 7, 2026 · automated browser-task results, not human conversion gains.</p>
+      <p class="snapshot-date">Corrected December 22, 2026 · the original 0/10 was a bug in our evaluator, not in the page. <a href="#live-run">What happened &darr;</a></p>
     </section>
 
     <section id="the-idea">
@@ -603,49 +604,65 @@
     </section>
 
     <section id="live-run">
-      <h2>A verified run on the live app</h2>
-      <p class="lead">A weekend walking-tour landing page, with a working booking dialog.</p>
+      <h2>Correction: the run we got wrong</h2>
+      <p class="lead">We reported that one revision took a page from 0/10 to 10/10. It didn't. The first version already worked.</p>
       <p>
         On September 7, 2026, <a href="https://design-gan.fly.dev/runs/7">live Run #7</a>
-        completed two iterations without a runtime error. The first candidate
-        passed none of the ten development trials: activating &ldquo;Book a
-        Walk&rdquo; produced no observable response. After feedback, iteration 2
-        passed all five pointer trials and all five keyboard trials.
+        built a landing page for a weekend walking tour. The evaluator recorded
+        that &ldquo;Book a Walk&rdquo; did nothing in version 1 (0/10) and worked in
+        version 2 (10/10). This page presented that as the loop's headline result.
       </p>
       <p>
-        The revision cleared accessibility, runtime-correctness, and artifact
-        guardrails and was promoted for a statistically significant task-score
-        improvement. It then scored 100% on the final holdout and became the
-        selected design. The run recorded $0.82 in API cost, rounded from
-        $0.818647. Its &ldquo;exhausted&rdquo; status means it reached the configured
-        two-iteration limit, not that it errored.
+        In fact, version 1's button opened its booking dialog every time. The
+        evaluator looked for a change in the page's text, and version 1 kept its
+        closed dialog in the page at zero opacity. The browser counted that
+        invisible text as already present, so when the dialog faded in, nothing
+        seemed to change. Version 2 hid the dialog a different way, and the same
+        check passed.
+      </p>
+      <p>
+        We fixed the evaluator to track what is actually visible and replayed both
+        saved pages on December 22, 2026. Each passed 10/10 development trials
+        and 10/10 holdout trials. Under the corrected evaluator, the revision
+        shows no task improvement.
+      </p>
+      <p>
+        Version 2 did fix something the tests never measured. In version 1,
+        keyboard users could tab into the invisible booking form. In version 2
+        they can't. The AI critic had also scored version 1 at 90 out of 100 for
+        usability while the evaluator scored it 0. That disagreement was a
+        warning sign, and nothing in the system flagged it.
+      </p>
+      <p>
+        The live app still shows the scores as originally recorded, because run
+        history is never rewritten. The run cost $0.82.
       </p>
       <div class="live-comparison">
         <figure>
           <a href="https://design-gan.fly.dev/runs/7/iters/1/site">
             <img class="viewer-shot" src="images/live-run-7-iter-1.png" loading="lazy"
                  width="1280" height="800"
-                 alt="First generated walking-tour page, whose booking action failed all ten development trials." />
+                 alt="Version 1 of the generated walking-tour page, with a Book a Walk button." />
           </a>
-          <figcaption>Iteration 1: 0/10 tasks passed. Visual polish alone did not make the booking action work.</figcaption>
+          <figcaption>Version 1: recorded as 0/10, re-measured at 10/10. The booking dialog always opened.</figcaption>
         </figure>
         <figure>
           <a href="https://design-gan.fly.dev/runs/7/iters/2/site">
             <img class="viewer-shot" src="images/live-run-7-iter-2.png" loading="lazy"
                  width="1280" height="800"
-                 alt="Revised walking-tour page with clearer pricing and a booking action that passed all ten development trials." />
+                 alt="Version 2 of the walking-tour page, with clearer pricing and a Book a Walk button." />
           </a>
-          <figcaption>Iteration 2: 10/10 tasks passed, all promotion guardrails cleared, and the final holdout passed.</figcaption>
+          <figcaption>Version 2: 10/10 in both measurements. It also keeps the closed booking form out of the keyboard tab order.</figcaption>
         </figure>
       </div>
       <p class="shot-caption">
         Original browser-rendered screenshots from live Run #7. The walking-tour
         business, offers, and social-proof claims are generated demo content,
-        not verified real-world facts. These results demonstrate one automated
-        loop; they do not establish human usability or conversion improvements.
+        not verified real-world facts. Automated browser results do not establish
+        human usability or conversion improvements.
       </p>
       <p style="margin-top: 20px;">
-        <a href="https://design-gan.fly.dev/runs/7">Inspect the full task evidence and critic feedback &rarr;</a>
+        <a href="https://design-gan.fly.dev/runs/7">Inspect the original evidence and critic feedback &rarr;</a>
         &nbsp; <a href="https://design-gan.fly.dev/runs/7/scrub">Compare the iterations &rarr;</a>
       </p>
     </section>
@@ -663,6 +680,12 @@
         four serious colour-contrast failures tripped the accessibility
         guardrail. That is the v2 contract in action — a better north-star score
         is necessary, not sufficient.
+      </p>
+      <p>
+        These scores also came from the older evaluator described in the
+        correction above, and we have not been able to re-measure them. Treat the
+        first candidate's 0/10 with caution. The accessibility block came from a
+        separate check and is unaffected.
       </p>
 
       <div class="v2-panel">
@@ -1404,7 +1427,7 @@ design-gan converse "I keep procrastinating on writing my thesis. How do I actua
         answers, feedback lines, and suggestions remain verbatim from those runs.
         <a href="https://github.com/jessholbrook/design-gan">Source on GitHub</a>.
       </p>
-      <p>Showcase refreshed September 7, 2026. The <a href="https://design-gan.fly.dev/">live app</a>
+      <p>Showcase corrected December 22, 2026. The <a href="https://design-gan.fly.dev/">live app</a>
         has the current run history; this page is a recorded project overview.</p>
     </footer>
   </div>

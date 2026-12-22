@@ -146,7 +146,7 @@ async def run_calibration(
     *,
     repetitions: int = 3,
     alpha: float = 0.05,
-    actor: str = "semantic-v4",
+    actor: str = browser_evaluator.ACTOR,
     confidence_level: float = evaluator_benchmark.DEFAULT_CONFIDENCE_LEVEL,
     evaluator: evaluator_benchmark.Evaluator = browser_evaluator.evaluate,
 ) -> CalibrationReport:

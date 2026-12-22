@@ -56,6 +56,12 @@ product key. A third generation attempt timed out; iteration 2 remained selected
 not copied to the live deployment. These are automated browser-test results,
 not measured human usability or conversion gains.*
 
+> **Measured with an older evaluator.** Run 8 used semantic-v4, which could miss
+> responses that fade or slide into view. The run is local and has not been
+> replayed with semantic-v5, so treat iteration 1's 0/10 with caution. Live Run 7's
+> 0/10 was wrong for this reason; see the
+> [correction](https://designgan.com/#live-run).
+
 The scrubber supports a timeline, arrow-key navigation, and **vs prev / vs best**
 comparison with a draggable divider. Conversation runs show transcripts instead
 of page screenshots.
@@ -284,11 +290,13 @@ the provenance-corpus admission contract, and the CLI.
   Two holdout conditions per domain are excluded from generator feedback and
   run only against the final promoted artifact; they are an audit, not another
   tuning signal.
-- **Actor admission is evidence-based.** The recorded semantic-v4 baseline is
-  22/22 on labeled corpus v4. Its three-replay calibration is 66/66 with 0%
-  observed flakes. The descriptive 95% Wilson intervals are 85.1–100% for the
-  22-case accuracy and 94.5–100% for the 66 replay outcomes; zero unstable cases
-  still has a 0–14.9% interval. These curated cases are not a random production
+- **Actor admission is evidence-based.** The recorded semantic-v5 baseline is
+  30/30 on labeled corpus v5. Its three-replay calibration is 90/90 with 0%
+  observed flakes. The descriptive 95% Wilson intervals are 88.6–100% for the
+  30-case accuracy and 95.9–100% for the 90 replay outcomes; zero unstable cases
+  still has a 0–11.4% interval. Semantic-v4 scored 22/22 on corpus v4 while
+  carrying the bug that misjudged live Run 7, and scores 23/30 on corpus v5: a
+  perfect score only covers the failures someone thought to include. These curated cases are not a random production
   sample, so the intervals quantify finite-corpus uncertainty rather than
   production prevalence. A model-driven actor remains outside the loop until it
   demonstrates better validity within cost and repeatability budgets.

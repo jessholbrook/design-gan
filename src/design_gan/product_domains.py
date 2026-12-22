@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from .browser_evaluator import BrowserTask
+from .browser_evaluator import EVALUATOR_VERSION, BrowserTask
 
 DEFAULT_EVALUATION_TRIALS = 5
 DEFAULT_PROMOTION_ALPHA = 0.05
@@ -231,7 +231,7 @@ def make_plan(
     return EvaluationPlan(
         domain=domain.id,
         domain_version=domain.version,
-        evaluator_version=4,
+        evaluator_version=EVALUATOR_VERSION,
         trials_per_task=trials_per_task,
         promotion_alpha=promotion_alpha,
         minimum_effect=minimum_effect,

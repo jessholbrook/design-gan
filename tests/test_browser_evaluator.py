@@ -12,6 +12,7 @@ from design_gan.browser_evaluator import (
     _cart_candidate_score,
     _candidate_score,
     _form_score,
+    _new_words,
     frozen_suite,
 )
 
@@ -135,3 +136,17 @@ def test_feedback_groups_repeated_trials_by_task():
         ],
     )
     assert "1/2 trials passed" in result.feedback()
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "expected"),
+    [
+        ("Book a walk", "Book a walk Your details", True),
+        ("Cart 0", "Cart 1", True),
+        ("Start", "Start .", False),
+        ("Cookies Accept Start", "Start", False),
+        ("one two", "two one", False),
+    ],
+)
+def test_visible_change_requires_newly_readable_words(before: str, after: str, expected: bool):
+    assert _new_words(before, after) is expected

@@ -22,6 +22,11 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+# Bump whenever the actor's pass/fail behavior changes. Runs freeze this value,
+# and the incumbent ledger never compares evidence across versions.
+EVALUATOR_VERSION = 5
+ACTOR = f"semantic-v{EVALUATOR_VERSION}"
+
 
 @dataclass(frozen=True)
 class BrowserTask:
@@ -131,6 +136,86 @@ _FORM_SUCCESS_EVIDENCE = re.compile(
 )
 _PRIMARY_ACTION_MIN_SCORE = 40
 
+# What a sighted user could perceive. `innerText` is not enough: it includes text
+# hidden with `opacity: 0`, a collapsed container, or an off-screen transform, so
+# a pre-rendered dialog that fades in looks like "nothing changed".
+_PERCEIVABLE_JS = """
+  const MIN_OPACITY = 0.05;
+  const intersect = (a, b) => ({
+    left: Math.max(a.left, b.left), top: Math.max(a.top, b.top),
+    right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom),
+  });
+  const hasArea = (r) => r.right > r.left && r.bottom > r.top;
+  const perceivable = (el, rect) => {
+    if (!el || getComputedStyle(el).visibility !== 'visible') return false;
+    let box = {left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom};
+    if (!hasArea(box)) return false;
+    let opacity = 1;
+    let fixed = false;       // a fixed box escapes ancestor clipping
+    let absolute = false;    // an absolute box escapes unpositioned clipping
+    for (let node = el; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.display === 'none') return false;
+      opacity *= Number(style.opacity);
+      if (opacity <= MIN_OPACITY) return false;
+      // Root overflow applies to the viewport (scroll locks), not to content.
+      const root = node === document.body || node === document.documentElement;
+      const escapes = fixed || (absolute && style.position === 'static');
+      if (!root && !escapes) {
+        const clip = node.getBoundingClientRect();
+        const clips = (value) => value === 'hidden' || value === 'clip';
+        if (clips(style.overflowX)) {
+          box = intersect(box, {...clip.toJSON(), top: box.top, bottom: box.bottom});
+        }
+        if (clips(style.overflowY)) {
+          box = intersect(box, {...clip.toJSON(), left: box.left, right: box.right});
+        }
+        if (!hasArea(box)) return false;
+        absolute = style.position === 'absolute' ||
+                   (absolute && style.position === 'static');
+      }
+      if (style.position === 'fixed') fixed = true;
+    }
+    if (fixed) {
+      return hasArea(intersect(box, {left: 0, top: 0, right: innerWidth, bottom: innerHeight}));
+    }
+    // Content below the fold is reachable by scrolling; content parked beyond
+    // the document's scrollable edges is not.
+    return box.right + scrollX > 0 && box.bottom + scrollY > 0 &&
+           box.left + scrollX < Math.max(innerWidth, document.documentElement.scrollWidth);
+  };
+"""
+
+_VISIBLE_STATE_JS = (
+    "() => {"
+    + _PERCEIVABLE_JS
+    + """
+  const block = (el) => {
+    while (el.parentElement && getComputedStyle(el).display === 'inline') el = el.parentElement;
+    return el;
+  };
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  let text = '';
+  let previous = null;
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (!node.data.trim()) { text += ' '; continue; }
+    range.selectNodeContents(node);
+    const parent = node.parentElement;
+    if (![...range.getClientRects()].some((rect) => perceivable(parent, rect))) continue;
+    const owner = block(parent);
+    text += (owner === previous ? '' : ' ') + node.data;
+    previous = owner;
+  }
+  const dialogs = [...document.querySelectorAll(
+    'dialog, [role=dialog], [role=alertdialog], [aria-modal=true]'
+  )].filter((el) => perceivable(el, el.getBoundingClientRect())).length;
+  return {text: text.split(/\\s+/).join(' ').trim(), dialogs, scrollY: window.scrollY};
+}"""
+)
+_WORD = re.compile(r"[^\W_]+")
+
 
 def frozen_suite(tasks: Iterable[BrowserTask] | None = None) -> tuple[BrowserTask, ...]:
     """Return an immutable, validated suite for the lifetime of a run."""
@@ -219,6 +304,15 @@ def _new_evidence(pattern: re.Pattern[str], before: str, after: str) -> bool:
     return bool(_evidence_counts(pattern, after) - _evidence_counts(pattern, before))
 
 
+def _new_words(before: str, after: str) -> bool:
+    """Whether readable words appeared; punctuation and pure removals do not count."""
+    return bool(Counter(_WORD.findall(after)) - Counter(_WORD.findall(before)))
+
+
+async def _visible_state(page: Any) -> dict[str, Any]:
+    return await page.evaluate(_VISIBLE_STATE_JS)
+
+
 async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
     page_errors: list[str] = []
     console_errors: list[str] = []
@@ -240,9 +334,10 @@ async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
 
     actions = page.locator("button, a[href], input[type=submit], input[type=button], [role=button]")
     candidates: list[dict[str, Any]] = await actions.evaluate_all(
-        """els => els.map((el, index) => {
+        "els => {"
+        + _PERCEIVABLE_JS
+        + """return els.map((el, index) => {
           const r = el.getBoundingClientRect();
-          const style = getComputedStyle(el);
           return {
             index,
             tag: el.tagName.toLowerCase(),
@@ -254,12 +349,11 @@ async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
             ariaLabel: el.getAttribute('aria-label'),
             dataPrimary: el.getAttribute('data-primary-action'),
             disabled: Boolean(el.disabled) || el.getAttribute('aria-disabled') === 'true',
-            visible: r.width > 0 && r.height > 0 && style.visibility !== 'hidden' &&
-                     style.display !== 'none' && Number(style.opacity) !== 0,
+            visible: perceivable(el, r),
             width: r.width,
             height: r.height,
           };
-        })"""
+        })}"""
     )
     visible = [candidate for candidate in candidates if candidate["visible"]]
     if not visible:
@@ -297,8 +391,7 @@ async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
 
     target = actions.nth(candidate["index"])
     before_url = page.url
-    before_text = " ".join((await page.locator("body").inner_text()).split())
-    before_scroll = await page.evaluate("() => window.scrollY")
+    before = await _visible_state(page)
     errors: list[str] = []
     try:
         if task.interaction == "keyboard":
@@ -312,17 +405,18 @@ async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
 
     observed: list[str] = []
     after_url = before_url
-    after_text = before_text
+    after = before
     try:
         if not page.is_closed():
             after_url = page.url
-            after_text = " ".join((await page.locator("body").inner_text()).split())
-            after_scroll = await page.evaluate("() => window.scrollY")
+            after = await _visible_state(page)
             if after_url != before_url:
                 observed.append("URL changed")
-            if after_text != before_text:
+            if after["dialogs"] > before["dialogs"]:
+                observed.append("opened a page dialog")
+            if _new_words(before["text"], after["text"]):
                 observed.append("visible content changed")
-            if abs(after_scroll - before_scroll) >= 20:
+            if abs(after["scrollY"] - before["scrollY"]) >= 20:
                 observed.append("page scrolled to new content")
     except Exception as exc:  # noqa: BLE001 - navigation failures are evidence
         errors.append(f"response observation failed: {type(exc).__name__}: {exc}")
@@ -335,7 +429,7 @@ async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
     errors.extend(runtime_errors)
     if behavior == "cart-addition":
         cart_evidence = []
-        if _new_evidence(_CART_EVIDENCE, before_text, after_text):
+        if _new_evidence(_CART_EVIDENCE, before["text"], after["text"]):
             cart_evidence.append("visible cart state changed")
         if _new_evidence(_CART_EVIDENCE, before_url, after_url):
             cart_evidence.append("navigated to cart state")
@@ -378,9 +472,10 @@ async def _form_completion(page: Any, task: BrowserTask) -> TaskResult:
 
     forms = page.locator("form")
     candidates: list[dict[str, Any]] = await forms.evaluate_all(
-        """forms => forms.map((form, index) => {
+        "forms => {"
+        + _PERCEIVABLE_JS
+        + """return forms.map((form, index) => {
           const r = form.getBoundingClientRect();
-          const style = getComputedStyle(form);
           const submit = form.querySelector(
             'button[type=submit], input[type=submit], button:not([type])'
           );
@@ -395,10 +490,9 @@ async def _form_completion(page: Any, task: BrowserTask) -> TaskResult:
                        form.getAttribute('role') === 'search',
             submitText: submit ?
               (submit.innerText || submit.value || submit.getAttribute('aria-label') || '') : '',
-            visible: r.width > 0 && r.height > 0 && style.visibility !== 'hidden' &&
-                     style.display !== 'none' && Number(style.opacity) !== 0,
+            visible: perceivable(form, r),
           };
-        })"""
+        })}"""
     )
     visible_forms = [candidate for candidate in candidates if candidate["visible"]]
     if not visible_forms:
@@ -450,8 +544,7 @@ async def _form_completion(page: Any, task: BrowserTask) -> TaskResult:
             errors.append(f"could not complete field {index + 1}: {type(exc).__name__}: {exc}")
 
     before_url = page.url
-    before_text = " ".join((await page.locator("body").inner_text()).split())
-    before_scroll = await page.evaluate("() => window.scrollY")
+    before = await _visible_state(page)
     submit = form.locator("button[type=submit], input[type=submit], button:not([type])").first
     try:
         if await submit.count() and await submit.is_visible():
@@ -468,17 +561,18 @@ async def _form_completion(page: Any, task: BrowserTask) -> TaskResult:
 
     observed: list[str] = []
     after_url = before_url
-    after_text = before_text
+    after = before
     try:
         if not page.is_closed():
             after_url = page.url
-            after_text = " ".join((await page.locator("body").inner_text()).split())
-            after_scroll = await page.evaluate("() => window.scrollY")
+            after = await _visible_state(page)
             if after_url != before_url:
                 observed.append("URL changed")
-            if after_text != before_text:
+            if after["dialogs"] > before["dialogs"]:
+                observed.append("opened a page dialog")
+            if _new_words(before["text"], after["text"]):
                 observed.append("visible content changed")
-            if abs(after_scroll - before_scroll) >= 20:
+            if abs(after["scrollY"] - before["scrollY"]) >= 20:
                 observed.append("page scrolled to new content")
     except Exception as exc:  # noqa: BLE001 - navigation failures are evidence
         errors.append(f"response observation failed: {type(exc).__name__}: {exc}")
@@ -488,7 +582,7 @@ async def _form_completion(page: Any, task: BrowserTask) -> TaskResult:
         observed.append("opened a new window")
     errors.extend([*page_errors, *console_errors])
     meaningful_response = (
-        _new_evidence(_FORM_SUCCESS_EVIDENCE, before_text, after_text)
+        _new_evidence(_FORM_SUCCESS_EVIDENCE, before["text"], after["text"])
         or after_url != before_url
         or bool(dialogs)
         or bool(popups)
