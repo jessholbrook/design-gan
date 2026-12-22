@@ -316,7 +316,33 @@ All criteria above are met by `codex/product-optimization-roadmap`.
      `docs/evaluator-benchmark-semantic-v8-corpus-v8.json` and
      `docs/evaluator-calibration-semantic-v8-corpus-v8.json`.
 4. **Known limits**
+   - Superseded by semantic-v9 below.
+
+## Following "Add to Cart" into the product — complete
+
+1. **The defect**
+   - On many shops "Add to Cart" on a product card opens the product, so an option
+     can be picked first. In live Run 17, semantic-v8 scored two working shops 0/10:
+     it clicked such a button and stopped (iteration 3), or read "View … and add to
+     cart" as neither an add button nor a way in (iteration 2).
+   - Iteration 3 had no blocking defects, so it also became the run's first winner
+     with 0% of tasks completed.
+2. **Semantic-v9**
+   - When a click changes no cart but reveals a new add-to-cart control, it chooses
+     options and uses that one. A shop that only redraws its list does not count.
+   - After choosing options it stays with the same control, not one behind it.
+3. **First winner**
+   - A version must complete at least one task to be the first winner
+     (`no_task_completed` otherwise).
+4. **Corpus v9**
+   - Adds eight storefront cases, four of which must fail. Semantic-v8 scores 59/63
+     on it and semantic-v9 scores 63/63, with 189/189 correct replays. Reports are
+     `docs/evaluator-benchmark-semantic-v9-corpus-v9.json` and
+     `docs/evaluator-calibration-semantic-v9-corpus-v9.json`.
+5. **Known limits**
    - It still recognizes the add-to-cart control by its wording.
+   - It takes one route to the cart. Run 17, iteration 4 also logs a script error
+     when adding from the product view, which the tester's quick-add route misses.
    - It buys the first product that opens, and tries only the first choice in each
      option group, so a shop whose first combination is sold out can still fail.
    - Every storefront failure so far was found by shopping the page by hand. Treat
@@ -328,7 +354,7 @@ All criteria above are met by `codex/product-optimization-roadmap`.
   accumulate pass and failure examples; the repository intentionally does not
   fabricate or check in a private run fixture merely to claim real-run
   coverage.
-- Reconsider a model actor only if it beats semantic-v8 on the expanded,
+- Reconsider a model actor only if it beats semantic-v9 on the expanded,
   provenance-backed corpus within explicit cost, latency, and repeatability
   budgets.
 - Decide whether final actor adoption requires a second blinded reviewer and an
