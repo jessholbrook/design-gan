@@ -112,12 +112,26 @@ class EvaluationResult:
             detail = ""
             if passed < len(attempts):
                 failed = next(task for task in attempts if not task.passed)
-                detail = "; ".join(failed.observed or failed.errors) or "no response observed"
-                detail = f"; first failure: {detail}"
+                detail = f"; first failure: {_failure_detail(failed)}"
             lines.append(
                 f"- {status} {attempts[0].name}: {passed}/{len(attempts)} trials passed{detail}"
             )
         return "\n".join(lines)
+
+
+def _failure_detail(task: TaskResult) -> str:
+    """Why a trial failed, leading with script errors.
+
+    A page can look right and still throw, so a visible response must never
+    stand in for the error that failed the trial.
+    """
+    observed = "; ".join(task.observed)
+    errors = "; ".join(dict.fromkeys(error[:300] for error in task.errors))
+    if not errors:
+        return observed or "no response observed"
+    where = f" after activating {task.target!r}" if task.target else ""
+    seen = f" (the page did respond: {observed})" if observed else ""
+    return f"error{where}: {errors}{seen}"
 
 
 _CTA_WORDS = re.compile(

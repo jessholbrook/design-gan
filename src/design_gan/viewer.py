@@ -445,7 +445,8 @@ def _new_run_form() -> str:
     patience_term = _field_term(
         "patience",
         "Patience",
-        "Stop after this many consecutive candidates fail to produce an eligible improvement.",
+        "Stop after this many versions in a row bring no improvement. Until one is accepted, "
+        "getting closer counts as improvement.",
     )
     tolerance_term = _field_term(
         "tolerance",
@@ -588,7 +589,8 @@ def _task_evaluation_html(task_results: list[dict[str, Any]]) -> str:
         elif group["failure"] is None:
             observations = result.get("observed") or []
             errors = result.get("errors") or []
-            failures = [*observations, *errors]
+            # A page can respond and still throw; the error is why it failed.
+            failures = [*errors, *observations]
             group["failure"] = failures[0] if failures else "Task did not complete"
 
     rows = []

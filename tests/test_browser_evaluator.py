@@ -178,3 +178,18 @@ def test_product_controls_outrank_card_extras():
     assert score(control("Peek inside")) > score(control("Morning Mug", inCard=False, isBlock=True))
     assert score(control("Add to wishlist")) == 0
     assert score(control("Under $50", inCard=False)) == 0
+
+
+def test_feedback_reports_the_error_even_when_the_page_responded():
+    failed = TaskResult(
+        task_id="cart",
+        name="Cart works",
+        instruction="add it",
+        passed=False,
+        target="Mug → Add to Cart",
+        observed=["visible cart state changed"],
+        errors=["Cannot read properties of null (reading 'name')"] * 2,
+    )
+    text = EvaluationResult(score=0.0, tasks=[failed]).feedback()
+    assert "first failure: error after activating 'Mug → Add to Cart'" in text
+    assert text.count("Cannot read properties of null") == 1

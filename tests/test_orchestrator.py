@@ -579,6 +579,41 @@ class TestArtifacts:
         assert saved["artifact_validation"]["passed"] is False
 
 
+class TestProgressBeforeFirstWinner:
+    """A run that is still repairing itself is not stalled."""
+
+    @staticmethod
+    def _run(cfg, monkeypatch, task_scores, hidden_nodes):
+        run = FakeRun(scores=[[5, 1] * 5] * len(task_scores), task_scores=task_scores)
+        run.install(monkeypatch)
+
+        async def render(html, viewport=(1280, 800)):
+            node = {"target": ["#cartClose"], "any": [{"id": "x", "message": "hidden"}]}
+            count = hidden_nodes[run.iter - 1]
+            violations = [{"id": "x", "impact": "serious", "nodes": [node] * count}]
+            return RenderResult(b"png", "<html></html>", violations if count else [])
+
+        monkeypatch.setattr(orchestrator.renderer, "render", render)
+        cfg.max_iters = len(task_scores)
+        return orchestrator.run_loop_sync(cfg)
+
+    def test_live_run_15_would_have_kept_going(self, cfg, monkeypatch):
+        # Blocked three times while improving; version 4 clears the last problem.
+        result = self._run(cfg, monkeypatch, [0.0, 0.0, 100.0, 100.0], [53, 2, 2, 0])
+        assert result.best_iter == 4
+        first = storage.Storage(cfg.db_path).iterations_for_run(result.run_id)[0]
+        assert "Must fix" in first["feedback"] and "#cartClose" in first["feedback"]
+        assert first["suggestions"][0].startswith("Fix every item")
+
+    def test_a_blocked_run_that_stops_improving_still_stops(self, cfg, monkeypatch):
+        result = self._run(cfg, monkeypatch, [0.0] * 8, [2] * 8)
+        assert (result.status, result.iterations) == ("converged", 3)
+
+    def test_trading_tasks_for_fewer_problems_is_not_progress(self, cfg, monkeypatch):
+        result = self._run(cfg, monkeypatch, [100.0, 0.0, 0.0, 0.0], [5, 4, 3, 2])
+        assert (result.status, result.iterations) == ("converged", 3)
+
+
 class TestBudget:
     """Daily-budget guard aborts the loop before spending more."""
 

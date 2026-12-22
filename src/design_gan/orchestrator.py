@@ -263,8 +263,14 @@ async def _design_iterate(
         evaluator_errors=evaluation.correctness_errors,
         artifact_validation=artifact_check.to_dict(),
     )
+    must_fix = scorer.guardrail_feedback(
+        render.axe_violations,
+        render.axe_error,
+        [*render.console_errors, *evaluation.correctness_errors],
+    )
     optimization_feedback = (
-        f"{evaluation.feedback()}\n{artifact_check.feedback()}\n\n"
+        (f"{must_fix}\n\n" if must_fix else "")
+        + f"{evaluation.feedback()}\n{artifact_check.feedback()}\n\n"
         f"Diagnostic SUS feedback (not the primary score): {sus.feedback}"
     )
     optimization_suggestions = list(sus.suggestions)
@@ -286,6 +292,10 @@ async def _design_iterate(
                 "change visible content without runtime errors."
             )
         optimization_suggestions.insert(0, task_suggestion)
+    if must_fix:
+        optimization_suggestions.insert(
+            0, 'Fix every item under "Must fix" first; any one of them rejects the next version.'
+        )
     if not artifact_check.passed:
         optimization_suggestions.insert(
             0,
@@ -433,6 +443,7 @@ async def _run_shared_loop(
     best_score: float | None = None
     best_iter = 0
     stale = 0
+    closest: tuple[float, int] | None = None  # best rejected (score, blockers) so far
     prev = _IterState()
     best = _IterState()  # artifacts + critique of the best-scoring iteration
 
@@ -572,7 +583,16 @@ async def _run_shared_loop(
                 best = current
                 prev = current
             else:
-                stale += 1
+                blockers = promotion.blocker_count(out.score.guardrails)
+                if best_score is None and promotion.is_closer(
+                    out.score.composite, blockers, closest, cfg.tolerance
+                ):
+                    # Nothing is accepted yet, but the run is still getting there.
+                    stale = 0
+                else:
+                    stale += 1
+                if closest is None or (out.score.composite, -blockers) > (closest[0], -closest[1]):
+                    closest = (out.score.composite, blockers)
                 # Regression or plateau: re-seed the next generation from the
                 # best iteration so the search never drifts downhill from a
                 # bad ancestor.

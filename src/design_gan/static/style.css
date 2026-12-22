@@ -1254,7 +1254,8 @@ a:hover { text-decoration: underline; }
   font-weight: 600;
 }
 .scrub-panel h3:first-of-type { margin-top: 0; }
-.scrub-feedback { margin: 0; font-size: 14px; line-height: 1.6; }
+.scrub-feedback { margin: 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.scrub-feedback.multiline { white-space: pre-line; }
 .scrub-suggestions { margin: 0; padding-left: 18px; font-size: 13px; }
 .scrub-suggestions li { margin-bottom: 6px; }
 
