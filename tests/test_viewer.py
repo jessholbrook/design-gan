@@ -79,9 +79,50 @@ class TestIndex:
         # Seed run composite peak is 75.5 from the real run, rendered as "76".
         assert ">76<" in r.text or '">76<' in r.text
 
-    def test_index_sidebar_lists_runs(self, client: TestClient):
-        r = client.get("/")
-        assert 'class="side-item' in r.text
+    def test_run_page_sidebar_lists_runs(self, client: TestClient):
+        assert 'class="side-item' in client.get("/runs/1").text
+
+    def test_index_leads_with_first_and_selected_versions(self, client: TestClient):
+        page = client.get("/").text
+        assert "See what a run produces" in page
+        assert 'src="/runs/1/iters/1/screenshot"' in page
+        assert "first attempt" in page and "the one it kept" in page
+        # The demo predates behavioral evaluation: no task score, no caveat.
+        assert "task score" not in page.split("featured-run", 1)[1].split("</section>", 1)[0]
+        assert "outdated-note" not in page
+
+    def test_failed_runs_are_folded_but_still_listed(self, client: TestClient):
+        from design_gan import viewer
+
+        run_id = viewer._store().create_run("Broken run brief", "model")
+        viewer._store().finish_run(run_id, 0, None, "errored", error="boom")
+
+        page = client.get("/").text
+        visible, folded = page.split('<details class="folded-runs">', 1)
+        assert "Broken run brief" not in visible
+        assert "1 failed run<" in folded and "Broken run brief" in folded
+        assert '<details class="unfinished-runs">' in client.get("/runs/1").text
+        assert '<details class="unfinished-runs" open>' in client.get(f"/runs/{run_id}").text
+
+    def test_only_outdated_evaluator_scores_get_a_caveat(self):
+        from design_gan import browser_evaluator, viewer
+
+        def run(run_id: int, version: int) -> dict:
+            return {"id": run_id, "evaluation_plan": {"evaluator_version": version}}
+
+        current = browser_evaluator.EVALUATOR_VERSION
+        assert viewer._outdated_evaluator_note(run(1, current)) == ""
+        assert viewer._outdated_evaluator_note({"id": 1}) == ""
+        assert "older evaluator" in viewer._outdated_evaluator_note(run(1, current - 1))
+
+    def test_form_is_open_only_when_anyone_can_start_a_run(
+        self, client: TestClient, monkeypatch: pytest.MonkeyPatch
+    ):
+        assert 'id="start-run" open>' in client.get("/").text
+        monkeypatch.setenv("DESIGN_GAN_START_TOKEN", "s3cret")
+        page = client.get("/").text
+        assert 'id="start-run">' in page
+        assert page.index("featured-run") < page.index('id="start-run"')
 
     def test_new_run_form_has_valid_alpha_default_and_help_for_every_term(self, client: TestClient):
         page = client.get("/").text

@@ -39,6 +39,26 @@
       else el.setAttribute('hidden', '');
     });
   }
+  // "Start a run" links here; a folded form must open to be useful.
+  const panel = document.getElementById('start-run');
+  function openFromHash() {
+    if (window.location.hash !== '#start-run' || !panel) return;
+    panel.open = true;
+    panel.scrollIntoView();
+    if (briefTA) briefTA.focus({ preventScroll: true });
+  }
+  window.addEventListener('hashchange', openFromHash);
+  document.querySelectorAll('a[href="#start-run"]').forEach((link) => {
+    // Clicking again with the hash already set fires no hashchange.
+    link.addEventListener('click', () => setTimeout(openFromHash));
+  });
+  openFromHash();
+  // An invalid field inside closed settings cannot be focused by the browser.
+  form.addEventListener('invalid', (e) => {
+    const settings = e.target.closest('details.advanced-settings');
+    if (settings) settings.open = true;
+  }, true);
+
   if (kindSel) {
     kindSel.addEventListener('change', applyKind);
     applyKind();
@@ -266,11 +286,11 @@
     setProgress(iter, phase, phase_started_at);
   });
   es.addEventListener('done', (e) => {
-    const { run } = JSON.parse(e.data);
+    const { run, status_label } = JSON.parse(e.data);
     const badge = document.querySelector('h1 .status');
     if (badge) {
       badge.className = `status status-${run.status}`;
-      badge.textContent = run.status;
+      badge.textContent = status_label || run.status;
     }
     setProgress(null, null);
     es.close();
