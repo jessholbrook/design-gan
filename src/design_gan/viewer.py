@@ -119,11 +119,16 @@ def _layout(title: str, body: str, body_attrs: str = "") -> str:
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>{html.escape(title)}</title>
+  <link rel="icon" href="/static/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body{body_attrs}>
   <header class="topbar">
-    <a href="/" class="brand">design-gan</a>
+    <a href="/" class="brand"><svg viewBox="7 1 17 31" aria-hidden="true"><g fill="none" stroke-width="4.2">
+      <path stroke="#2563eb" d="M9.5 15.2a5.9 5.9 0 0 0 11.8 0v9.3a4.6 4.6 0 0 1-4.6 4.6H10"/>
+      <path stroke="#18181b" d="M9.5 15.2a5.9 5.9 0 0 1 11.8 0V1.5"/></g></svg>design-gan</a>
     <span class="muted tagline">Autoresearch dual-agent loop</span>
     <nav class="topnav"><a href="{_SHOWCASE_URL}">About</a>
       <a href="/evaluator-review">Evaluator review</a></nav>
@@ -1192,6 +1197,12 @@ def scrub(run_id: int) -> str:
 
 
 # ---------- Routes: static ----------
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> FileResponse:
+    # Browsers ask for this path on responses with no HTML head, such as JSON.
+    return FileResponse(_STATIC_DIR / "favicon.ico")
 
 
 @app.get("/static/{name}")

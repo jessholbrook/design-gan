@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -367,6 +368,16 @@ class TestStatic:
         r = client.get(f"/static/{quote(str(outside.resolve()))}")
         assert r.status_code in (404, 400)
         assert "SHOULD NOT BE SERVED" not in r.text
+
+    def test_every_page_has_the_logo_and_icons_that_load(self, client: TestClient):
+        page = client.get("/").text
+        assert re.search(r'class="brand"><svg [^>]*aria-hidden="true"', page)
+        icons = re.findall(r'<link rel="(?:icon|apple-touch-icon)" href="([^"]+)"', page)
+        assert len(icons) == 3
+        for path in [*icons, "/favicon.ico"]:
+            response = client.get(path)
+            assert response.status_code == 200
+            assert response.headers["content-type"].startswith("image/")
 
     def test_static_missing_is_404(self, client: TestClient):
         r = client.get("/static/does-not-exist.txt")

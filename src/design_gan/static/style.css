@@ -27,19 +27,23 @@ a:hover { text-decoration: underline; }
 
 .topbar {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 16px;
   padding: 12px 24px;
   background: var(--panel);
   border-bottom: 1px solid var(--border);
 }
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 700;
   color: var(--text);
   font-size: 16px;
   text-decoration: none;
 }
 .brand:hover { text-decoration: none; }
+.brand svg { height: 26px; }
 .topnav { display: flex; gap: 18px; margin-left: auto; }
 .topnav a { font-size: 13px; }
 
