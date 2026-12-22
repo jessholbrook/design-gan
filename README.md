@@ -18,9 +18,9 @@ product-quality score. A **critic** still reports the System Usability Scale
 (SUS) as diagnostic feedback, while axe-core accessibility and browser/runtime
 correctness act as hard promotion guardrails.
 
-![Live Design-GAN dashboard with an introduction to the automatic workflow and controls for starting a run.](docs/images/dashboard-live.png)
+![Live Design-GAN home page showing a brief and the first and selected versions of the page it produced.](docs/images/dashboard-live.png)
 
-*Live dashboard, captured September 7, 2026. Browsing is public; starting runs
+*Live dashboard, captured December 22, 2026. Browsing is public; starting runs
 on this deployment requires the owner's shared access token.*
 
 ## How it works
