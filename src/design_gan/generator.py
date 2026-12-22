@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
 
+from .run_errors import model_error
+
 GENERATOR_SYSTEM = """You are a senior front-end designer generating single-page websites.
 
 Output contract:
@@ -92,7 +94,7 @@ async def generate(model: str, req: GenerationRequest) -> tuple[str, float]:
     ):
         if isinstance(msg, ResultMessage):
             if msg.is_error:
-                raise RuntimeError(f"Generator run failed: {msg.result!r}")
+                raise model_error("Generator", msg)
             final = msg.result
             cost_usd = msg.total_cost_usd or 0.0
     if not final:

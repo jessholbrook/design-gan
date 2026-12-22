@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from design_gan import browser_evaluator, orchestrator, scorer, storage
+from design_gan import browser_evaluator, orchestrator, run_errors, scorer, storage
 from design_gan.critic import SUSResponse
 from design_gan.renderer import RenderResult
 
@@ -485,6 +485,22 @@ class TestErrorHandling:
         FakeRun(scores=dummy, fail_on={1, 2, 3, 4, 5}).install(monkeypatch)
         result = orchestrator.run_loop_sync(cfg)
         assert result.status == "errored"
+
+    def test_account_error_stops_without_retrying(
+        self, cfg: orchestrator.LoopConfig, monkeypatch: pytest.MonkeyPatch
+    ):
+        calls = []
+
+        async def rejected(*args, **kwargs):
+            calls.append(1)
+            raise run_errors.AccountError("Generator run failed: 'Invalid API key'")
+
+        monkeypatch.setattr(orchestrator.generator, "generate", rejected)
+        result = orchestrator.run_loop_sync(cfg)
+        assert result.status == "errored"
+        assert len(calls) == 1
+        run = storage.Storage(cfg.db_path).get_run(result.run_id)
+        assert "Invalid API key" in run["error"]
 
     def test_errored_run_does_not_leave_phase_lingering(
         self, cfg: orchestrator.LoopConfig, monkeypatch: pytest.MonkeyPatch

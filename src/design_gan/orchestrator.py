@@ -34,6 +34,7 @@ from . import (
     product_domains,
     promotion,
     renderer,
+    run_errors,
     scorer,
     storage,
     transcript_renderer,
@@ -521,6 +522,12 @@ async def _run_shared_loop(
                         promotion_losses=decision.losses,
                     )
                 )
+            except run_errors.AccountError as e:
+                # A rejected key or empty account fails every retry the same way.
+                console.print(f"[red]iter {i} failed: {e}[/red]")
+                status = "errored"
+                final_error = f"iter {i}: {e}"
+                break
             except Exception as e:
                 # A single bad iteration shouldn't kill the whole run. Log it,
                 # count it as "no progress", and let the patience rule decide.

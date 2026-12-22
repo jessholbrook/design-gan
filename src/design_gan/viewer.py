@@ -24,6 +24,7 @@ from . import (
     evaluator_benchmark,
     incumbent_ledger,
     product_domains,
+    run_errors,
     storage,
 )
 
@@ -151,6 +152,19 @@ _STATUS_LABELS = {
 def _status_label(status: str) -> str:
     """Plain-language status. "Exhausted" is a normal ending, not a failure."""
     return _STATUS_LABELS.get(status, status)
+
+
+def _run_error_html(run: dict[str, Any]) -> str:
+    """Explain a stored run error in plain words, keeping the raw text on hand."""
+    error = run.get("error")
+    if not error:
+        return ""
+    happened, next_step = run_errors.explain(error, run["status"])
+    return (
+        f'<div class="run-error"><p><b>{html.escape(happened)}</b> {html.escape(next_step)}</p>'
+        f"<details><summary>Technical detail</summary><code>{html.escape(error)}</code>"
+        "</details></div>"
+    )
 
 
 def _status_badge(status: str) -> str:
@@ -348,9 +362,9 @@ def _new_run_form() -> str:
     gated_attr = ' data-requires-token="1"' if gated else ""
     access_token_term = _field_term(
         "token",
-        "Access token",
-        "Shared write token required to start runs on a gated deployment. Browsing existing "
-        "results does not require it.",
+        "Start token",
+        "The password this app's owner set for starting runs. It is not a Fly token or an "
+        "Anthropic API key. Browsing existing results does not require it.",
     )
     token_field = (
         f'<label class="token-field">{access_token_term}'
@@ -361,8 +375,8 @@ def _new_run_form() -> str:
         else ""
     )
     gated_note = (
-        '<p class="muted gated-note">Starting a run requires a shared token '
-        "on this deployment — ask the owner. Browsing existing runs is open.</p>"
+        '<p class="muted gated-note">Starting a run needs the start token. '
+        "Ask the app's owner for it. Browsing existing runs is open.</p>"
         if gated
         else ""
     )
@@ -939,7 +953,7 @@ def evaluator_review(
         else ""
     )
     token_field = (
-        '<label class="review-token">Write token '
+        '<label class="review-token">Start token '
         '<input id="review-token" type="password" autocomplete="off" '
         'placeholder="Required to save labels" /></label>'
         if _required_start_token()
@@ -1065,11 +1079,7 @@ def run_detail(run_id: int) -> str:
         current_phase_at=run.get("current_phase_at"),
         max_iters=run.get("max_iters"),
     )
-    error_html = (
-        f'<p class="run-error">Last error: {html.escape(run["error"])}</p>'
-        if run.get("error")
-        else ""
-    )
+    error_html = _run_error_html(run)
 
     scrub_link = f'<a class="scrub-link" href="/runs/{run_id}/scrub">Scrub ▸</a>' if iters else ""
 
@@ -1096,8 +1106,8 @@ def run_detail(run_id: int) -> str:
       {suite_html}
       {holdout_html}
       {challenge_html}
-      {error_html}
-      <div class="chart-wrap">
+      <div id="run-error-slot" role="status">{error_html}</div>
+      <div class="chart-wrap"{"" if iters else " hidden"}>
         <svg id="score-chart" viewBox="0 0 800 220" preserveAspectRatio="none"></svg>
       </div>
     </section>
@@ -1588,7 +1598,14 @@ async def stream_run(run_id: int, since: int = 0) -> StreamingResponse:
                 )
                 last_phase_key = phase_key
             if run["status"] != "running":
-                yield _sse("done", {"run": run, "status_label": _status_label(run["status"])})
+                yield _sse(
+                    "done",
+                    {
+                        "run": run,
+                        "status_label": _status_label(run["status"]),
+                        "error_html": _run_error_html(run),
+                    },
+                )
                 return
             await asyncio.sleep(1.0)
 

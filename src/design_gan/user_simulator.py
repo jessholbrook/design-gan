@@ -25,6 +25,8 @@ from typing import Literal
 from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
 from pydantic import BaseModel, Field, ValidationError
 
+from .run_errors import model_error
+
 Turn = dict  # {"role": "user" | "assistant", "content": str}
 
 
@@ -117,7 +119,7 @@ async def _run_agent(model: str, system_prompt: str, user_message: str) -> tuple
     ):
         if isinstance(msg, ResultMessage):
             if msg.is_error:
-                raise RuntimeError(f"User-simulator run failed: {msg.result!r}")
+                raise model_error("User-simulator", msg)
             final = msg.result
             cost = msg.total_cost_usd or 0.0
     if not final:
