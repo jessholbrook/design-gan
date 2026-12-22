@@ -226,6 +226,11 @@ fly deploy --app design-gan --remote-only
 fly logs --app design-gan
 ```
 
+To deploy without a local setup, open **Actions > Deploy live app** on GitHub and
+choose **Run workflow** on `main`. It needs a repository secret named
+`FLY_API_TOKEN` holding a Fly deploy token for this app only. It stops if a run
+is in progress, because a deploy restarts the app and loses that run.
+
 For a separate deployment, choose your own app name in `fly.toml`, create a
 volume named `data` in the configured region, and configure `ANTHROPIC_API_KEY`
 through Fly secrets. `DESIGN_GAN_START_TOKEN` gates run starts and label writes;
