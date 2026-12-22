@@ -267,6 +267,7 @@ async def _design_iterate(
         render.axe_violations,
         render.axe_error,
         [*render.console_errors, *evaluation.correctness_errors],
+        artifact_check.violations,
     )
     optimization_feedback = (
         (f"{must_fix}\n\n" if must_fix else "")

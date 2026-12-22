@@ -38,8 +38,9 @@ class ArtifactValidation:
         return "Artifact boundary: FAIL — " + "; ".join(self.violations)
 
 
+# The name must stand alone: data-action="add" is a label, not a form target.
 _URL_ATTRIBUTE = re.compile(
-    r"\b(src|srcset|href|action|poster)\s*=\s*(['\"])(.*?)\2",
+    r"(?<![\w-])(src|srcset|href|action|poster)\s*=\s*(['\"])(.*?)\2",
     re.IGNORECASE | re.DOTALL,
 )
 _CSS_URL = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)", re.IGNORECASE | re.DOTALL)
@@ -49,6 +50,7 @@ _NETWORK_SCRIPT = re.compile(
     r"navigator\s*\.\s*sendBeacon\s*\(|import\s*\()",
     re.IGNORECASE,
 )
+_SCRIPT_VARIABLE = re.compile(r"\b(?:const|let|var)\s+$")
 _EMBEDDED_DOCUMENT = re.compile(r"<(?:iframe|object|embed)\b", re.IGNORECASE)
 
 
@@ -72,6 +74,19 @@ def _attribute_requires_network(name: str, value: str) -> bool:
     )
 
 
+def _network_attribute(html: str) -> str | None:
+    """The first URL attribute that would leave the page, as written."""
+    for match in _URL_ATTRIBUTE.finditer(html):
+        name, value = match.group(1).lower(), match.group(3)
+        # `const action = "add"` is a script variable; it matters only if it holds a URL.
+        variable = _SCRIPT_VARIABLE.search(html[max(0, match.start() - 12) : match.start()])
+        if variable and "//" not in value:
+            continue
+        if _attribute_requires_network(name, value):
+            return " ".join(match.group(0).split())[:120]
+    return None
+
+
 def validate_html(
     html: str,
     policy: ArtifactPolicy = DEFAULT_ARTIFACT_POLICY,
@@ -88,11 +103,10 @@ def validate_html(
     if "<html" not in lowered or "<body" not in lowered:
         violations.append("artifact must contain one complete HTML document")
     if not policy.network_access:
-        if any(
-            _attribute_requires_network(match.group(1).lower(), match.group(3))
-            for match in _URL_ATTRIBUTE.finditer(html)
-        ):
-            violations.append("external URL found in an HTML resource or navigation attribute")
+        if found := _network_attribute(html):
+            violations.append(
+                f"external URL found in an HTML resource or navigation attribute: {found}"
+            )
         if _CSS_IMPORT.search(html) or any(
             not match.group(2).strip().lower().startswith(("data:", "#"))
             for match in _CSS_URL.finditer(html)

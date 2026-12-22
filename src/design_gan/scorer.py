@@ -8,6 +8,7 @@ score until they receive a domain-specific behavioral evaluator.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -98,9 +99,10 @@ def guardrail_feedback(
     axe_violations: list[dict[str, Any]],
     axe_error: str | None,
     correctness_errors: list[str],
+    artifact_violations: Sequence[str] = (),
 ) -> str:
     """Everything that blocks promotion, in enough detail to fix it."""
-    lines: list[str] = []
+    lines = [f"- Not a standalone page: {violation}" for violation in artifact_violations]
     for error in list(dict.fromkeys(error[:300] for error in correctness_errors))[:_MAX_REASONS]:
         lines.append(f"- Script or page error: {error}")
     if axe_error:

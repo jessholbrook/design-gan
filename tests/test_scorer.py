@@ -204,3 +204,7 @@ class TestGuardrailFeedback:
         assert text.count("contrast of 3.02") == 1
         assert "and 196 more" in text and "because of" not in text
         assert len(text) < 1000
+
+    def test_includes_what_makes_the_page_not_standalone(self):
+        text = scorer.guardrail_feedback([], None, [], ['external URL found: src="/a.png"'])
+        assert "Must fix" in text and 'src="/a.png"' in text
