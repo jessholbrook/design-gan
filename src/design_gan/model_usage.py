@@ -16,10 +16,24 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from claude_agent_sdk import ResultMessage
-from claude_agent_sdk.types import StreamEvent
+from claude_agent_sdk.types import StreamEvent, ThinkingConfigEnabled
 
 # Left unset, the SDK asks for "high", which spent whole steps on thinking.
 PAGE_EFFORT = "medium"
+
+# Effort is only a hint. Two of five follow-up pages in live runs 15 and 16 spent
+# the whole 32,000-token reply on thinking, were cut off before writing a word,
+# and had to start again with minutes left. A page itself needs about 13,000
+# tokens, so this leaves room to finish on the first reply.
+PAGE_THINKING_TOKENS = 8_000
+PAGE_THINKING: ThinkingConfigEnabled = {
+    "type": "enabled",
+    "budget_tokens": PAGE_THINKING_TOKENS,
+    "display": "summarized",
+}
+# Without this the client silently swaps the cap for uncapped "adaptive"
+# thinking. Newer models accept no cap: the client ignores both settings there.
+PAGE_THINKING_ENV = {"CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING": "1"}
 
 _logger = logging.getLogger(__name__)
 
