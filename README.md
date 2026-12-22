@@ -258,7 +258,11 @@ the project, delete that file or replace it with your own domain.
 python -m pip install -e ".[dev]"
 python -m pytest -q
 python -m ruff check src tests
+design-gan benchmark-evaluator
 ```
+
+GitHub Actions runs all three on every pull request. The last one replays the
+labeled evaluator corpus in real Chromium and fails if any case is misjudged.
 
 The September 7, 2026 release passed all 294 tests and lint. Coverage includes
 the browser-evaluator and artifact contracts, primary

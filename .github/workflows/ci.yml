@@ -19,3 +19,20 @@ jobs:
         run: ruff check src tests
       - name: Test
         run: pytest -q
+
+  # Real-browser check that the evaluator still judges every labeled case
+  # correctly. The command exits non-zero on any miss.
+  evaluator-benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Benchmark
+        run: design-gan benchmark-evaluator
