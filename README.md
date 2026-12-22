@@ -300,13 +300,14 @@ the provenance-corpus admission contract, and the CLI.
   Two holdout conditions per domain are excluded from generator feedback and
   run only against the final promoted artifact; they are an audit, not another
   tuning signal.
-- **Actor admission is evidence-based.** The recorded semantic-v7 baseline is
-  46/46 on labeled corpus v7. Its three-replay calibration is 138/138 with 0%
-  observed flakes. The descriptive 95% Wilson intervals are 92.3–100% for the
-  46-case accuracy and 97.3–100% for the 138 replay outcomes; zero unstable cases
-  still has a 0–7.7% interval. Earlier versions also scored perfectly on their
-  own corpora while misjudging live Runs 7, 11, 13, and 14; semantic-v6 scores
-  39/46 on corpus v7. A perfect score only covers the failures someone thought to
+- **Actor admission is evidence-based.** The recorded semantic-v8 baseline is
+  55/55 on labeled corpus v8. Its three-replay calibration is 165/165 with 0%
+  observed flakes. The descriptive 95% Wilson intervals are 93.5–100% for
+  the 55-case accuracy and 97.7–100% for the 165 replay outcomes; zero
+  unstable cases still has a 0–6.5% interval. Earlier
+  versions also scored perfectly on their own corpora while misreading live Runs 7,
+  11, 13, 14, and 15; semantic-v7 scores 50/55 on corpus v8. A perfect score only
+  covers the failures someone thought to
   include. These curated cases are not a random production sample, so the intervals quantify finite-corpus uncertainty rather than
   production prevalence. A model-driven actor remains outside the loop until it
   demonstrates better validity within cost and repeatability budgets.

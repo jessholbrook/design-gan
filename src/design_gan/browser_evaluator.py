@@ -25,7 +25,7 @@ from typing import Any
 
 # Bump whenever the actor's pass/fail behavior changes. Runs freeze this value,
 # and the incumbent ledger never compares evidence across versions.
-EVALUATOR_VERSION = 7
+EVALUATOR_VERSION = 8
 ACTOR = f"semantic-v{EVALUATOR_VERSION}"
 
 
@@ -154,6 +154,10 @@ _FORM_SUCCESS_EVIDENCE = re.compile(
     re.IGNORECASE,
 )
 _PRIMARY_ACTION_MIN_SCORE = 40
+# A shopper gives up eventually, and each try reloads the page.
+_MAX_PRODUCT_TRIES = 6
+# Scores at or above this come from a control tied to a priced product.
+_ON_PRODUCT_SCORE = 30
 
 # What a sighted user could perceive. `innerText` is not enough: it includes text
 # hidden with `opacity: 0`, a collapsed container, or an off-screen transform, so
@@ -310,19 +314,27 @@ def _only_mentions_cart(candidate: dict[str, Any]) -> bool:
 
 
 def _product_score(candidate: dict[str, Any]) -> int:
-    """Rank controls that plausibly open one product; zero means it does not."""
+    """Order the controls that might open a product; zero means never try it.
+
+    This only decides what is tried first. Whether a control opens a product is
+    settled by trying it, so an unfamiliar label or layout costs a try, not a pass.
+    """
     label = f"{candidate.get('text') or ''} {candidate.get('ariaLabel') or ''}"
     # A whole card may mention anything in its description, so only judge the
     # wording of small controls.
-    if not candidate["isCard"] and _NOT_OPEN_PRODUCT_WORDS.search(label):
+    whole = candidate["isCard"] or candidate.get("wrapsControls") or candidate.get("isBlock")
+    if not whole and _NOT_OPEN_PRODUCT_WORDS.search(label):
         return 0
     if candidate["isCard"]:
         return 60 if candidate["hasTitle"] else 50
-    if not candidate["inCard"]:
-        return 0
-    if _OPEN_PRODUCT_WORDS.search(label):
+    if candidate["inCard"] and not whole and _OPEN_PRODUCT_WORDS.search(label):
         return 100
-    return 40 if candidate["hasTitle"] or candidate["isLink"] else 0
+    if candidate.get("wrapsControls"):
+        return 45
+    if candidate["inCard"]:
+        return 40 if candidate["hasTitle"] or candidate["isLink"] else _ON_PRODUCT_SCORE
+    # A large clickable block with no price may still be a product.
+    return 10 if candidate.get("isBlock") else 0
 
 
 def _form_score(candidate: dict[str, Any]) -> int:
@@ -389,13 +401,11 @@ async def _visible_actions(page: Any) -> tuple[Any, list[dict[str, Any]]]:
     return actions, [candidate for candidate in candidates if candidate["visible"]]
 
 
-async def _open_product(page: Any, task: BrowserTask) -> str | None:
-    """Open the most likely product, as a shopper would. Returns its label.
+async def _product_controls(page: Any, task: BrowserTask) -> list[dict[str, Any]]:
+    """Controls that might open a product, likeliest first, one of each kind.
 
-    Shops often keep "Add to cart" in a product's own view. A product is a
-    control that shows a price next to a title or picture, or a control inside
-    such a card. Generated shops often style plain text as the title and use an
-    emoji as the picture, so a card-sized box with a price and a name counts too.
+    A shop repeats the same card many times, so trying one of each kind covers
+    more ground than trying the same broken control on every product.
     Keyboard tasks only consider controls that take focus.
     """
     controls = page.locator("body *")
@@ -415,6 +425,11 @@ async def _open_product(page: Any, task: BrowserTask) -> str | None:
           // Smaller priced controls are filters ("Under $50") or a cart total.
           const box = el.getBoundingClientRect();
           return box.width >= 100 && box.height >= 100 && /[a-z]{3}/i.test(text(el));
+        };
+        const isBlock = (el) => {
+          const box = el.getBoundingClientRect();
+          return box.width >= 100 && box.height >= 100 && /[a-z]{3}/i.test(text(el)) &&
+                 !el.closest('nav, header, footer, dialog, [role=dialog], form');
         };
         const pointer = (el) => getComputedStyle(el).cursor === 'pointer';
         const found = [];
@@ -436,7 +451,11 @@ async def _open_product(page: Any, task: BrowserTask) -> str | None:
             text: text(el),
             ariaLabel: el.getAttribute('aria-label'),
             isCard: isCard(el) && !el.querySelector(NATIVE + ', article, li, [role=listitem]'),
+            wrapsControls: isCard(el) && !el.querySelector('article, li, [role=listitem]'),
+            isBlock: isBlock(el),
             inCard: Boolean(card),
+            kind: [el.tagName, el.getAttribute('role'),
+                   String(el.getAttribute('class') || '').replace(/\\d+/g, '')].join(' '),
             hasTitle: Boolean(el.closest('h1, h2, h3, h4, h5, h6') || el.querySelector(TITLE)),
             isLink: el.matches('a[href], [role=link]'),
           });
@@ -445,12 +464,61 @@ async def _open_product(page: Any, task: BrowserTask) -> str | None:
         }""",
         task.interaction == "keyboard",
     )
-    product = max(candidates, key=_product_score, default=None)
-    if product is None or _product_score(product) == 0:
-        return None
-    await _activate(page, controls.nth(product["index"]), task)
-    label = str(product.get("ariaLabel") or product.get("text") or "product")
-    return " ".join(label.split())[:60]
+    ranked = sorted(candidates, key=_product_score, reverse=True)
+    kinds: dict[tuple[str, int], dict[str, Any]] = {}
+    for candidate in ranked:
+        score = _product_score(candidate)
+        if score:
+            kinds.setdefault((candidate["kind"], score), {**candidate, "score": score})
+    return list(kinds.values())[:_MAX_PRODUCT_TRIES]
+
+
+async def _load(page: Any, html: str) -> None:
+    await page.set_content(html, wait_until="domcontentloaded")
+    await page.wait_for_timeout(300)
+
+
+async def _open_product(
+    page: Any, task: BrowserTask, html: str, console_errors: list[str]
+) -> tuple[str | None, list[str]]:
+    """Find a product to buy, as a shopper would: try things until one works.
+
+    Shops often keep "Add to cart" in a product's own view. Generated shops name
+    and build products in endless ways, so a control is judged by whether it
+    reveals an add-to-cart control, not by how it looks. The page is reloaded
+    between tries. Returns the control that worked, and every control tried.
+    """
+    tried: list[str] = []
+    on_product = False
+    for product in await _product_controls(page, task):
+        if product["score"] < _ON_PRODUCT_SCORE and on_product:
+            break
+        on_product = on_product or product["score"] >= _ON_PRODUCT_SCORE
+        if tried:
+            # A blank page first: scripts cannot redeclare their variables.
+            await page.goto("about:blank")
+            await _load(page, html)
+        label = str(product.get("ariaLabel") or product.get("text") or "product")
+        label = " ".join(label.split())[:60]
+        seen = len(console_errors)
+        try:
+            await _activate(page, page.locator("body *").nth(product["index"]), task)
+            _, visible = await _visible_actions(page)
+        except Exception:  # noqa: BLE001 - a covered or vanished control is a failed try
+            visible = []
+        if any(map(_is_cart_action, visible)):
+            return label, [*tried, label]
+        # Leaving the page logs blocked requests. Script errors still count: a
+        # product that throws when clicked is broken even if another control works.
+        del console_errors[seen:]
+        if product["score"] >= _ON_PRODUCT_SCORE:
+            tried.append(label)
+        else:
+            tried.append("")
+    if tried:
+        await page.goto("about:blank")
+        await _load(page, html)
+    return None, [label for label in tried if label]
 
 
 async def _choose_options(page: Any, add_button: Any, task: BrowserTask) -> list[str]:
@@ -567,7 +635,7 @@ async def _activate(page: Any, target: Any, task: BrowserTask) -> None:
     await page.wait_for_timeout(350)
 
 
-async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
+async def _primary_action(page: Any, task: BrowserTask, html: str) -> TaskResult:
     page_errors: list[str] = []
     console_errors: list[str] = []
     dialogs: list[str] = []
@@ -589,28 +657,16 @@ async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
     behavior = task.behavior or task.id
     actions, visible = await _visible_actions(page)
     opened: str | None = None
+    tried: list[str] = []
     if behavior == "cart-addition" and any(map(_is_cart_action, visible)):
         visible = [candidate for candidate in visible if _is_cart_action(candidate)]
     elif behavior == "cart-addition":
-        try:
-            opened = await _open_product(page, task)
-        except Exception as exc:  # noqa: BLE001 - action failures are recorded as evidence
-            return TaskResult(
-                task_id=task.id,
-                name=task.name,
-                instruction=task.instruction,
-                passed=False,
-                target=None,
-                observed=["a product could not be opened"],
-                errors=[
-                    f"activation failed: {type(exc).__name__}: {exc}",
-                    *page_errors,
-                    *console_errors,
-                ],
-            )
+        opened, tried = await _open_product(page, task, html, console_errors)
         actions, visible = await _visible_actions(page)
         if opened is not None:
             visible = [candidate for candidate in visible if _is_cart_action(candidate)]
+        elif tried:
+            visible = []
         else:
             # Last resort: a prominent control. Never an unrelated one, such as a
             # filter, and opening the cart is not a way to add to it.
@@ -626,7 +682,7 @@ async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
             name=task.name,
             instruction=task.instruction,
             passed=False,
-            target=opened,
+            target=" / ".join(tried)[:160] or None,
             observed=[
                 "no visible interactive control was available"
                 if behavior != "cart-addition"
@@ -634,8 +690,11 @@ async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
                     "no visible add-to-cart control was available, and no product could be "
                     f"opened by {task.interaction}"
                 )
-                if opened is None
-                else "opened a product but found no visible add-to-cart control"
+                if not tried
+                else (
+                    f"tried {len(tried)} product control{'s' if len(tried) > 1 else ''} by "
+                    f"{task.interaction}, and none led to an add-to-cart control"
+                )
             ],
             errors=[*page_errors, *console_errors],
         )
@@ -932,10 +991,9 @@ async def evaluate(
                     await context.route("**/*", lambda route: route.abort())
                     page = await context.new_page()
                     try:
-                        await page.set_content(html, wait_until="domcontentloaded")
-                        await page.wait_for_timeout(300)
+                        await _load(page, html)
                         if (task.behavior or task.id) in {"primary-action", "cart-addition"}:
-                            result = await _primary_action(page, task)
+                            result = await _primary_action(page, task, html)
                         else:
                             result = await _form_completion(page, task)
                         result.trial = trial
