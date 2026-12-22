@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from . import (
     artifact_policy,
+    browser_evaluator,
     evaluator_benchmark,
     incumbent_ledger,
     product_domains,
@@ -104,6 +105,7 @@ app = FastAPI(title="design-gan viewer", lifespan=_lifespan)
 # ---------- HTML helpers ----------
 
 _STATIC_DIR = Path(__file__).parent / "static"
+_SHOWCASE_URL = "https://designgan.com/"
 
 
 def _layout(title: str, body: str, body_attrs: str = "") -> str:
@@ -118,8 +120,9 @@ def _layout(title: str, body: str, body_attrs: str = "") -> str:
 <body{body_attrs}>
   <header class="topbar">
     <a href="/" class="brand">design-gan</a>
-    <span class="muted">Autoresearch dual-agent loop</span>
-    <nav class="topnav"><a href="/evaluator-review">Evaluator review</a></nav>
+    <span class="muted tagline">Autoresearch dual-agent loop</span>
+    <nav class="topnav"><a href="{_SHOWCASE_URL}">About</a>
+      <a href="/evaluator-review">Evaluator review</a></nav>
   </header>
   {body}
   <script src="/static/app.js"></script>
@@ -137,6 +140,19 @@ def _score_class(score: float | None) -> str:
     return "score-bad"
 
 
+_STATUS_LABELS = {
+    "converged": "finished",
+    "exhausted": "finished: iteration limit",
+    "errored": "failed",
+    "budget_exhausted": "stopped: budget",
+}
+
+
+def _status_label(status: str) -> str:
+    """Plain-language status. "Exhausted" is a normal ending, not a failure."""
+    return _STATUS_LABELS.get(status, status)
+
+
 def _status_badge(status: str) -> str:
     cls = {
         "running": "running",
@@ -150,7 +166,7 @@ def _status_badge(status: str) -> str:
             '<span class="status status-running"><span class="status-beacon" '
             'aria-hidden="true"></span><span>running</span></span>'
         )
-    return f'<span class="status status-{cls}">{html.escape(status)}</span>'
+    return f'<span class="status status-{cls}">{html.escape(_status_label(status))}</span>'
 
 
 _PROGRESS_PHASES = (
@@ -270,19 +286,35 @@ def _corpus_readiness() -> evaluator_benchmark.CorpusReadinessReport:
     return evaluator_benchmark.audit_provenance_corpus(_evaluator_cases())
 
 
+def _is_unfinished(run: dict[str, Any]) -> bool:
+    """A failed run with no usable result: kept in history, folded away by default."""
+    return run["status"] == "errored" and run["best_score"] is None
+
+
+def _count(number: int, noun: str) -> str:
+    return f"{number} {noun}{'' if number == 1 else 's'}"
+
+
 def _runs_sidebar(active_id: int | None) -> str:
-    rows = _store().list_runs()
-    items = []
-    for r in rows:
+    def item(r: dict[str, Any]) -> str:
         active = " active" if active_id == r["id"] else ""
         brief = (r["brief"] or "")[:60]
         score_txt = f"{r['best_score']:.0f}" if r["best_score"] is not None else "—"
-        items.append(
-            f"""<a href="/runs/{r["id"]}" class="side-item{active}">
+        return f"""<a href="/runs/{r["id"]}" class="side-item{active}">
               <span class="side-id">#{r["id"]}</span>
               <span class="side-brief">{html.escape(brief)}</span>
               <span class="side-score {_score_class(r["best_score"])}">{score_txt}</span>
             </a>"""
+
+    rows = _store().list_runs()
+    items = [item(r) for r in rows if not _is_unfinished(r)]
+    unfinished = [r for r in rows if _is_unfinished(r)]
+    if unfinished:
+        is_open = " open" if any(r["id"] == active_id for r in unfinished) else ""
+        items.append(
+            f'<details class="unfinished-runs"{is_open}><summary>'
+            f"{_count(len(unfinished), 'failed run')}</summary>"
+            f"{''.join(item(r) for r in unfinished)}</details>"
         )
     if not items:
         items.append('<div class="side-empty muted">No runs yet.</div>')
@@ -369,7 +401,7 @@ def _new_run_form() -> str:
     )
     domain_term = _field_term(
         "design-domain",
-        "Product domain",
+        "Page type",
         "Selects the versioned frozen browser-task suite used as the primary product-quality "
         "measure.",
     )
@@ -396,56 +428,61 @@ def _new_run_form() -> str:
         "Max conversation turns",
         "Maximum number of user-assistant exchanges evaluated in a conversation run.",
     )
-    return f"""<section class="card new-run">
-  <h2>Start a new run</h2>
+    # A visitor without the token cannot use the form, so do not lead with it.
+    open_attr = "" if gated else " open"
+    return f"""<details class="card new-run" id="start-run"{open_attr}>
+  <summary><h2>Start a run</h2></summary>
   {gated_note}
   <form id="new-run-form"{gated_attr}>
-    <label>{kind_term}
-      <select name="kind" aria-labelledby="kind-label" aria-describedby="kind-help">
-        <option value="design">Design — evolve a single-page website</option>
-        <option value="conversation">Conversation — evolve an assistant for a 1–5 turn chat</option>
-      </select>
-    </label>
     <label data-brief-label>{brief_term}
       <textarea name="brief" rows="3" required aria-labelledby="brief-label"
         aria-describedby="brief-help"
         placeholder="A landing page for a weekend cycling tour in rural Vermont."></textarea>
     </label>
     <div class="row">
-      <label>{max_iterations_term}<input type="number" name="max_iters" value="15" min="1" max="50" aria-labelledby="max-iters-label" aria-describedby="max-iters-help" /></label>
-      <label>{patience_term}<input type="number" name="patience" value="3" min="1" max="10" aria-labelledby="patience-label" aria-describedby="patience-help" /></label>
-      <label>{tolerance_term}<input type="number" name="tolerance" value="1.0" step="0.5" min="0" aria-labelledby="tolerance-label" aria-describedby="tolerance-help" /></label>
-      <label>{model_term}<input type="text" name="model" value="{html.escape(_default_model())}" aria-labelledby="model-label" aria-describedby="model-help" /></label>
-    </div>
-    <div class="row" data-design-only>
-      <label>{domain_term}
+    <label>{kind_term}
+      <select name="kind" aria-labelledby="kind-label" aria-describedby="kind-help">
+        <option value="design">Design — evolve a single-page website</option>
+        <option value="conversation">Conversation — evolve an assistant for a 1–5 turn chat</option>
+      </select>
+    </label>
+      <label data-design-only>{domain_term}
         <select name="design_domain" aria-labelledby="design-domain-label" aria-describedby="design-domain-help">
           <option value="landing-page">Landing page — primary action</option>
           <option value="lead-generation">Lead generation — complete form</option>
           <option value="storefront">Storefront — add product to cart</option>
         </select>
       </label>
-      <label>{trials_term}
+    </div>
+    {token_field}
+    <details class="advanced-settings">
+      <summary>Advanced settings</summary>
+      <div class="row">
+      <label>{max_iterations_term}<input type="number" name="max_iters" value="15" min="1" max="50" aria-labelledby="max-iters-label" aria-describedby="max-iters-help" /></label>
+      <label>{patience_term}<input type="number" name="patience" value="3" min="1" max="10" aria-labelledby="patience-label" aria-describedby="patience-help" /></label>
+      <label>{tolerance_term}<input type="number" name="tolerance" value="1.0" step="0.5" min="0" aria-labelledby="tolerance-label" aria-describedby="tolerance-help" /></label>
+      <label>{model_term}<input type="text" name="model" value="{html.escape(_default_model())}" aria-labelledby="model-label" aria-describedby="model-help" /></label>
+      <label data-design-only>{trials_term}
         <input type="number" name="evaluation_trials" value="{product_domains.DEFAULT_EVALUATION_TRIALS}" min="1" max="50" aria-labelledby="evaluation-trials-label" aria-describedby="evaluation-trials-help" />
       </label>
-      <label>{alpha_term}
+      <label data-design-only>{alpha_term}
         <input type="number" name="promotion_alpha" value="{product_domains.DEFAULT_PROMOTION_ALPHA}" step="0.0001" min="0.0001" max="1" aria-labelledby="promotion-alpha-label" aria-describedby="promotion-alpha-help" />
       </label>
-    </div>
+    <label data-conversation-only hidden>{conversation_turns_term}
+      <input type="number" name="max_conversation_turns" value="5" min="1" max="10"
+        aria-labelledby="conversation-turns-label" aria-describedby="conversation-turns-help" />
+    </label>
+      </div>
     <label data-design-only>{optimization_key_term}
       <input type="text" name="optimization_key" maxlength="160"
         aria-labelledby="optimization-key-label" aria-describedby="optimization-key-help"
         placeholder="Shared key for runs optimizing the same product" />
     </label>
-    <label data-conversation-only hidden>{conversation_turns_term}
-      <input type="number" name="max_conversation_turns" value="5" min="1" max="10"
-        aria-labelledby="conversation-turns-label" aria-describedby="conversation-turns-help" />
-    </label>
-    {token_field}
+    </details>
     <button type="submit">Run</button>
-    <span id="new-run-status" class="muted"></span>
+    <span id="new-run-status" class="muted" role="status"></span>
   </form>
-</section>"""
+</details>"""
 
 
 def _transcript_preview_html(run_id: int, it: int) -> str:
@@ -657,50 +694,143 @@ def _iter_card_html(run_id: int, it: dict, kind: str = "design") -> str:
 # ---------- Routes: pages ----------
 
 
-@app.get("/", response_class=HTMLResponse)
-def index() -> str:
-    rows = _store().list_runs()[:12]
-    recent_cards = []
-    for r in rows:
-        score_txt = f"{r['best_score']:.0f}" if r["best_score"] is not None else "—"
-        brief = (r["brief"] or "")[:140]
-        recent_cards.append(
-            f"""<a href="/runs/{r["id"]}" class="run-card">
+def _evaluator_version(run: dict[str, Any]) -> int:
+    """Frozen evaluator version, or 0 for runs that predate behavioral evaluation."""
+    return int((run.get("evaluation_plan") or {}).get("evaluator_version") or 0)
+
+
+def _has_outdated_scores(run: dict[str, Any]) -> bool:
+    return 0 < _evaluator_version(run) < browser_evaluator.EVALUATOR_VERSION
+
+
+def _outdated_evaluator_note(run: dict[str, Any]) -> str:
+    """Flag task scores recorded by an evaluator version we have since corrected."""
+    if not _has_outdated_scores(run):
+        return ""
+    return (
+        '<p class="outdated-note">This run was scored by an older evaluator that could mark '
+        "working pages as broken. Treat its task scores with caution. "
+        f'<a href="{_SHOWCASE_URL}#live-run">What we got wrong</a></p>'
+    )
+
+
+def _featured_run(rows: list[dict[str, Any]]) -> tuple[dict[str, Any], dict, dict] | None:
+    """Newest finished design run with a first and a selected version to compare.
+
+    Runs scored by a newer evaluator win, so a corrected run replaces an older one.
+    """
+    finished = [
+        r
+        for r in rows
+        if r["status"] in {"converged", "exhausted"}
+        and (r.get("kind") or "design") == "design"
+        and (r.get("best_iter") or 0) > 1
+    ]
+    for run in sorted(finished, key=lambda r: (_evaluator_version(r), r["id"]), reverse=True):
+        by_iter = {it["iter"]: it for it in _store().iterations_for_run(run["id"])}
+        first, best = by_iter.get(1), by_iter.get(run["best_iter"])
+        run_dir = _runs_dir() / f"run_{run['id']:04d}"
+        if (
+            first
+            and best
+            and all(
+                (run_dir / f"iter_{it['iter']:03d}" / "screenshot.png").exists()
+                for it in (first, best)
+            )
+        ):
+            return run, first, best
+    return None
+
+
+def _featured_html(featured: tuple[dict[str, Any], dict, dict] | None) -> str:
+    if featured is None:
+        return ""
+    run, first, best = featured
+    run_id = run["id"]
+    current = _evaluator_version(run) == browser_evaluator.EVALUATOR_VERSION
+
+    def version(it: dict, note: str) -> str:
+        score = f" · task score {it['composite_score']:.0f}" if current else ""
+        label = f"Version {it['iter']}"
+        return f"""<figure>
+          <a href="/runs/{run_id}/iters/{it["iter"]}/site" target="_blank" rel="noopener">
+            <img src="/runs/{run_id}/iters/{it["iter"]}/screenshot" width="1280" height="800"
+              alt="{label} of the generated page. Opens the working page." />
+          </a>
+          <figcaption><b>{label}</b> · {note}{score}</figcaption>
+        </figure>"""
+
+    return f"""<section class="card featured-run">
+      <h2>See what a run produces</h2>
+      <p class="featured-brief"><b>The brief:</b> {html.escape(run["brief"] or "")}</p>
+      <div class="featured-pair">
+        {version(first, "first attempt")}
+        {version(best, "the one it kept")}
+      </div>
+      {_outdated_evaluator_note(run)}
+      <p class="featured-links"><a href="/runs/{run_id}/scrub">Compare side by side</a>
+        <a href="/runs/{run_id}">See the evidence for run #{run_id}</a></p>
+    </section>"""
+
+
+def _run_card(r: dict[str, Any]) -> str:
+    score_txt = f"{r['best_score']:.0f}" if r["best_score"] is not None else "—"
+    brief = r["brief"] or ""
+    if len(brief) > 140:
+        brief = brief[:140].rsplit(" ", 1)[0] + "…"
+    caveat = " <small>older evaluator</small>" if _has_outdated_scores(r) else ""
+    return f"""<a href="/runs/{r["id"]}" class="run-card">
               <div class="run-card-head">
                 <span class="run-id">#{r["id"]}</span>
                 {_status_badge(r["status"])}
               </div>
               <div class="run-brief">{html.escape(brief)}</div>
-              <div class="run-score {_score_class(r["best_score"])}">{score_txt}</div>
+              <div class="run-score {_score_class(r["best_score"])}">{score_txt}{caveat}</div>
             </a>"""
-        )
-    recent = (
-        f'<section class="card"><h2>Recent runs</h2>'
-        f'<div class="run-grid">{"".join(recent_cards)}</div></section>'
-        if recent_cards
-        else ""
+
+
+def _run_history(rows: list[dict[str, Any]]) -> str:
+    if not rows:
+        return ""
+    shown = [r for r in rows if not _is_unfinished(r)]
+    groups = (
+        (_count(len(shown[12:]), "older run"), shown[12:]),
+        (_count(len(rows) - len(shown), "failed run"), [r for r in rows if _is_unfinished(r)]),
     )
-    body = f"""<main class="layout">
-  {_runs_sidebar(None)}
-  <section class="content">
-    <header class="card dashboard-intro">
-      <h1>Design-GAN</h1>
-      <p class="intro-lead">Describe a website. Watch AI build, test, and refine it.</p>
-      <p>Design-GAN is an experiment in autonomous design: can AI improve a working
-        website by trying it, evaluating the result, and iterating on feedback?
-        It was built to explore moving beyond a one-shot mockup toward designs
-        that help people complete real tasks.</p>
-      <p>Start with a brief below. An AI generates the page, automated browser tests
-        exercise its key tasks, and an AI critic suggests improvements for the next
-        iteration. Task completion determines which eligible design is kept;
-        accessibility and correctness checks must pass too.</p>
-      <p class="intro-guide">The loop runs automatically. Follow its progress,
-        compare iterations, and try the selected design. No manual labeling is
-        needed to run it.</p>
+    folded = "".join(
+        f'<details class="folded-runs"><summary>{label}</summary>'
+        f'<div class="run-grid">{"".join(map(_run_card, items))}</div></details>'
+        for label, items in groups
+        if items
+    )
+    cards = "".join(map(_run_card, shown[:12])) or '<p class="muted">No finished runs yet.</p>'
+    return (
+        '<section class="card" id="runs"><h2>Runs</h2>'
+        f'<div class="run-grid">{cards}</div>{folded}</section>'
+    )
+
+
+@app.get("/", response_class=HTMLResponse)
+def index() -> str:
+    rows = _store().list_runs()
+    form = _new_run_form()
+    featured = _featured_html(_featured_run(rows))
+    history = _run_history(rows)
+    # Visitors who cannot start runs see results first; owners see the form first.
+    gated = _required_start_token() is not None
+    sections = (featured, history, form) if gated else (form, featured, history)
+    browse = '<a class="btn" href="#runs">Browse runs</a>' if rows else ""
+    body = f"""<main class="home">
+    <header class="home-intro">
+      <h1>Describe a website.<br />Watch AI build, test, and refine it.</h1>
+      <p>One AI writes a page from your brief. A real browser tries its key tasks,
+        a second AI critiques it, and the next version responds to both.
+        The page that completes the most tasks wins, if it also passes
+        accessibility and error checks.</p>
+      <p class="home-actions"><a class="btn primary" href="#start-run">Start a run</a>
+        {browse}</p>
     </header>
-    {_new_run_form()}
-    {recent}
-  </section>
+    {"".join(sections)}
 </main>"""
     return _layout("design-gan", body)
 
@@ -962,6 +1092,7 @@ def run_detail(run_id: int) -> str:
       </div>
       {progress_html}
       <p class="brief">{html.escape(run["brief"])}</p>
+      {_outdated_evaluator_note(run)}
       {suite_html}
       {holdout_html}
       {challenge_html}
@@ -1457,7 +1588,7 @@ async def stream_run(run_id: int, since: int = 0) -> StreamingResponse:
                 )
                 last_phase_key = phase_key
             if run["status"] != "running":
-                yield _sse("done", {"run": run})
+                yield _sse("done", {"run": run, "status_label": _status_label(run["status"])})
                 return
             await asyncio.sleep(1.0)
 
