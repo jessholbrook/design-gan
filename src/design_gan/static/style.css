@@ -43,7 +43,7 @@ a:hover { text-decoration: underline; }
   text-decoration: none;
 }
 .brand:hover { text-decoration: none; }
-.brand svg { height: 26px; }
+.brand svg { height: 24px; }
 .topnav { display: flex; gap: 18px; margin-left: auto; }
 .topnav a { font-size: 13px; }
 

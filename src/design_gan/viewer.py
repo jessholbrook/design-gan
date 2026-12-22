@@ -126,9 +126,10 @@ def _layout(title: str, body: str, body_attrs: str = "") -> str:
 </head>
 <body{body_attrs}>
   <header class="topbar">
-    <a href="/" class="brand"><svg viewBox="7 1 17 31" aria-hidden="true"><g fill="none" stroke-width="4.2">
-      <path stroke="#2563eb" d="M9.5 15.2a5.9 5.9 0 0 0 11.8 0v9.3a4.6 4.6 0 0 1-4.6 4.6H10"/>
-      <path stroke="#18181b" d="M9.5 15.2a5.9 5.9 0 0 1 11.8 0V1.5"/></g></svg>design-gan</a>
+    <a href="/" class="brand"><svg viewBox="2.5 1 27 30" aria-hidden="true">
+      <path fill="none" stroke="#18181b" stroke-width="3" d="M14 5H8.5A4.5 4.5 0 0 0 4 9.5v13A4.5 4.5 0 0 0 8.5 27H14"/>
+      <path fill="#2563eb" d="M18 3.5h5.5a6 6 0 0 1 6 6v13a6 6 0 0 1-6 6H18z"/>
+      <path stroke="#18181b" stroke-width="2.6" stroke-linecap="round" d="M16 2.3v27.4"/></svg>design-gan</a>
     <span class="muted tagline">Autoresearch dual-agent loop</span>
     <nav class="topnav"><a href="{_SHOWCASE_URL}">About</a>
       <a href="/evaluator-review">Evaluator review</a></nav>
