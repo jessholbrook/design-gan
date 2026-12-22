@@ -144,7 +144,7 @@ def _design_evaluation_plan(cfg: LoopConfig) -> product_domains.EvaluationPlan:
     return product_domains.EvaluationPlan(
         domain="custom",
         domain_version=1,
-        evaluator_version=4,
+        evaluator_version=browser_evaluator.EVALUATOR_VERSION,
         trials_per_task=cfg.evaluation_trials,
         promotion_alpha=cfg.promotion_alpha,
         minimum_effect=cfg.tolerance,

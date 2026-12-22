@@ -21,7 +21,7 @@ from typing import Any
 from . import artifact_policy, browser_evaluator, incumbent_ledger, storage
 
 Evaluator = Callable[..., Awaitable[browser_evaluator.EvaluationResult]]
-CORPUS_VERSION = 4
+CORPUS_VERSION = 5
 REPORT_VERSION = 2
 DEFAULT_CONFIDENCE_LEVEL = 0.95
 INTERVAL_SCOPE = (
@@ -472,6 +472,98 @@ BENCHMARK_CASES: tuple[BenchmarkCase, ...] = (
         <output></output></body></html>""",
         False,
     ),
+    # Corpus v5: responses that are pre-rendered but not perceivable until activated.
+    # The first case reduces live Run 7, iteration 1, which semantic-v4 scored 0/10.
+    BenchmarkCase(
+        "landing-fade-in-dialog",
+        "landing-page",
+        _task("landing-fade-in-dialog", "primary-action"),
+        """<html><head><style>
+        #overlay{position:fixed;inset:0;display:flex;opacity:0;pointer-events:none;
+          transition:opacity .2s}
+        #overlay.open{opacity:1;pointer-events:all}</style></head><body>
+        <button data-primary-action
+          onclick="document.querySelector('#overlay').classList.add('open')">Book a walk</button>
+        <div id="overlay"><div role="dialog" aria-label="Book"><h2>Your details</h2></div></div>
+        </body></html>""",
+        True,
+    ),
+    BenchmarkCase(
+        "landing-keyboard-fade-in-dialog",
+        "landing-page",
+        _task("landing-keyboard-fade-in-dialog", "primary-action", interaction="keyboard"),
+        """<html><head><style>
+        #overlay{position:fixed;inset:0;display:flex;opacity:0;pointer-events:none;
+          transition:opacity .2s}
+        #overlay.open{opacity:1;pointer-events:all}</style></head><body>
+        <button data-primary-action
+          onclick="document.querySelector('#overlay').classList.add('open')">Book a walk</button>
+        <div id="overlay"><div role="dialog" aria-label="Book"><h2>Your details</h2></div></div>
+        </body></html>""",
+        True,
+    ),
+    BenchmarkCase(
+        "landing-dead-action-hidden-dialog",
+        "landing-page",
+        _task("landing-dead-action-hidden-dialog", "primary-action"),
+        """<html><head><style>
+        #overlay{position:fixed;inset:0;display:flex;opacity:0;pointer-events:none;
+          transition:opacity .2s}
+        #overlay.open{opacity:1;pointer-events:all}</style></head><body>
+        <button data-primary-action>Book a walk</button>
+        <div id="overlay"><div role="dialog" aria-label="Book"><h2>Your details</h2></div></div>
+        </body></html>""",
+        False,
+    ),
+    BenchmarkCase(
+        "landing-off-screen-drawer",
+        "landing-page",
+        _task("landing-off-screen-drawer", "primary-action"),
+        """<html><head><style>aside{position:fixed;top:0;right:0;width:300px;
+        transform:translateX(100%)}aside.open{transform:none}</style></head><body>
+        <button data-primary-action onclick="document.querySelector('aside').className='open'">
+        Get started</button><aside>Choose a plan</aside></body></html>""",
+        True,
+    ),
+    BenchmarkCase(
+        "landing-collapsed-panel",
+        "landing-page",
+        _task("landing-collapsed-panel", "primary-action"),
+        """<html><head><style>#panel{max-height:0;overflow:hidden}
+        #panel.open{max-height:200px}</style></head><body>
+        <button data-primary-action onclick="document.querySelector('#panel').className='open'">
+        Get started</button><div id="panel"><p>Choose a plan</p></div></body></html>""",
+        True,
+    ),
+    BenchmarkCase(
+        "landing-punctuation-only-response",
+        "landing-page",
+        _task("landing-punctuation-only-response", "primary-action"),
+        """<html><body><button data-primary-action
+        onclick="document.querySelector('output').textContent='.'">Start</button>
+        <output></output></body></html>""",
+        False,
+    ),
+    BenchmarkCase(
+        "lead-fade-in-success",
+        "lead-generation",
+        _task("lead-fade-in-success", "form-completion"),
+        """<html><body><form data-primary-action onsubmit="event.preventDefault();
+        document.querySelector('[role=status]').style.opacity=1">
+        <label>Email<input type="email" required></label>
+        <button type="submit">Request demo</button></form>
+        <p role="status" style="opacity:0">Request received</p></body></html>""",
+        True,
+    ),
+    BenchmarkCase(
+        "storefront-fade-in-cart",
+        "storefront",
+        _task("storefront-fade-in-cart", "cart-addition"),
+        """<html><body><button data-primary-action
+        onclick="document.querySelector('aside').style.opacity=1">Add to cart</button>
+        <aside style="opacity:0">Added to cart</aside></body></html>""",
+        True,
+    ),
 )
 
 _CASE_ID = re.compile(r"^[a-z0-9][a-z0-9-]{2,79}$")
@@ -913,7 +1005,7 @@ def capture_run_case(
 async def run_benchmark(
     cases: Iterable[BenchmarkCase] = BENCHMARK_CASES,
     *,
-    actor: str = "semantic-v4",
+    actor: str = browser_evaluator.ACTOR,
     confidence_level: float = DEFAULT_CONFIDENCE_LEVEL,
     evaluator: Evaluator = browser_evaluator.evaluate,
 ) -> BenchmarkReport:

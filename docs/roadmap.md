@@ -223,13 +223,42 @@ All criteria above are met by `codex/product-optimization-roadmap`.
      reveal remain available for separate diagnostic use.
    - The run viewer, artifact sandbox, and scrubber remain unchanged.
 
+## Perceivable-response correction — complete
+
+1. **The defect**
+   - Semantic-v4 compared `innerText` before and after activation. `innerText`
+     includes text hidden by opacity, clipping, or off-screen transforms, so a
+     pre-rendered dialog that faded in registered as no response.
+   - Live Run 7, iteration 1 was recorded as 0/10 for this reason. Replayed with
+     semantic-v5, both of its iterations pass 10/10 development and 10/10 holdout
+     trials. The stored run is unchanged.
+2. **Semantic-v5**
+   - Compares what is perceivable: effective opacity, visibility, clipping, and
+     position. Applies to primary actions, form success, and cart evidence, and to
+     choosing which control or form to exercise.
+   - Counts a newly visible page dialog as a response. A text change must add a
+     readable word; punctuation or removed content alone no longer passes.
+   - The incumbent ledger is keyed by evaluator version, so semantic-v4 incumbents
+     are not challenged by semantic-v5 runs.
+3. **Corpus v5**
+   - Adds eight cases for these failures. Semantic-v4 scores 23/30 on it and
+     semantic-v5 scores 30/30, with 90/90 correct replays. Reports are
+     `docs/evaluator-benchmark-semantic-v5-corpus-v5.json` and
+     `docs/evaluator-calibration-semantic-v5-corpus-v5.json`.
+4. **Known limits**
+   - Any newly readable word still counts for a primary action, however
+     irrelevant. Content that changes by itself, such as a countdown, can be
+     mistaken for a response.
+   - Repeated trials replay one fixed page, so they detect flakiness but are not
+     independent evidence that a design improved.
+
 ## Next research decisions
 
 - Use the balanced, blinded review queue during actual design runs to
   accumulate pass and failure examples; the repository intentionally does not
   fabricate or check in a private run fixture merely to claim real-run
   coverage.
-- Reconsider a model actor only if it beats semantic-v4 on the expanded,
+- Reconsider a model actor only if it beats semantic-v5 on the expanded,
   provenance-backed corpus within explicit cost, latency, and repeatability
   budgets.
 - Decide whether final actor adoption requires a second blinded reviewer and an
