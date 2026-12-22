@@ -17,6 +17,8 @@ from dataclasses import dataclass
 
 from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
 
+from .run_errors import model_error
+
 CONVERSATION_GENERATOR_SYSTEM = """You are a senior prompt engineer. Your job is \
 to write the *system prompt* for an AI assistant so that the assistant will
 perform well in a short (1-5 turn) conversation pursuing a user's goal.
@@ -101,7 +103,7 @@ async def generate(
     ):
         if isinstance(msg, ResultMessage):
             if msg.is_error:
-                raise RuntimeError(f"Conversation generator run failed: {msg.result!r}")
+                raise model_error("Conversation generator", msg)
             final = msg.result
             cost_usd = msg.total_cost_usd or 0.0
     if not final:

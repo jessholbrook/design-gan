@@ -21,7 +21,7 @@ correctness act as hard promotion guardrails.
 ![Live Design-GAN home page showing a brief and the first and selected versions of the page it produced.](docs/images/dashboard-live.png)
 
 *Live dashboard, captured December 22, 2026. Browsing is public; starting runs
-on this deployment requires the owner's shared access token.*
+on this deployment requires the owner's start token.*
 
 ## How it works
 

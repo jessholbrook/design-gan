@@ -102,7 +102,10 @@
       if (!res.ok) {
         if (res.status === 401) {
           localStorage.removeItem(TOKEN_KEY);
-          throw new Error('invalid or missing access token');
+          throw new Error(
+            "that start token didn't work. It is the password for starting runs, " +
+            'not a Fly token or an Anthropic API key.'
+          );
         }
         throw new Error(await res.text());
       }
@@ -141,6 +144,7 @@
 
   // Solid = primary metric (task completion for v2 design); dashed = SUS/CUS diagnostic.
   function renderChart(iters) {
+    chartEl.parentElement.hidden = !iters.length;
     if (!iters.length) {
       chartEl.innerHTML = '';
       return;
@@ -286,12 +290,15 @@
     setProgress(iter, phase, phase_started_at);
   });
   es.addEventListener('done', (e) => {
-    const { run, status_label } = JSON.parse(e.data);
+    const { run, status_label, error_html } = JSON.parse(e.data);
     const badge = document.querySelector('h1 .status');
     if (badge) {
       badge.className = `status status-${run.status}`;
       badge.textContent = status_label || run.status;
     }
+    // Escaped by the server, like the iteration cards.
+    const errorSlot = document.getElementById('run-error-slot');
+    if (errorSlot && error_html) errorSlot.innerHTML = error_html;
     setProgress(null, null);
     es.close();
   });

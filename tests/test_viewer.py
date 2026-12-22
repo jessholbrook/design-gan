@@ -137,6 +137,29 @@ class TestIndex:
         assert 'data-form-term="brief"' in page
 
 
+class TestRunErrors:
+    def _failed(self, error: str, status: str = "errored") -> int:
+        from design_gan import viewer
+
+        run_id = viewer._store().create_run("Failed run", "model")
+        viewer._store().finish_run(run_id, None, None, status, error=error)
+        return run_id
+
+    def test_failed_run_explains_itself_and_hides_the_empty_chart(self, client: TestClient):
+        run_id = self._failed("iter 1: Generator run failed: 'Invalid API key <b>'")
+        page = client.get(f"/runs/{run_id}").text
+        assert "rejected this app&#x27;s API key" in page
+        assert "Invalid API key &lt;b&gt;" in page
+        assert '<div class="chart-wrap" hidden>' in page
+        assert '<div class="chart-wrap">' in client.get("/runs/1").text
+
+    def test_live_page_receives_the_explanation_without_a_reload(self, client: TestClient):
+        run_id = self._failed("iter 1: Generator run failed: 'Credit balance is too low'")
+        stream = client.get(f"/runs/{run_id}/stream").text
+        assert "event: done" in stream
+        assert "out of credit" in stream.split("event: done", 1)[1]
+
+
 class TestRunDetail:
     def test_known_run_renders(self, client: TestClient):
         r = client.get("/runs/1")
@@ -705,8 +728,8 @@ class TestStartTokenGate:
     def test_form_shows_token_field_when_gated(self, gated_client: TestClient):
         r = gated_client.get("/")
         assert 'name="token"' in r.text
-        assert "requires a shared token" in r.text
-        assert "Shared write token required to start runs" in r.text
+        assert "needs the start token" in r.text
+        assert "not a Fly token or an " in r.text
 
     def test_form_hides_token_field_by_default(self, client: TestClient):
         r = client.get("/")

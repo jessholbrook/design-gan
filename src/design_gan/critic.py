@@ -13,6 +13,8 @@ from typing import Annotated, Any
 from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
 from pydantic import BaseModel, Field, ValidationError
 
+from .run_errors import model_error
+
 # SUS items for design runs. Odd (1-indexed) items are positive, even items are
 # negative — see scorer.py. CUS follows the same alternating pattern so the
 # same sus_score math works for both.
@@ -242,7 +244,7 @@ async def _run_once(
     ):
         if isinstance(msg, ResultMessage):
             if msg.is_error:
-                raise RuntimeError(f"Critic run failed: {msg.result!r}")
+                raise model_error("Critic", msg)
             final = msg.result
             cost_usd = msg.total_cost_usd or 0.0
     if not final:
@@ -509,7 +511,7 @@ async def _cus_run_once(
     ):
         if isinstance(msg, ResultMessage):
             if msg.is_error:
-                raise RuntimeError(f"CUS critic run failed: {msg.result!r}")
+                raise model_error("CUS critic", msg)
             final = msg.result
             cost_usd = msg.total_cost_usd or 0.0
     if not final:
