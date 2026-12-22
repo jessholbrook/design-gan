@@ -13,6 +13,7 @@ from typing import Annotated, Any
 from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
 from pydantic import BaseModel, Field, ValidationError
 
+from .model_usage import PAGE_EFFORT, track
 from .run_errors import model_error
 
 # SUS items for design runs. Odd (1-indexed) items are positive, even items are
@@ -232,7 +233,7 @@ async def _run_once(
 
     final: str | None = None
     cost_usd: float = 0.0
-    async for msg in query(
+    replies = query(
         prompt=messages(),
         options=ClaudeAgentOptions(
             system_prompt=system_prompt,
@@ -240,8 +241,11 @@ async def _run_once(
             tools=[],
             # Keep the existing turn bound, without exposing any tools.
             max_turns=4,
+            effort=PAGE_EFFORT,
+            include_partial_messages=True,
         ),
-    ):
+    )
+    async for msg in track("critic", replies, effort=PAGE_EFFORT):
         if isinstance(msg, ResultMessage):
             if msg.is_error:
                 raise model_error("Critic", msg)

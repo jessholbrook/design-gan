@@ -37,6 +37,7 @@ async def test_screenshot_is_attached_without_tools_or_permission_bypass(monkeyp
         assert options.add_dirs == []
         assert options.permission_mode is None
         assert options.max_turns == 4
+        assert options.effort == "medium"
         messages = [message async for message in prompt]
         assert len(messages) == 1
         assert messages[0]["type"] == "user"

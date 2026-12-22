@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
 
+from .model_usage import PAGE_EFFORT, track
 from .run_errors import model_error
 
 GENERATOR_SYSTEM = """You are a senior front-end designer generating single-page websites.
@@ -86,14 +87,17 @@ async def generate(model: str, req: GenerationRequest) -> tuple[str, float]:
     """Generate a single-page site. Returns (html, cost_usd)."""
     final: str | None = None
     cost_usd: float = 0.0
-    async for msg in query(
+    messages = query(
         prompt=_build_user_message(req),
         options=ClaudeAgentOptions(
             system_prompt=GENERATOR_SYSTEM,
             model=model,
             tools=[],
+            effort=PAGE_EFFORT,
+            include_partial_messages=True,
         ),
-    ):
+    )
+    async for msg in track("generator", messages, effort=PAGE_EFFORT):
         if isinstance(msg, ResultMessage):
             if msg.is_error:
                 raise model_error("Generator", msg)
