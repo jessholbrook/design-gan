@@ -92,6 +92,23 @@ class TestIndex:
         assert "task score" not in page.split("featured-run", 1)[1].split("</section>", 1)[0]
         assert "outdated-note" not in page
 
+    def test_interrupted_run_with_an_accepted_version_is_listed_and_featured(
+        self, client: TestClient
+    ):
+        from design_gan import viewer
+
+        store = viewer._store()
+        with store._conn() as c:
+            c.execute(
+                "UPDATE runs SET status='running', best_iter=NULL, best_score=NULL WHERE id=1"
+            )
+        assert store.sweep_abandoned_runs(0) == [1]
+
+        page = client.get("/").text
+        assert 'src="/runs/1/iters/1/screenshot"' in page and "the one it kept" in page
+        assert "failed run" not in page and ">interrupted<" in page
+        assert "never got its final check" in client.get("/runs/1").text
+
     def test_failed_runs_are_folded_but_still_listed(self, client: TestClient):
         from design_gan import viewer
 

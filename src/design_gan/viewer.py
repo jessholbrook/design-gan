@@ -89,7 +89,7 @@ def _store() -> storage.Storage:
 @asynccontextmanager
 async def _lifespan(app_: FastAPI):
     """Boot-time cleanup: any run still marked 'running' is a ghost from a
-    prior machine (restart, OOM, etc.). Mark them errored so the UI doesn't
+    prior machine (restart, OOM, etc.). Close them so the UI doesn't
     show a spinner that never resolves."""
     log = logging.getLogger(__name__)
     try:
@@ -155,6 +155,7 @@ _STATUS_LABELS = {
     "exhausted": "finished: iteration limit",
     "errored": "failed",
     "budget_exhausted": "stopped: budget",
+    "interrupted": "interrupted",
 }
 
 
@@ -217,6 +218,7 @@ def _status_badge(status: str) -> str:
         "exhausted": "exhausted",
         "errored": "errored",
         "budget_exhausted": "errored",
+        "interrupted": "exhausted",
     }.get(status, "unknown")
     if status == "running":
         return (
@@ -772,14 +774,14 @@ def _outdated_evaluator_note(run: dict[str, Any]) -> str:
 
 
 def _featured_run(rows: list[dict[str, Any]]) -> tuple[dict[str, Any], dict, dict] | None:
-    """Newest finished design run with a first and a selected version to compare.
+    """Newest design run with a result: a first and a selected version to compare.
 
     Runs scored by a newer evaluator win, so a corrected run replaces an older one.
     """
     finished = [
         r
         for r in rows
-        if r["status"] in {"converged", "exhausted"}
+        if r["status"] in {"converged", "exhausted", "interrupted"}
         and (r.get("kind") or "design") == "design"
         and (r.get("best_iter") or 0) > 1
     ]

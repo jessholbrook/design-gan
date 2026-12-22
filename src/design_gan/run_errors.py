@@ -53,6 +53,11 @@ def explain(error: str, status: str) -> tuple[str, str]:
             "This run reached the app's daily spending limit.",
             "Start a new run once spending from the last 24 hours drops below the limit.",
         )
+    if status == "interrupted":
+        return (
+            "The app stopped before this run finished.",
+            "The best version so far was kept, but it never got its final check.",
+        )
     if error.startswith("abandoned"):
         return (
             "The app stopped while this run was in progress.",

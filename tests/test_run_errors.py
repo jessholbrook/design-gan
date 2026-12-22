@@ -47,6 +47,7 @@ def test_temporary_failures_stay_retryable(status):
         ("iter 3: Generator run failed: 'Invalid API key'", "errored", "API key"),
         ("daily budget exhausted before iter 2: $10", "budget_exhausted", "daily spending limit"),
         ("abandoned: no heartbeat for 0s", "errored", "stopped while"),
+        ("abandoned: no heartbeat for 0s", "interrupted", "before this run finished"),
         ("iter 1: generator timed out after 300s", "errored", "too long"),
         ("iter 2: boom", "errored", "could not recover"),
         ("ledger write failed", "exhausted", "finished"),

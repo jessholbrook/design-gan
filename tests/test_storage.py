@@ -20,6 +20,7 @@ def _sample_record(
     iter_num: int,
     composite: float = 50.0,
     cost_usd: float = 0.0,
+    promoted: bool = True,
 ) -> IterationRecord:
     return IterationRecord(
         run_id=run_id,
@@ -33,6 +34,7 @@ def _sample_record(
         suggestions=["do better"],
         artifacts_dir=f"/tmp/run_{run_id:04d}/iter_{iter_num:03d}",
         cost_usd=cost_usd,
+        promoted=promoted,
     )
 
 
@@ -525,6 +527,30 @@ class TestSweep:
         swept = store.sweep_abandoned_runs(60)
         assert rid in swept
         assert store.get_run(rid)["status"] == "errored"
+
+    def test_sweep_keeps_the_last_accepted_version(self, store: Storage):
+        rid = store.create_run("b", "m")
+        for number, promoted in ((1, False), (2, True), (3, False)):
+            store.save_iteration(
+                _sample_record(rid, number, composite=number * 10.0, promoted=promoted)
+            )
+        assert store.sweep_abandoned_runs(0) == [rid]
+        run = store.get_run(rid)
+        assert (run["status"], run["best_iter"], run["best_score"]) == ("interrupted", 2, 20.0)
+
+    def test_sweep_repairs_runs_swept_before_versions_were_kept(self, store: Storage):
+        rid, crashed, empty = (store.create_run("b", "m") for _ in range(3))
+        for run_id in (rid, crashed):
+            store.save_iteration(_sample_record(run_id, 1, promoted=True))
+        store.finish_run(rid, None, None, "errored", error="abandoned: no heartbeat for 0s")
+        store.finish_run(crashed, None, None, "errored", error="boom")
+        store.finish_run(empty, None, None, "errored", error="abandoned: no heartbeat for 0s")
+        ended = store.get_run(rid)["ended_at"]
+        assert store.sweep_abandoned_runs(0) == []
+        run = store.get_run(rid)
+        assert (run["status"], run["best_iter"], run["ended_at"]) == ("interrupted", 1, ended)
+        assert store.get_run(crashed)["status"] == "errored"
+        assert store.get_run(empty)["status"] == "errored"
 
     def test_sweep_does_not_touch_finished_runs(self, store: Storage):
         rid = store.create_run("b", "m")
