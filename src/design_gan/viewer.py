@@ -170,6 +170,40 @@ def _run_error_html(run: dict[str, Any]) -> str:
     )
 
 
+def _model_calls_html(calls: list[dict[str, Any]]) -> str:
+    """Time and size of every AI call, so a slow or timed-out step explains itself."""
+    if not calls:
+        return ""
+
+    def duration(seconds: float | None) -> str:
+        if seconds is None:
+            return "—"
+        minutes, rest = divmod(round(seconds), 60)
+        return f"{minutes}m {rest:02d}s" if minutes else f"{rest}s"
+
+    def row(call: dict[str, Any]) -> str:
+        step = {"generator": "Write page", "critic": "Review page"}.get(
+            call["label"], call["label"]
+        )
+        began = duration(call["first_text_seconds"]) if call["text_chars"] else "never"
+        tokens = "unknown" if call["output_tokens"] is None else f"{call['output_tokens']:,}"
+        cost = "unknown" if call["cost_usd"] is None else f"${call['cost_usd']:.2f}"
+        outcome = {"stopped": "cut off"}.get(call["outcome"], call["outcome"])
+        cells = (call["iter"], step, duration(call["seconds"]), began, tokens, cost, outcome)
+        return "<tr>" + "".join(f"<td>{html.escape(str(cell))}</td>" for cell in cells) + "</tr>"
+
+    heads = ("Version", "Step", "Time", "Began writing after", "Tokens", "Cost", "Result")
+    return (
+        '<details class="model-calls"><summary>AI time and cost</summary>'
+        '<div class="model-calls-scroll" tabindex="0" role="region" aria-label="AI time and cost">'
+        "<table><thead><tr>"
+        + "".join(f'<th scope="col">{head}</th>' for head in heads)
+        + "</tr></thead><tbody>"
+        + "".join(map(row, calls))
+        + "</tbody></table></div></details>"
+    )
+
+
 def _status_badge(status: str) -> str:
     cls = {
         "running": "running",
@@ -1110,6 +1144,7 @@ def run_detail(run_id: int) -> str:
       {holdout_html}
       {challenge_html}
       <div id="run-error-slot" role="status">{error_html}</div>
+      {_model_calls_html(_store().model_calls_for_run(run_id))}
       <div class="chart-wrap"{"" if iters else " hidden"}>
         <svg id="score-chart" viewBox="0 0 800 220" preserveAspectRatio="none"></svg>
       </div>
@@ -1257,7 +1292,13 @@ def api_run(run_id: int) -> JSONResponse:
     run = _store().get_run(run_id)
     if not run:
         raise HTTPException(404)
-    return JSONResponse({"run": run, "iterations": _store().iterations_for_run(run_id)})
+    return JSONResponse(
+        {
+            "run": run,
+            "iterations": _store().iterations_for_run(run_id),
+            "model_calls": _store().model_calls_for_run(run_id),
+        }
+    )
 
 
 @app.get("/api/incumbents")

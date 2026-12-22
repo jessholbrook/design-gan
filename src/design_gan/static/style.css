@@ -649,6 +649,13 @@ a:hover { text-decoration: underline; }
 .run-error summary { cursor: pointer; }
 .run-error code { overflow-wrap: anywhere; }
 
+.model-calls { margin: 0 0 16px; font-size: 13px; }
+.model-calls summary { cursor: pointer; }
+.model-calls-scroll { overflow-x: auto; margin-top: 8px; }
+.model-calls table { border-collapse: collapse; white-space: nowrap; }
+.model-calls th, .model-calls td { padding: 4px 16px 4px 0; text-align: left; }
+.model-calls td { border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+
 .chart-wrap {
   background: var(--bg);
   border-radius: 6px;

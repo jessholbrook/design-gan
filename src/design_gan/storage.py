@@ -7,9 +7,11 @@ import sqlite3
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
+
+from .model_usage import ModelCall
 
 SECONDS_PER_DAY = 86_400
 
@@ -124,6 +126,26 @@ CREATE TABLE IF NOT EXISTS incumbent_challenges (
 
 CREATE INDEX IF NOT EXISTS incumbent_challenges_created
 ON incumbent_challenges(created_at);
+
+-- One row per page-building AI call, including those that timed out.
+CREATE TABLE IF NOT EXISTS model_calls (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id INTEGER NOT NULL REFERENCES runs(id),
+    iter INTEGER NOT NULL,
+    label TEXT NOT NULL,
+    effort TEXT,
+    started_at REAL NOT NULL,
+    seconds REAL NOT NULL,
+    first_text_seconds REAL,  -- NULL: it never started writing
+    text_chars INTEGER NOT NULL,
+    responses INTEGER NOT NULL,
+    output_tokens INTEGER,
+    stop_reason TEXT,
+    cost_usd REAL,
+    outcome TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS model_calls_run ON model_calls(run_id);
 """
 
 
@@ -649,6 +671,26 @@ class Storage:
                 d["promoted"] = bool(d.get("promoted", 1))
                 out.append(d)
             return out
+
+    def save_model_call(self, run_id: int, iteration: int, call: ModelCall) -> None:
+        row = {
+            "run_id": run_id,
+            "iter": iteration,
+            **{k: v for k, v in asdict(call).items() if not k.startswith("_")},
+        }
+        with self._conn() as c:
+            c.execute(
+                f"INSERT INTO model_calls({', '.join(row)}) "
+                f"VALUES ({', '.join(':' + key for key in row)})",
+                row,
+            )
+
+    def model_calls_for_run(self, run_id: int) -> list[dict[str, Any]]:
+        with self._conn() as c:
+            rows = c.execute(
+                "SELECT * FROM model_calls WHERE run_id=? ORDER BY started_at, id", (run_id,)
+            ).fetchall()
+            return [dict(r) for r in rows]
 
     def cost_usd_since(self, epoch: float) -> float:
         """Sum of iterations.cost_usd for iters created since `epoch`."""

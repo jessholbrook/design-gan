@@ -329,6 +329,10 @@ the provenance-corpus admission contract, and the CLI.
   re-seeded from the best artifact and its critique rather than drifting
   downhill from the regression. Until an iteration clears both guardrails, the
   loop keeps evolving the latest artifact so it can repair the observed failures.
+- **Medium thinking effort for pages.** The page generator and critics run at
+  `medium` effort (`PAGE_EFFORT`); left unset, the SDK asks for `high`. Every
+  page-building call's time, tokens, and cost is stored, including calls that
+  time out, and shown under "AI time and cost" on the run page.
 - **Caching.** Generator and critic system prompts are static across
   iterations, so the Agent SDK's prompt caching keeps the repeated cost of
   those instructions near zero.

@@ -31,6 +31,7 @@ from . import (
     critic,
     generator,
     incumbent_ledger,
+    model_usage,
     product_domains,
     promotion,
     renderer,
@@ -461,7 +462,10 @@ async def _run_shared_loop(
             console.rule(f"[bold cyan]{rule_prefix} {run_id} iter {i}/{cfg.max_iters}")
 
             try:
-                out = await iterate(cfg, run_id, prev, run_dir, store, i, console)
+                with model_usage.recording(
+                    lambda call, i=i: store.save_model_call(run_id, i, call)
+                ):
+                    out = await iterate(cfg, run_id, prev, run_dir, store, i, console)
                 if design_plan is not None:
                     decision = promotion.decide(
                         candidate_score=out.score.composite,
