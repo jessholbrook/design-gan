@@ -56,7 +56,7 @@ def explain(error: str, status: str) -> tuple[str, str]:
     if error.startswith("abandoned"):
         return (
             "The app stopped while this run was in progress.",
-            "Start a new run and keep its page open, so the app stays awake.",
+            "Start a new run.",
         )
     if "timed out" in error:
         return (
