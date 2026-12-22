@@ -271,10 +271,34 @@ All criteria above are met by `codex/product-optimization-roadmap`.
      `docs/evaluator-benchmark-semantic-v6-corpus-v6.json` and
      `docs/evaluator-calibration-semantic-v6-corpus-v6.json`.
 4. **Known limits**
-   - The actor does not choose options, so a shop that disables "Add to cart"
-     until a size or color is picked still fails.
-   - It opens one product, and recognizes products by a price next to a title or
-     picture.
+   - Superseded by semantic-v7 below.
+
+## Real shops without headings, and required options — complete
+
+1. **The defect**
+   - Semantic-v6 recognized a product only by a price next to a heading or image,
+     never chose an option, and read "Click to view and add to cart" as an
+     add-to-cart control.
+   - Live Run 14, iteration 1 and Run 13, iterations 1 and 2 were recorded as 0/10
+     for these reasons. Replayed with semantic-v7, Run 14, iteration 1 and Run 13,
+     iteration 1 pass every task. Run 13, iteration 2 still fails, now for a real
+     defect: adding an item throws a script error. The stored runs are unchanged.
+     All three were also blocked by accessibility, so no selection would change.
+2. **Semantic-v7**
+   - Recognizes a card-sized control with a price and a name as a product.
+   - When the cart control is disabled, or does nothing, picks the first choice in
+     each unanswered option group beside it and tries again.
+   - Skips a sold-out product when another is for sale.
+3. **Corpus v7**
+   - Adds ten storefront cases, three of which must fail. Semantic-v6 scores 39/46
+     on it and semantic-v7 scores 46/46, with 138/138 correct replays. Reports are
+     `docs/evaluator-benchmark-semantic-v7-corpus-v7.json` and
+     `docs/evaluator-calibration-semantic-v7-corpus-v7.json`.
+4. **Known limits**
+   - It opens one product and tries only the first choice in each option group, so
+     a shop whose first combination is sold out can still fail.
+   - Every storefront failure so far was found by shopping the page by hand. Treat
+     a zero as unconfirmed until someone has.
 
 ## Next research decisions
 
@@ -282,7 +306,7 @@ All criteria above are met by `codex/product-optimization-roadmap`.
   accumulate pass and failure examples; the repository intentionally does not
   fabricate or check in a private run fixture merely to claim real-run
   coverage.
-- Reconsider a model actor only if it beats semantic-v6 on the expanded,
+- Reconsider a model actor only if it beats semantic-v7 on the expanded,
   provenance-backed corpus within explicit cost, latency, and repeatability
   budgets.
 - Decide whether final actor adoption requires a second blinded reviewer and an

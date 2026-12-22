@@ -706,12 +706,16 @@ class Storage:
         return self.cost_usd_since(time.time() - SECONDS_PER_DAY)
 
     def sweep_abandoned_runs(self, timeout_seconds: float) -> list[int]:
-        """Mark status='running' rows with no recent heartbeat as errored.
+        """Close status='running' rows with no recent heartbeat.
 
         A "heartbeat" is `current_phase_at` — set by update_progress on every
         phase transition. Rows that have been running without a phase stamp
         for longer than `timeout_seconds` (or never got one) are presumed
         dead (e.g. the machine restarted mid-run). Returns the swept ids.
+
+        A run that had already accepted a version keeps it and becomes
+        "interrupted"; the rest are errored. This also repairs runs swept
+        before accepted versions were kept.
         """
         cutoff = time.time() - timeout_seconds
         with self._conn() as c:
@@ -731,4 +735,14 @@ class Storage:
                     f"WHERE id IN ({qmarks})",
                     (time.time(), *ids),
                 )
+            accepted = (
+                "FROM iterations WHERE run_id=runs.id AND promoted=1 ORDER BY iter DESC LIMIT 1"
+            )
+            c.execute(
+                "UPDATE runs SET status='interrupted', "
+                f"best_iter=(SELECT iter {accepted}), "
+                f"best_score=(SELECT composite_score {accepted}) "
+                "WHERE status='errored' AND error LIKE 'abandoned:%' AND best_iter IS NULL "
+                "AND EXISTS (SELECT 1 FROM iterations WHERE run_id=runs.id AND promoted=1)"
+            )
             return ids

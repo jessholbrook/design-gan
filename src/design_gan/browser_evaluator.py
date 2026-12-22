@@ -2,8 +2,8 @@
 
 The supported domains remain deliberately small: primary-action activation for
 landing pages, successful form completion for lead-generation pages, and
-add-to-cart confirmation for storefronts, opening a product first when the page
-offers no add-to-cart control. The same immutable suite is replayed from a clean
+add-to-cart confirmation for storefronts, opening a product and choosing its
+options first when the page needs that. The same immutable suite is replayed from a clean
 browser page for every candidate in a run.
 
 Task completion is the design loop's primary metric. Runtime errors observed
@@ -25,7 +25,7 @@ from typing import Any
 
 # Bump whenever the actor's pass/fail behavior changes. Runs freeze this value,
 # and the incumbent ledger never compares evidence across versions.
-EVALUATOR_VERSION = 6
+EVALUATOR_VERSION = 7
 ACTOR = f"semantic-v{EVALUATOR_VERSION}"
 
 
@@ -129,6 +129,8 @@ _CART_ACTION_WORDS = re.compile(
     r"\b(add (?:[^.!?]{1,80} )?to (?:(?:my|your|the) )?(?:cart|bag)|buy (?:it )?now)\b",
     re.IGNORECASE,
 )
+# "Click to view and add to cart" opens a product; it does not add one.
+_OPENS_BEFORE_ADDING = re.compile(r"\b(view|open|see)\b.*\badd\b", re.IGNORECASE | re.DOTALL)
 _CART_WORDS = re.compile(r"\b(cart|bag|checkout)\b", re.IGNORECASE)
 _OPEN_PRODUCT_WORDS = re.compile(
     r"\b(quick view|view (?:details|product|item|options)|see (?:details|options)|"
@@ -143,7 +145,7 @@ _NOT_OPEN_PRODUCT_WORDS = re.compile(
     re.IGNORECASE,
 )
 _CART_EVIDENCE = re.compile(
-    r"\b(added to (?:cart|bag)|in your (?:cart|bag)|(?:cart|bag)\s*[:(]?\s*[1-9])",
+    r"\b(added to (?:(?:my|your|the) )?(?:cart|bag)|in your (?:cart|bag)|(?:cart|bag)\s*[:(]?\s*[1-9])",
     re.IGNORECASE,
 )
 _FORM_SUCCESS_EVIDENCE = re.compile(
@@ -298,7 +300,7 @@ def _is_cart_action(candidate: dict[str, Any]) -> bool:
     """Whether a control adds something, rather than, say, opening the cart."""
     label = f"{candidate.get('text') or ''} . {candidate.get('ariaLabel') or ''}"
     if _CART_ACTION_WORDS.search(label):
-        return True
+        return not _OPENS_BEFORE_ADDING.search(label)
     return candidate.get("dataPrimary") is not None and not _BROWSE_WORDS.search(label)
 
 
@@ -315,7 +317,7 @@ def _product_score(candidate: dict[str, Any]) -> int:
     if not candidate["isCard"] and _NOT_OPEN_PRODUCT_WORDS.search(label):
         return 0
     if candidate["isCard"]:
-        return 60
+        return 60 if candidate["hasTitle"] else 50
     if not candidate["inCard"]:
         return 0
     if _OPEN_PRODUCT_WORDS.search(label):
@@ -392,7 +394,9 @@ async def _open_product(page: Any, task: BrowserTask) -> str | None:
 
     Shops often keep "Add to cart" in a product's own view. A product is a
     control that shows a price next to a title or picture, or a control inside
-    such a card. Keyboard tasks only consider controls that take focus.
+    such a card. Generated shops often style plain text as the title and use an
+    emoji as the picture, so a card-sized box with a price and a name counts too.
+    Keyboard tasks only consider controls that take focus.
     """
     controls = page.locator("body *")
     candidates: list[dict[str, Any]] = await controls.evaluate_all(
@@ -406,7 +410,11 @@ async def _open_product(page: Any, task: BrowserTask) -> str | None:
         // One product may show a sale price; a whole list of products shows many.
         const isCard = (el) => {
           const prices = text(el).split(PRICE).length - 1;
-          return prices >= 1 && prices <= 3 && Boolean(el.querySelector(TITLE));
+          if (prices < 1 || prices > 3) return false;
+          if (el.querySelector(TITLE)) return true;
+          // Smaller priced controls are filters ("Under $50") or a cart total.
+          const box = el.getBoundingClientRect();
+          return box.width >= 100 && box.height >= 100 && /[a-z]{3}/i.test(text(el));
         };
         const pointer = (el) => getComputedStyle(el).cursor === 'pointer';
         const found = [];
@@ -419,13 +427,16 @@ async def _open_product(page: Any, task: BrowserTask) -> str | None:
           if (!clickable || (keyboard && !focusable)) return;
           if (el.disabled || el.getAttribute('aria-disabled') === 'true') return;
           if (!perceivable(el, el.getBoundingClientRect())) return;
-          const card = el.closest('article, li, [role=listitem], [class*=card], [class*=product]');
+          const CARD = 'article, li, [role=listitem], [class*=card], [class*=product]';
+          // A control or wrapper may itself be named "product-…"; keep climbing.
+          let card = el.closest(CARD);
+          while (card && !isCard(card)) card = card.parentElement?.closest(CARD);
           found.push({
             index,
             text: text(el),
             ariaLabel: el.getAttribute('aria-label'),
             isCard: isCard(el) && !el.querySelector(NATIVE + ', article, li, [role=listitem]'),
-            inCard: Boolean(card) && isCard(card),
+            inCard: Boolean(card),
             hasTitle: Boolean(el.closest('h1, h2, h3, h4, h5, h6') || el.querySelector(TITLE)),
             isLink: el.matches('a[href], [role=link]'),
           });
@@ -440,6 +451,111 @@ async def _open_product(page: Any, task: BrowserTask) -> str | None:
     await _activate(page, controls.nth(product["index"]), task)
     label = str(product.get("ariaLabel") or product.get("text") or "product")
     return " ".join(label.split())[:60]
+
+
+async def _choose_options(page: Any, add_button: Any, task: BrowserTask) -> list[str]:
+    """Pick the first choice in every unanswered option group beside a cart control.
+
+    A shopper picks a size or color before adding. Only the product around the
+    control is considered: the search stops before an area that holds another
+    product's cart control, so it never reaches page filters.
+    """
+    controls = page.locator("body *")
+    handle = await add_button.element_handle()
+    choices: list[dict[str, Any]] = await controls.evaluate_all(
+        "(els, add) => {"
+        + _PERCEIVABLE_JS
+        + """
+        const CHOICE = 'select, input[type=radio], [role=radio], [role=option], button';
+        const NAMED = /size|colou?r|variant|option|swatch|glaze|finish|material|flavou?r|scent/i;
+        const ADD = /\\badd\\b[^.!?]{0,80}\\b(cart|bag)\\b|\\bbuy (it )?now\\b/i;
+        const name = (el) => (el.getAttribute('aria-label') || el.innerText || '').trim();
+        const seen = (el) => perceivable(el, el.getBoundingClientRect());
+        const off = (el) => el.disabled || el.getAttribute('aria-disabled') === 'true';
+        const marks = (el) => [el.className, el.id, el.getAttribute('aria-label'),
+                               el.getAttribute('data-option')].join(' ');
+        const picked = (el) =>
+          el.checked || ['aria-checked', 'aria-pressed', 'aria-selected'].some(
+            (key) => el.getAttribute(key) === 'true') || /\\b(selected|active)\\b/.test(el.className);
+        const groupsIn = (scope) => {
+          const groups = new Map();
+          for (const el of scope.querySelectorAll(CHOICE)) {
+            if (el === add || ADD.test(name(el))) continue;
+            if (el.matches('select')) {
+              if (seen(el)) groups.set(el, [{el, target: el}]);
+              continue;
+            }
+            const radio = el.matches('input[type=radio]');
+            // Styled radios are often invisible; their label is what gets clicked.
+            const target = radio && !seen(el) ? (el.labels && el.labels[0]) : el;
+            if (!target || !seen(target)) continue;
+            const group = el.closest('[role=radiogroup], [role=listbox], fieldset') ||
+                          el.parentElement;
+            if (el.matches('button:not([role=radio]):not([role=option])') &&
+                !NAMED.test(marks(el) + ' ' + marks(group))) continue;
+            const key = radio && el.name ? 'radio:' + el.name : group;
+            groups.set(key, [...(groups.get(key) || []), {el, target}]);
+          }
+          return [...groups].filter(([key, items]) => key instanceof HTMLSelectElement ||
+                                                      items.length > 1);
+        };
+        let groups = [];
+        for (let scope = add.parentElement; scope; scope = scope.parentElement) {
+          const others = [...scope.querySelectorAll('button, [role=button], input[type=submit]')]
+            .some((el) => el !== add && seen(el) && ADD.test(name(el) || el.value || ''));
+          if (others) break;
+          groups = groupsIn(scope);
+          if (groups.length || scope === document.body) break;
+          if (scope.matches('dialog, [role=dialog], [aria-modal=true], form, article')) break;
+        }
+        const index = new Map(els.map((el, position) => [el, position]));
+        const result = [];
+        for (const [key, items] of groups) {
+          if (key instanceof HTMLSelectElement) {
+            if (key.value && !key.selectedOptions[0]?.disabled) continue;
+            const option = [...key.options].find((item) => item.value && !item.disabled);
+            if (option && !off(key)) {
+              result.push({index: index.get(key), value: option.value, label: option.text.trim()});
+            }
+            continue;
+          }
+          if (items.some(({el}) => picked(el))) continue;
+          const first = items.find(({el}) => !off(el));
+          if (first) {
+            result.push({index: index.get(first.target), focus: index.get(first.el), value: null,
+                         label: name(first.el) || name(first.target) || 'an option'});
+          }
+        }
+        return result;
+        }""",
+        handle,
+    )
+    chosen: list[str] = []
+    # Resolve every control first: choosing one option may redraw the others.
+    handles = []
+    for choice in choices:
+        keyboard = task.interaction == "keyboard" and choice["value"] is None
+        index = choice["focus"] if keyboard else choice["index"]
+        handles.append(await controls.nth(index).element_handle())
+    for choice, control in zip(choices, handles, strict=True):
+        if choice["value"] is not None:
+            await control.select_option(choice["value"], timeout=3000)
+        elif task.interaction == "keyboard":
+            await control.focus()
+            if not await control.evaluate("el => el === document.activeElement"):
+                continue
+            await page.keyboard.press("Space")
+        else:
+            await control.click(timeout=3000, no_wait_after=True)
+        chosen.append(" ".join(choice["label"].split())[:40])
+    if chosen:
+        await page.wait_for_timeout(350)
+    return chosen
+
+
+def _best_cart_action(candidates: list[dict[str, Any]]) -> dict[str, Any]:
+    """The likeliest cart control, skipping a sold-out product when another is for sale."""
+    return max(candidates, key=lambda c: (not c.get("disabled"), _cart_candidate_score(c)))
 
 
 async def _activate(page: Any, target: Any, task: BrowserTask) -> None:
@@ -473,7 +589,9 @@ async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
     behavior = task.behavior or task.id
     actions, visible = await _visible_actions(page)
     opened: str | None = None
-    if behavior == "cart-addition" and not any(map(_is_cart_action, visible)):
+    if behavior == "cart-addition" and any(map(_is_cart_action, visible)):
+        visible = [candidate for candidate in visible if _is_cart_action(candidate)]
+    elif behavior == "cart-addition":
         try:
             opened = await _open_product(page, task)
         except Exception as exc:  # noqa: BLE001 - action failures are recorded as evidence
@@ -522,11 +640,27 @@ async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
             errors=[*page_errors, *console_errors],
         )
 
-    score_candidate = _cart_candidate_score if behavior == "cart-addition" else _candidate_score
-    candidate = max(visible, key=score_candidate)
+    chosen: list[str] = []
+    if behavior == "cart-addition":
+        candidate = _best_cart_action(visible)
+        if candidate.get("disabled"):
+            # Shops often disable the control until a size or color is picked.
+            try:
+                chosen = await _choose_options(page, actions.nth(candidate["index"]), task)
+            except Exception as exc:  # noqa: BLE001 - action failures are recorded as evidence
+                page_errors.append(f"option selection failed: {type(exc).__name__}: {exc}")
+            if chosen:
+                actions, visible = await _visible_actions(page)
+                candidate = _best_cart_action(
+                    [item for item in visible if _is_cart_action(item)] or [candidate]
+                )
+    else:
+        candidate = max(visible, key=_candidate_score)
     label = candidate.get("text") or candidate.get("ariaLabel") or candidate.get("tag")
     if opened is not None:
-        label = f"{opened} → {label}"
+        label = " → ".join([opened, *chosen, str(label)])
+    elif chosen:
+        label = " → ".join([*chosen, str(label)])
     if behavior == "primary-action" and _candidate_score(candidate) < _PRIMARY_ACTION_MIN_SCORE:
         return TaskResult(
             task_id=task.id,
@@ -543,7 +677,12 @@ async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
             instruction=task.instruction,
             passed=False,
             target=str(label),
-            observed=["the most likely primary action was disabled"],
+            observed=[
+                "add to cart stayed disabled after choosing options"
+                if chosen
+                else "the most likely primary action was disabled"
+            ],
+            errors=[*page_errors, *console_errors],
         )
 
     target = actions.nth(candidate["index"])
@@ -554,6 +693,20 @@ async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
         await _activate(page, target, task)
     except Exception as exc:  # noqa: BLE001 - action failures are recorded as evidence
         errors.append(f"activation failed: {type(exc).__name__}: {exc}")
+
+    if behavior == "cart-addition" and not chosen and not errors and not page.is_closed():
+        # The control may be enabled but refuse until an option is picked.
+        try:
+            now = await _visible_state(page)
+            added = _new_evidence(_CART_EVIDENCE, before["text"], now["text"])
+            if not added and page.url == before_url:
+                chosen = await _choose_options(page, target, task)
+                if chosen:
+                    before = await _visible_state(page)
+                    await _activate(page, target, task)
+                    label = " → ".join([*chosen, str(label)])
+        except Exception as exc:  # noqa: BLE001 - action failures are recorded as evidence
+            errors.append(f"option selection failed: {type(exc).__name__}: {exc}")
 
     observed: list[str] = []
     after_url = before_url
