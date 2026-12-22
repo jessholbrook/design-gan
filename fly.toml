@@ -14,8 +14,9 @@ primary_region = "iad"
   internal_port = 8080
   force_https = true
   auto_start_machines = true
-  # Sleep when idle to save cost. A run with no one watching can be stopped
-  # mid-loop; the startup sweep then marks it errored.
+  # Sleep when idle to save cost. Fly counts open connections, not background
+  # work, so keep_awake.py holds one open while a run is in progress. A restart
+  # still ends a run; the startup sweep then marks it errored.
   auto_stop_machines = "stop"
   min_machines_running = 0
 

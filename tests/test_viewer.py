@@ -983,3 +983,16 @@ class TestErroredRunDisplay:
         # Should not see "-1" appearing as a legitimate score.
         assert ">-1<" not in r.text
         assert "—" in r.text
+
+
+@pytest.mark.asyncio
+async def test_silent_stream_sends_keep_alives(client: TestClient, monkeypatch: pytest.MonkeyPatch):
+    """A long model call produces no events, but proxies drop silent connections."""
+    from design_gan import viewer
+
+    monkeypatch.setattr(viewer, "STREAM_KEEP_ALIVE_SECONDS", 0.0)
+    run_id = viewer._store().create_run("Slow model call", "model")
+    chunks = (await viewer.stream_run(run_id)).body_iterator
+    assert "event: phase" in await anext(chunks)
+    assert await anext(chunks) == ": keep-alive\n\n"
+    await chunks.aclose()

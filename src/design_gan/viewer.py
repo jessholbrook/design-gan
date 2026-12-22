@@ -23,6 +23,7 @@ from . import (
     browser_evaluator,
     evaluator_benchmark,
     incumbent_ledger,
+    keep_awake,
     product_domains,
     run_errors,
     storage,
@@ -107,6 +108,8 @@ app = FastAPI(title="design-gan viewer", lifespan=_lifespan)
 
 _STATIC_DIR = Path(__file__).parent / "static"
 _SHOWCASE_URL = "https://designgan.com/"
+# Proxies drop connections that stay silent, and one model call can take minutes.
+STREAM_KEEP_ALIVE_SECONDS = 15.0
 
 
 def _layout(title: str, body: str, body_attrs: str = "") -> str:
@@ -1546,9 +1549,12 @@ _run_tasks: set[asyncio.Task] = set()
 
 def _track_run_task(task: asyncio.Task, run_id: int) -> None:
     _run_tasks.add(task)
+    finished = keep_awake.hold(run_id)
 
     def _done(t: asyncio.Task) -> None:
         _run_tasks.discard(t)
+        if finished is not None:
+            finished.set()
         if not t.cancelled() and t.exception() is not None:
             logging.getLogger(__name__).error(
                 "background task for run %s died", run_id, exc_info=t.exception()
@@ -1564,6 +1570,7 @@ async def stream_run(run_id: int, since: int = 0) -> StreamingResponse:
     async def event_source():
         last_iter = since
         last_phase_key: tuple[int | None, str | None] | None = None
+        last_ping = time.monotonic()
         store = _store()
         # Short keep-alive loop; stop once the run has a terminal status.
         while True:
@@ -1607,6 +1614,9 @@ async def stream_run(run_id: int, since: int = 0) -> StreamingResponse:
                     },
                 )
                 return
+            if time.monotonic() - last_ping >= STREAM_KEEP_ALIVE_SECONDS:
+                yield ": keep-alive\n\n"  # an SSE comment, ignored by browsers
+                last_ping = time.monotonic()
             await asyncio.sleep(1.0)
 
     return StreamingResponse(event_source(), media_type="text/event-stream")
