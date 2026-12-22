@@ -150,15 +150,15 @@ LEAD_GENERATION = ProductDomain(
 
 STOREFRONT = ProductDomain(
     id="storefront",
-    name="Single-product storefront",
-    version=2,
+    name="Storefront",
+    version=3,
     tasks=(
         BrowserTask(
             id="storefront-cart-desktop",
             name="A product can be added to the cart on desktop",
             instruction=(
-                "Find the primary product purchase action, activate it, and observe a "
-                "visible cart or bag state containing at least one item."
+                "Find an add-to-cart action, opening a product first if needed, activate it, "
+                "and observe a visible cart or bag state containing at least one item."
             ),
             behavior="cart-addition",
             viewport=(1280, 800),
@@ -167,8 +167,8 @@ STOREFRONT = ProductDomain(
             id="storefront-cart-mobile",
             name="A product can be added to the cart on mobile",
             instruction=(
-                "At a compact mobile viewport, add the primary product to the cart and "
-                "observe a visible cart or bag state containing at least one item."
+                "At a compact mobile viewport, add a product to the cart, opening it first if "
+                "needed, and observe a visible cart or bag state containing at least one item."
             ),
             behavior="cart-addition",
             viewport=(390, 844),
@@ -177,8 +177,8 @@ STOREFRONT = ProductDomain(
             id="storefront-cart-keyboard-holdout",
             name="The cart action works from the keyboard",
             instruction=(
-                "Activate the primary add-to-cart action from the keyboard and observe a "
-                "visible cart or bag state containing at least one item."
+                "From the keyboard, activate an add-to-cart action, opening a product first if "
+                "needed, and observe a visible cart or bag state containing at least one item."
             ),
             behavior="cart-addition",
             split="holdout",
@@ -189,8 +189,9 @@ STOREFRONT = ProductDomain(
             id="storefront-cart-mobile-keyboard-holdout",
             name="The cart action works from the keyboard on mobile",
             instruction=(
-                "At a compact mobile viewport, activate the primary add-to-cart action "
-                "from the keyboard and observe a cart or bag containing at least one item."
+                "At a compact mobile viewport, activate an add-to-cart action from the "
+                "keyboard, opening a product first if needed, and observe a cart or bag "
+                "containing at least one item."
             ),
             behavior="cart-addition",
             split="holdout",

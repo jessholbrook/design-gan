@@ -1,0 +1,530 @@
+{
+  "report_version": 2,
+  "corpus_version": 6,
+  "actor": "semantic-v6",
+  "repetitions": 3,
+  "alpha": 0.05,
+  "attempts": 108,
+  "mismatches": 0,
+  "accuracy": 1.0,
+  "max_flake_rate": 0.0,
+  "unstable_cases": 0,
+  "recommended_trials": 5,
+  "composition": {
+    "cases": 36,
+    "by_domain": {
+      "landing-page": 15,
+      "lead-generation": 9,
+      "storefront": 12
+    },
+    "by_expected_outcome": {
+      "fail": 15,
+      "pass": 21
+    },
+    "by_behavior": {
+      "cart-addition": 12,
+      "form-completion": 9,
+      "primary-action": 15
+    },
+    "by_interaction": {
+      "keyboard": 9,
+      "pointer": 27
+    },
+    "by_viewport": {
+      "1280x800": 31,
+      "390x844": 5
+    },
+    "by_provenance": {
+      "built-in": 36
+    }
+  },
+  "uncertainty": {
+    "method": "wilson-score",
+    "confidence_level": 0.95,
+    "accuracy": {
+      "events": 108,
+      "total": 108,
+      "estimate": 1.0,
+      "lower": 0.9656526402534428,
+      "upper": 0.9999999999999999
+    },
+    "unstable_case_rate": {
+      "events": 0,
+      "total": 36,
+      "estimate": 0.0,
+      "lower": 0.0,
+      "upper": 0.09641862859446362
+    },
+    "scope": "Descriptive uncertainty for this curated corpus only; cases are not a random sample of production artifacts, and repeated attempts are not independent production samples."
+  },
+  "cases": [
+    {
+      "id": "landing-marked-action",
+      "domain": "landing-page",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "landing-keyboard-action",
+      "domain": "landing-page",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "landing-mobile-keyboard-action",
+      "domain": "landing-page",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "landing-no-response",
+      "domain": "landing-page",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "landing-disabled-action",
+      "domain": "landing-page",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "landing-mobile-hidden-action",
+      "domain": "landing-page",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "landing-cookie-control-only",
+      "domain": "landing-page",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "landing-primary-among-cookie-controls",
+      "domain": "landing-page",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "landing-action-runtime-error",
+      "domain": "landing-page",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "lead-marked-form",
+      "domain": "lead-generation",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "lead-primary-among-distractors",
+      "domain": "lead-generation",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "lead-keyboard-form",
+      "domain": "lead-generation",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "lead-mobile-keyboard-form",
+      "domain": "lead-generation",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "lead-no-success-state",
+      "domain": "lead-generation",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "lead-missing-form",
+      "domain": "lead-generation",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "lead-spinner-without-success",
+      "domain": "lead-generation",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "lead-explicit-received-state",
+      "domain": "lead-generation",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "storefront-cart-state",
+      "domain": "storefront",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "storefront-keyboard-cart",
+      "domain": "storefront",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "storefront-mobile-keyboard-cart",
+      "domain": "storefront",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "storefront-generic-change",
+      "domain": "storefront",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "storefront-preexisting-cart-count",
+      "domain": "storefront",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "landing-fade-in-dialog",
+      "domain": "landing-page",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "landing-keyboard-fade-in-dialog",
+      "domain": "landing-page",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "landing-dead-action-hidden-dialog",
+      "domain": "landing-page",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "landing-off-screen-drawer",
+      "domain": "landing-page",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "landing-collapsed-panel",
+      "domain": "landing-page",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "landing-punctuation-only-response",
+      "domain": "landing-page",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "lead-fade-in-success",
+      "domain": "lead-generation",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "storefront-fade-in-cart",
+      "domain": "storefront",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "storefront-product-dialog",
+      "domain": "storefront",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "storefront-keyboard-product-dialog",
+      "domain": "storefront",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "storefront-product-dialog-dead-add",
+      "domain": "storefront",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "storefront-keyboard-mouse-only-card",
+      "domain": "storefront",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "storefront-linked-product",
+      "domain": "storefront",
+      "expected_pass": true,
+      "outcomes": [
+        true,
+        true,
+        true
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    },
+    {
+      "id": "storefront-open-filled-cart",
+      "domain": "storefront",
+      "expected_pass": false,
+      "outcomes": [
+        false,
+        false,
+        false
+      ],
+      "mismatches": 0,
+      "mismatch_rate": 0.0,
+      "flake_rate": 0.0
+    }
+  ]
+}

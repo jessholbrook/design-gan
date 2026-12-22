@@ -21,7 +21,7 @@ from typing import Any
 from . import artifact_policy, browser_evaluator, incumbent_ledger, storage
 
 Evaluator = Callable[..., Awaitable[browser_evaluator.EvaluationResult]]
-CORPUS_VERSION = 5
+CORPUS_VERSION = 6
 REPORT_VERSION = 2
 DEFAULT_CONFIDENCE_LEVEL = 0.95
 INTERVAL_SCOPE = (
@@ -563,6 +563,110 @@ BENCHMARK_CASES: tuple[BenchmarkCase, ...] = (
         onclick="document.querySelector('aside').style.opacity=1">Add to cart</button>
         <aside style="opacity:0">Added to cart</aside></body></html>""",
         True,
+    ),
+    # Corpus v6: shops that keep "Add to cart" inside a product's own view. The first
+    # case reduces live Run 11, iteration 1, which semantic-v5 scored 0/10.
+    BenchmarkCase(
+        "storefront-product-dialog",
+        "storefront",
+        _task("storefront-product-dialog", "cart-addition"),
+        """<html><head><style>
+        #modal{position:fixed;inset:0;opacity:0;pointer-events:none;background:#fff}
+        #modal.open{opacity:1;pointer-events:all}.card{cursor:pointer}</style></head><body>
+        <button aria-label="Open shopping cart">Cart <b hidden>0</b></button>
+        <button>Under $50</button>
+        <article class="card" tabindex="0"
+          onclick="document.querySelector('#modal').className='open'"
+          onkeydown="if(event.key==='Enter')this.click()">
+          <h3>Morning Mug</h3><p>A mug to save for slow mornings.</p><p>$38</p></article>
+        <div id="modal"><div role="dialog"><h2>Morning Mug</h2><button aria-label="Close">x</button>
+        <button data-primary-action
+          onclick="document.querySelector('[role=status]').textContent='Mug added to cart!'">Add to Cart</button></div></div>
+        <p role="status"></p></body></html>""",
+        True,
+    ),
+    BenchmarkCase(
+        "storefront-keyboard-product-dialog",
+        "storefront",
+        _task(
+            "storefront-keyboard-product-dialog",
+            "cart-addition",
+            interaction="keyboard",
+            viewport=(390, 844),
+        ),
+        """<html><head><style>
+        #modal{position:fixed;inset:0;opacity:0;pointer-events:none;background:#fff}
+        #modal.open{opacity:1;pointer-events:all}.card{cursor:pointer}</style></head><body>
+        <button aria-label="Open shopping cart">Cart <b hidden>0</b></button>
+        <button>Under $50</button>
+        <article class="card" tabindex="0"
+          onclick="document.querySelector('#modal').className='open'"
+          onkeydown="if(event.key==='Enter')this.click()">
+          <h3>Morning Mug</h3><p>A mug to save for slow mornings.</p><p>$38</p></article>
+        <div id="modal"><div role="dialog"><h2>Morning Mug</h2><button aria-label="Close">x</button>
+        <button data-primary-action
+          onclick="document.querySelector('[role=status]').textContent='Mug added to cart!'">Add to Cart</button></div></div>
+        <p role="status"></p></body></html>""",
+        True,
+    ),
+    BenchmarkCase(
+        "storefront-product-dialog-dead-add",
+        "storefront",
+        _task("storefront-product-dialog-dead-add", "cart-addition"),
+        """<html><head><style>
+        #modal{position:fixed;inset:0;opacity:0;pointer-events:none;background:#fff}
+        #modal.open{opacity:1;pointer-events:all}.card{cursor:pointer}</style></head><body>
+        <button aria-label="Open shopping cart">Cart <b hidden>0</b></button>
+        <button>Under $50</button>
+        <article class="card" tabindex="0"
+          onclick="document.querySelector('#modal').className='open'"
+          onkeydown="if(event.key==='Enter')this.click()">
+          <h3>Morning Mug</h3><p>A mug to save for slow mornings.</p><p>$38</p></article>
+        <div id="modal"><div role="dialog"><h2>Morning Mug</h2><button aria-label="Close">x</button>
+        <button data-primary-action>Add to Cart</button></div></div>
+        <p role="status"></p></body></html>""",
+        False,
+    ),
+    BenchmarkCase(
+        "storefront-keyboard-mouse-only-card",
+        "storefront",
+        _task("storefront-keyboard-mouse-only-card", "cart-addition", interaction="keyboard"),
+        """<html><head><style>
+        #modal{position:fixed;inset:0;opacity:0;pointer-events:none;background:#fff}
+        #modal.open{opacity:1;pointer-events:all}.card{cursor:pointer}</style></head><body>
+        <button aria-label="Open shopping cart">Cart <b hidden>0</b></button>
+        <button>Under $50</button>
+        <article class="card"
+          onclick="document.querySelector('#modal').className='open'">
+          <h3>Morning Mug</h3><p>A mug to save for slow mornings.</p><p>$38</p></article>
+        <div id="modal"><div role="dialog"><h2>Morning Mug</h2><button aria-label="Close">x</button>
+        <button data-primary-action
+          onclick="document.querySelector('[role=status]').textContent='Mug added to cart!'">Add to Cart</button></div></div>
+        <p role="status"></p></body></html>""",
+        False,
+    ),
+    BenchmarkCase(
+        "storefront-linked-product",
+        "storefront",
+        _task("storefront-linked-product", "cart-addition"),
+        """<html><head><style>section{display:none}
+        section:target{display:block}</style></head><body>
+        <a href="#all">Shop now</a><a href="#cart">Bag</a>
+        <ul><li><button aria-label="Save to wishlist">+</button>
+        <h3><a href="#mug">Morning Mug</a></h3><p>$38</p></li></ul>
+        <section id="mug"><h2>Morning Mug</h2><button
+          onclick="document.querySelector('output').textContent='Bag (1)'">Add to bag</button>
+        </section><output></output></body></html>""",
+        True,
+    ),
+    BenchmarkCase(
+        "storefront-open-filled-cart",
+        "storefront",
+        _task("storefront-open-filled-cart", "cart-addition"),
+        """<html><body><button
+        onclick="document.querySelector('aside').hidden=false">Open cart</button>
+        <aside hidden>In your cart: Morning Mug</aside></body></html>""",
+        False,
     ),
 )
 

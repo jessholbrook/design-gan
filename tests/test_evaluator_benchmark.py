@@ -36,15 +36,15 @@ def test_corpus_covers_domains_interactions_and_expected_failures():
 def test_corpus_composition_exposes_concrete_coverage_axes():
     composition = corpus_composition(BENCHMARK_CASES)
 
-    assert composition["cases"] == 30
+    assert composition["cases"] == 36
     assert composition["by_domain"] == {
         "landing-page": 15,
         "lead-generation": 9,
-        "storefront": 6,
+        "storefront": 12,
     }
-    assert composition["by_expected_outcome"] == {"fail": 12, "pass": 18}
-    assert composition["by_interaction"] == {"keyboard": 7, "pointer": 23}
-    assert composition["by_provenance"] == {"built-in": 30}
+    assert composition["by_expected_outcome"] == {"fail": 15, "pass": 21}
+    assert composition["by_interaction"] == {"keyboard": 9, "pointer": 27}
+    assert composition["by_provenance"] == {"built-in": 36}
 
 
 def test_wilson_interval_does_not_treat_perfect_observation_as_certain():
