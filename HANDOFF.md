@@ -71,6 +71,9 @@ fly logs --app design-gan
 fly deploy --app design-gan --remote-only
 ```
 
+Or run the "Deploy live app" workflow on GitHub (needs the `FLY_API_TOKEN`
+repository secret).
+
 Do not recreate or rename the Fly volume. The deployed SQLite database and run
 artifacts persist in the existing `data` volume at `/data`.
 
