@@ -119,11 +119,17 @@ def _layout(title: str, body: str, body_attrs: str = "") -> str:
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>{html.escape(title)}</title>
+  <link rel="icon" href="/static/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body{body_attrs}>
   <header class="topbar">
-    <a href="/" class="brand">design-gan</a>
+    <a href="/" class="brand"><svg viewBox="2.5 1 27 30" aria-hidden="true">
+      <path fill="none" stroke="#18181b" stroke-width="3" d="M14 5H8.5A4.5 4.5 0 0 0 4 9.5v13A4.5 4.5 0 0 0 8.5 27H14"/>
+      <path fill="#2563eb" d="M18 3.5h5.5a6 6 0 0 1 6 6v13a6 6 0 0 1-6 6H18z"/>
+      <path stroke="#18181b" stroke-width="2.6" stroke-linecap="round" d="M16 2.3v27.4"/></svg>design-gan</a>
     <span class="muted tagline">Autoresearch dual-agent loop</span>
     <nav class="topnav"><a href="{_SHOWCASE_URL}">About</a>
       <a href="/evaluator-review">Evaluator review</a></nav>
@@ -1192,6 +1198,12 @@ def scrub(run_id: int) -> str:
 
 
 # ---------- Routes: static ----------
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> FileResponse:
+    # Browsers ask for this path on responses with no HTML head, such as JSON.
+    return FileResponse(_STATIC_DIR / "favicon.ico")
 
 
 @app.get("/static/{name}")
