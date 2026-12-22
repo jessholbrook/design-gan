@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import re
+
+import pytest
+
 from design_gan.artifact_policy import ArtifactPolicy, validate_html
 
 VALID = "<!doctype html><html><body><button>Start</button></body></html>"
@@ -49,3 +53,39 @@ def test_maximum_size_is_versioned_policy():
     result = validate_html(VALID, ArtifactPolicy(max_bytes=10))
     assert result.passed is False
     assert "limit is 10" in result.violations[0]
+
+
+def _page(body: str) -> str:
+    return f"<!doctype html><html><body>{body}</body></html>"
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        '<button data-action="dec">-</button>',
+        '<div data-src="mug" data-href="mug">Mug</div>',
+        '<script>const action = "inc"; let src = "mug";</script>',
+        '<form action="#"><a href="#shop">Shop</a></form>',
+    ],
+)
+def test_labels_and_script_variables_are_not_external_urls(body: str):
+    assert validate_html(_page(body)).passed
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        '<form action="https://example.com/buy"></form>',
+        '<form data-action="x" action="/buy"></form>',
+        '<form\n  action = "/buy"></form>',
+        '<img data-src="x" src="https://example.com/a.png">',
+        '<script>card.innerHTML = `<img src="https://example.com/a.png">`</script>',
+        '<script>photo.src = "https://example.com/a.png"</script>',
+        '<script>const src = "https://example.com/a.png"; photo.src = src</script>',
+        '<a href="//example.com">Out</a>',
+    ],
+)
+def test_real_external_urls_are_blocked_and_named(body: str):
+    result = validate_html(_page(body))
+    assert not result.passed
+    assert re.search(r'(action|src|href)\s?=\s?"', result.violations[0])
