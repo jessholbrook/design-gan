@@ -338,6 +338,10 @@ the provenance-corpus admission contract, and the CLI.
   `medium` effort (`PAGE_EFFORT`); left unset, the SDK asks for `high`. Every
   page-building call's time, tokens, and cost is stored, including calls that
   time out, and shown under "AI time and cost" on the run page.
+- **Capped thinking for page writing.** Effort is only a hint, so the generator
+  also stops thinking at about 8,000 tokens (`PAGE_THINKING_TOKENS`). Uncapped, it
+  sometimes used its whole reply on thinking and hit the time limit. Models newer
+  than Claude 4.6 accept no cap, so there only the effort setting applies.
 - **Caching.** Generator and critic system prompts are static across
   iterations, so the Agent SDK's prompt caching keeps the repeated cost of
   those instructions near zero.

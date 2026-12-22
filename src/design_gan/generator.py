@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
 
-from .model_usage import PAGE_EFFORT, track
+from .model_usage import PAGE_EFFORT, PAGE_THINKING, PAGE_THINKING_ENV, track
 from .run_errors import model_error
 
 GENERATOR_SYSTEM = """You are a senior front-end designer generating single-page websites.
@@ -94,6 +94,8 @@ async def generate(model: str, req: GenerationRequest) -> tuple[str, float]:
             model=model,
             tools=[],
             effort=PAGE_EFFORT,
+            thinking=PAGE_THINKING,
+            env=PAGE_THINKING_ENV,
             include_partial_messages=True,
         ),
     )
