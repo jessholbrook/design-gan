@@ -210,9 +210,10 @@ class TestConvergence:
     ):
         cfg.max_iters = 2
         cfg.promotion_alpha = 0.05
+        cfg.evaluation_trials = 6  # the first version passes one, so it can win
         FakeRun(
             scores=[[3] * 10, [3] * 10],
-            task_scores=[0.0, 80.0],
+            task_scores=[100 / 6, 100 * 5 / 6],
         ).install(monkeypatch)
 
         result = orchestrator.run_loop_sync(cfg)
@@ -229,9 +230,10 @@ class TestConvergence:
     ):
         cfg.max_iters = 2
         cfg.promotion_alpha = 0.05
+        cfg.evaluation_trials = 6  # the first version passes one, so it can win
         FakeRun(
             scores=[[3] * 10, [3] * 10],
-            task_scores=[0.0, 100.0],
+            task_scores=[100 / 6, 100.0],
         ).install(monkeypatch)
 
         result = orchestrator.run_loop_sync(cfg)
@@ -604,6 +606,14 @@ class TestProgressBeforeFirstWinner:
         first = storage.Storage(cfg.db_path).iterations_for_run(result.run_id)[0]
         assert "Must fix" in first["feedback"] and "#cartClose" in first["feedback"]
         assert first["suggestions"][0].startswith("Fix every item")
+
+    def test_a_clean_version_that_completes_nothing_does_not_win(self, cfg, monkeypatch):
+        result = self._run(cfg, monkeypatch, [0.0, 0.0, 100.0], [2, 0, 0])
+        saved = storage.Storage(cfg.db_path).iterations_for_run(result.run_id)
+        assert [it["promoted"] for it in saved] == [False, False, True]
+        assert saved[1]["promotion_reason"] == "no_task_completed"
+        assert saved[2]["parent_iter"] == 2  # still evolving the latest version
+        assert result.best_iter == 3
 
     def test_a_blocked_run_that_stops_improving_still_stops(self, cfg, monkeypatch):
         result = self._run(cfg, monkeypatch, [0.0] * 8, [2] * 8)

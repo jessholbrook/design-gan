@@ -25,7 +25,7 @@ from typing import Any
 
 # Bump whenever the actor's pass/fail behavior changes. Runs freeze this value,
 # and the incumbent ledger never compares evidence across versions.
-EVALUATOR_VERSION = 8
+EVALUATOR_VERSION = 9
 ACTOR = f"semantic-v{EVALUATOR_VERSION}"
 
 
@@ -252,6 +252,7 @@ _VISIBLE_STATE_JS = (
 }"""
 )
 _WORD = re.compile(r"[^\W_]+")
+_ACTIONS = "button, a[href], input[type=submit], input[type=button], [role=button]"
 
 
 def frozen_suite(tasks: Iterable[BrowserTask] | None = None) -> tuple[BrowserTask, ...]:
@@ -314,6 +315,10 @@ def _cart_candidate_score(candidate: dict[str, Any]) -> int:
     return score
 
 
+def _opens_before_adding(label: str) -> bool:
+    return bool(_CART_ACTION_WORDS.search(label) and _OPENS_BEFORE_ADDING.search(label))
+
+
 def _is_cart_action(candidate: dict[str, Any]) -> bool:
     """Whether a control adds something, rather than, say, opening the cart."""
     label = f"{candidate.get('text') or ''} . {candidate.get('ariaLabel') or ''}"
@@ -337,7 +342,7 @@ def _product_score(candidate: dict[str, Any]) -> int:
     # A whole card may mention anything in its description, so only judge the
     # wording of small controls.
     whole = candidate["isCard"] or candidate.get("wrapsControls") or candidate.get("isBlock")
-    if not whole and _NOT_OPEN_PRODUCT_WORDS.search(label):
+    if not whole and _NOT_OPEN_PRODUCT_WORDS.search(label) and not _opens_before_adding(label):
         return 0
     if candidate["isCard"]:
         return 60 if candidate["hasTitle"] else 50
@@ -389,7 +394,7 @@ async def _visible_state(page: Any) -> dict[str, Any]:
 
 async def _visible_actions(page: Any) -> tuple[Any, list[dict[str, Any]]]:
     """Every perceivable control on the page, with what is needed to rank it."""
-    actions = page.locator("button, a[href], input[type=submit], input[type=button], [role=button]")
+    actions = page.locator(_ACTIONS)
     candidates: list[dict[str, Any]] = await actions.evaluate_all(
         "els => {"
         + _PERCEIVABLE_JS
@@ -640,6 +645,63 @@ def _best_cart_action(candidates: list[dict[str, Any]]) -> dict[str, Any]:
     return max(candidates, key=lambda c: (not c.get("disabled"), _cart_candidate_score(c)))
 
 
+async def _ready_to_add(
+    page: Any, actions: Any, visible: list[dict[str, Any]], task: BrowserTask
+) -> tuple[Any, dict[str, Any], list[str]]:
+    """The likeliest cart control, after choosing options if it is disabled."""
+    candidate = _best_cart_action(visible)
+    chosen: list[str] = []
+    if candidate.get("disabled"):
+        # Shops often disable the control until a size or color is picked.
+        control = await actions.nth(candidate["index"]).element_handle()
+        chosen = await _choose_options(page, actions.nth(candidate["index"]), task)
+        if chosen:
+            actions, visible = await _visible_actions(page)
+            # Stay with the same control: other products may still show theirs
+            # behind this one. A redrawn control has to be found again.
+            same = await control.evaluate(
+                "(el, selector) => [...document.querySelectorAll(selector)].indexOf(el)", _ACTIONS
+            )
+            candidate = _best_cart_action(
+                [item for item in visible if item["index"] == same]
+                or [item for item in visible if _is_cart_action(item)]
+                or [candidate]
+            )
+    return actions, candidate, chosen
+
+
+async def _remember_cart_actions(page: Any) -> Any:
+    """A handle to the cart controls on show now, to spot new ones later."""
+    _, visible = await _visible_actions(page)
+    return await page.evaluate_handle(
+        """([selector, indexes]) => {
+          const els = document.querySelectorAll(selector);
+          return new Set(indexes.map((index) => els[index]));
+        }""",
+        [_ACTIONS, [item["index"] for item in visible if _is_cart_action(item)]],
+    )
+
+
+async def _revealed_cart_actions(
+    page: Any, known: Any, opened_view: bool
+) -> tuple[Any, list[dict[str, Any]]]:
+    """Cart controls that appeared because of the last click.
+
+    "Add to Cart" on a product card often opens the product so an option can be
+    picked, and the real control is inside. A shop that merely redraws its list
+    also shows new controls, so without a dialog or a new address there must be
+    fewer of them than before.
+    """
+    actions, visible = await _visible_actions(page)
+    before, old = await known.evaluate(
+        """(known, selector) => [known.size, [...document.querySelectorAll(selector)]
+          .flatMap((el, index) => known.has(el) ? [index] : [])]""",
+        _ACTIONS,
+    )
+    new = [item for item in visible if _is_cart_action(item) and item["index"] not in old]
+    return actions, new if opened_view or len(new) < before else []
+
+
 async def _activate(page: Any, target: Any, task: BrowserTask) -> None:
     if task.interaction == "keyboard":
         await target.focus()
@@ -716,17 +778,10 @@ async def _primary_action(page: Any, task: BrowserTask, html: str) -> TaskResult
     chosen: list[str] = []
     if behavior == "cart-addition":
         candidate = _best_cart_action(visible)
-        if candidate.get("disabled"):
-            # Shops often disable the control until a size or color is picked.
-            try:
-                chosen = await _choose_options(page, actions.nth(candidate["index"]), task)
-            except Exception as exc:  # noqa: BLE001 - action failures are recorded as evidence
-                page_errors.append(f"option selection failed: {type(exc).__name__}: {exc}")
-            if chosen:
-                actions, visible = await _visible_actions(page)
-                candidate = _best_cart_action(
-                    [item for item in visible if _is_cart_action(item)] or [candidate]
-                )
+        try:
+            actions, candidate, chosen = await _ready_to_add(page, actions, visible, task)
+        except Exception as exc:  # noqa: BLE001 - action failures are recorded as evidence
+            page_errors.append(f"option selection failed: {type(exc).__name__}: {exc}")
     else:
         candidate = max(visible, key=_candidate_score)
     label = candidate.get("text") or candidate.get("ariaLabel") or candidate.get("tag")
@@ -762,17 +817,41 @@ async def _primary_action(page: Any, task: BrowserTask, html: str) -> TaskResult
     before_url = page.url
     before = await _visible_state(page)
     errors: list[str] = []
+    known = await _remember_cart_actions(page) if behavior == "cart-addition" else None
     try:
         await _activate(page, target, task)
     except Exception as exc:  # noqa: BLE001 - action failures are recorded as evidence
         errors.append(f"activation failed: {type(exc).__name__}: {exc}")
 
-    if behavior == "cart-addition" and not chosen and not errors and not page.is_closed():
-        # The control may be enabled but refuse until an option is picked.
+    def added(now: dict[str, Any]) -> bool:
+        return _new_evidence(_CART_EVIDENCE, before["text"], now["text"]) or _new_evidence(
+            _CART_EVIDENCE, before_url, page.url
+        )
+
+    stuck = False
+    if known is not None and not errors and not page.is_closed():
+        # The control may have opened the product instead of adding it.
         try:
             now = await _visible_state(page)
-            added = _new_evidence(_CART_EVIDENCE, before["text"], now["text"])
-            if not added and page.url == before_url:
+            if not added(now):
+                opened_view = now["dialogs"] > before["dialogs"] or page.url != before_url
+                inside, revealed = await _revealed_cart_actions(page, known, opened_view)
+                if revealed:
+                    inside, candidate, chosen = await _ready_to_add(page, inside, revealed, task)
+                    inner = candidate.get("text") or candidate.get("ariaLabel")
+                    label = " → ".join([str(label), *chosen, str(inner)])
+                    target = inside.nth(candidate["index"])
+                    before_url, before = page.url, await _visible_state(page)
+                    stuck = bool(candidate.get("disabled"))
+                    if not stuck:
+                        await _activate(page, target, task)
+        except Exception as exc:  # noqa: BLE001 - action failures are recorded as evidence
+            errors.append(f"adding from the opened product failed: {type(exc).__name__}: {exc}")
+
+    if known is not None and not (chosen or stuck or errors or page.is_closed()):
+        # The control may be enabled but refuse until an option is picked.
+        try:
+            if not added(await _visible_state(page)) and page.url == before_url:
                 chosen = await _choose_options(page, target, task)
                 if chosen:
                     before = await _visible_state(page)
@@ -814,7 +893,11 @@ async def _primary_action(page: Any, task: BrowserTask, html: str) -> TaskResult
         observed = cart_evidence
         passed = bool(cart_evidence) and not errors
         if not cart_evidence and not errors:
-            observed.append("activation produced no observable cart state")
+            observed.append(
+                "add to cart stayed disabled in the opened product"
+                if stuck
+                else "activation produced no observable cart state"
+            )
     else:
         passed = bool(observed) and not errors
         if not observed and not errors:

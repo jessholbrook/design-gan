@@ -82,6 +82,10 @@ def decide(
     effect = candidate_score - baseline_score if baseline_score is not None else candidate_score
     if not candidate_eligible:
         return PromotionDecision(False, "blocked_by_guardrail", effect, None, 0, 0, 0)
+    if baseline_score is None and candidate_score <= 0:
+        # Free of defects is not the same as working. Every later version is
+        # compared with the first winner, so it has to complete something.
+        return PromotionDecision(False, "no_task_completed", effect, None, 0, 0, 0)
     if baseline_score is None:
         return PromotionDecision(True, "initial_eligible_candidate", effect, None, 0, 0, 0)
     if effect < minimum_effect:
