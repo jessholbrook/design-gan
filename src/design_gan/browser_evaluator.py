@@ -2,8 +2,9 @@
 
 The supported domains remain deliberately small: primary-action activation for
 landing pages, successful form completion for lead-generation pages, and
-add-to-cart confirmation for storefronts. The same immutable suite is replayed
-from a clean browser page for every candidate in a run.
+add-to-cart confirmation for storefronts, opening a product first when the page
+offers no add-to-cart control. The same immutable suite is replayed from a clean
+browser page for every candidate in a run.
 
 Task completion is the design loop's primary metric. Runtime errors observed
 while performing the task are reported separately so the scorer can use them
@@ -24,7 +25,7 @@ from typing import Any
 
 # Bump whenever the actor's pass/fail behavior changes. Runs freeze this value,
 # and the incumbent ledger never compares evidence across versions.
-EVALUATOR_VERSION = 5
+EVALUATOR_VERSION = 6
 ACTOR = f"semantic-v{EVALUATOR_VERSION}"
 
 
@@ -124,7 +125,23 @@ _CTA_WORDS = re.compile(
     r"request|try|subscribe|register|apply|schedule|learn more|explore)\b",
     re.IGNORECASE,
 )
-_CART_ACTION_WORDS = re.compile(r"\b(add to (?:cart|bag)|buy now)\b", re.IGNORECASE)
+_CART_ACTION_WORDS = re.compile(
+    r"\b(add (?:[^.!?]{1,80} )?to (?:(?:my|your|the) )?(?:cart|bag)|buy (?:it )?now)\b",
+    re.IGNORECASE,
+)
+_CART_WORDS = re.compile(r"\b(cart|bag|checkout)\b", re.IGNORECASE)
+_OPEN_PRODUCT_WORDS = re.compile(
+    r"\b(quick view|view (?:details|product|item|options)|see (?:details|options)|"
+    r"(?:choose|select) (?:options|a \w+)|details)\b",
+    re.IGNORECASE,
+)
+_BROWSE_WORDS = re.compile(r"\b(shop|browse|explore|view|see|discover)\b", re.IGNORECASE)
+# Controls that sit on a product card without opening the product.
+_NOT_OPEN_PRODUCT_WORDS = re.compile(
+    r"\b(wish ?list|favou?rites?|save|like|compare|share|close|remove|filter|sort|"
+    r"cart|bag|checkout)\b",
+    re.IGNORECASE,
+)
 _CART_EVIDENCE = re.compile(
     r"\b(added to (?:cart|bag)|in your (?:cart|bag)|(?:cart|bag)\s*[:(]?\s*[1-9])",
     re.IGNORECASE,
@@ -277,6 +294,35 @@ def _cart_candidate_score(candidate: dict[str, Any]) -> int:
     return score
 
 
+def _is_cart_action(candidate: dict[str, Any]) -> bool:
+    """Whether a control adds something, rather than, say, opening the cart."""
+    label = f"{candidate.get('text') or ''} . {candidate.get('ariaLabel') or ''}"
+    if _CART_ACTION_WORDS.search(label):
+        return True
+    return candidate.get("dataPrimary") is not None and not _BROWSE_WORDS.search(label)
+
+
+def _only_mentions_cart(candidate: dict[str, Any]) -> bool:
+    label = f"{candidate.get('text') or ''} {candidate.get('ariaLabel') or ''}"
+    return bool(_CART_WORDS.search(label)) and not _is_cart_action(candidate)
+
+
+def _product_score(candidate: dict[str, Any]) -> int:
+    """Rank controls that plausibly open one product; zero means it does not."""
+    label = f"{candidate.get('text') or ''} {candidate.get('ariaLabel') or ''}"
+    # A whole card may mention anything in its description, so only judge the
+    # wording of small controls.
+    if not candidate["isCard"] and _NOT_OPEN_PRODUCT_WORDS.search(label):
+        return 0
+    if candidate["isCard"]:
+        return 60
+    if not candidate["inCard"]:
+        return 0
+    if _OPEN_PRODUCT_WORDS.search(label):
+        return 100
+    return 40 if candidate["hasTitle"] or candidate["isLink"] else 0
+
+
 def _form_score(candidate: dict[str, Any]) -> int:
     """Prefer an explicitly marked or clearly primary lead form."""
     attrs = " ".join(
@@ -313,25 +359,8 @@ async def _visible_state(page: Any) -> dict[str, Any]:
     return await page.evaluate(_VISIBLE_STATE_JS)
 
 
-async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
-    page_errors: list[str] = []
-    console_errors: list[str] = []
-    dialogs: list[str] = []
-    popups: list[str] = []
-
-    page.on("pageerror", lambda exc: page_errors.append(str(exc)))
-    page.on(
-        "console",
-        lambda msg: console_errors.append(msg.text) if msg.type == "error" else None,
-    )
-
-    def on_dialog(dialog: Any) -> None:
-        dialogs.append(dialog.type)
-        asyncio.create_task(dialog.dismiss())
-
-    page.on("dialog", on_dialog)
-    page.context.on("page", lambda popup: popups.append(popup.url))
-
+async def _visible_actions(page: Any) -> tuple[Any, list[dict[str, Any]]]:
+    """Every perceivable control on the page, with what is needed to rank it."""
     actions = page.locator("button, a[href], input[type=submit], input[type=button], [role=button]")
     candidates: list[dict[str, Any]] = await actions.evaluate_all(
         "els => {"
@@ -355,21 +384,149 @@ async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
           };
         })}"""
     )
-    visible = [candidate for candidate in candidates if candidate["visible"]]
+    return actions, [candidate for candidate in candidates if candidate["visible"]]
+
+
+async def _open_product(page: Any, task: BrowserTask) -> str | None:
+    """Open the most likely product, as a shopper would. Returns its label.
+
+    Shops often keep "Add to cart" in a product's own view. A product is a
+    control that shows a price next to a title or picture, or a control inside
+    such a card. Keyboard tasks only consider controls that take focus.
+    """
+    controls = page.locator("body *")
+    candidates: list[dict[str, Any]] = await controls.evaluate_all(
+        "(els, keyboard) => {"
+        + _PERCEIVABLE_JS
+        + """
+        const PRICE = /[$\u20ac\u00a3\u00a5]\\s?\\d|\\d\\s?(?:\u20ac|USD|EUR|GBP)/;
+        const TITLE = 'h1, h2, h3, h4, h5, h6, img, svg, [role=img], [role=heading]';
+        const NATIVE = 'a[href], button, [role=button], [role=link], summary';
+        const text = (el) => (el.innerText || '').trim();
+        // One product may show a sale price; a whole list of products shows many.
+        const isCard = (el) => {
+          const prices = text(el).split(PRICE).length - 1;
+          return prices >= 1 && prices <= 3 && Boolean(el.querySelector(TITLE));
+        };
+        const pointer = (el) => getComputedStyle(el).cursor === 'pointer';
+        const found = [];
+        els.forEach((el, index) => {
+          const native = el.matches(NATIVE);
+          const focusable = el.tabIndex >= 0;
+          // Script-only click targets give themselves away by cursor or focus.
+          const clickable = native || focusable ||
+                            (pointer(el) && !(el.parentElement && pointer(el.parentElement)));
+          if (!clickable || (keyboard && !focusable)) return;
+          if (el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+          if (!perceivable(el, el.getBoundingClientRect())) return;
+          const card = el.closest('article, li, [role=listitem], [class*=card], [class*=product]');
+          found.push({
+            index,
+            text: text(el),
+            ariaLabel: el.getAttribute('aria-label'),
+            isCard: isCard(el) && !el.querySelector(NATIVE + ', article, li, [role=listitem]'),
+            inCard: Boolean(card) && isCard(card),
+            hasTitle: Boolean(el.closest('h1, h2, h3, h4, h5, h6') || el.querySelector(TITLE)),
+            isLink: el.matches('a[href], [role=link]'),
+          });
+        });
+        return found;
+        }""",
+        task.interaction == "keyboard",
+    )
+    product = max(candidates, key=_product_score, default=None)
+    if product is None or _product_score(product) == 0:
+        return None
+    await _activate(page, controls.nth(product["index"]), task)
+    label = str(product.get("ariaLabel") or product.get("text") or "product")
+    return " ".join(label.split())[:60]
+
+
+async def _activate(page: Any, target: Any, task: BrowserTask) -> None:
+    if task.interaction == "keyboard":
+        await target.focus()
+        await page.keyboard.press("Enter")
+    else:
+        await target.click(timeout=3000, no_wait_after=True)
+    await page.wait_for_timeout(350)
+
+
+async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
+    page_errors: list[str] = []
+    console_errors: list[str] = []
+    dialogs: list[str] = []
+    popups: list[str] = []
+
+    page.on("pageerror", lambda exc: page_errors.append(str(exc)))
+    page.on(
+        "console",
+        lambda msg: console_errors.append(msg.text) if msg.type == "error" else None,
+    )
+
+    def on_dialog(dialog: Any) -> None:
+        dialogs.append(dialog.type)
+        asyncio.create_task(dialog.dismiss())
+
+    page.on("dialog", on_dialog)
+    page.context.on("page", lambda popup: popups.append(popup.url))
+
+    behavior = task.behavior or task.id
+    actions, visible = await _visible_actions(page)
+    opened: str | None = None
+    if behavior == "cart-addition" and not any(map(_is_cart_action, visible)):
+        try:
+            opened = await _open_product(page, task)
+        except Exception as exc:  # noqa: BLE001 - action failures are recorded as evidence
+            return TaskResult(
+                task_id=task.id,
+                name=task.name,
+                instruction=task.instruction,
+                passed=False,
+                target=None,
+                observed=["a product could not be opened"],
+                errors=[
+                    f"activation failed: {type(exc).__name__}: {exc}",
+                    *page_errors,
+                    *console_errors,
+                ],
+            )
+        actions, visible = await _visible_actions(page)
+        if opened is not None:
+            visible = [candidate for candidate in visible if _is_cart_action(candidate)]
+        else:
+            # Last resort: a prominent control. Never an unrelated one, such as a
+            # filter, and opening the cart is not a way to add to it.
+            visible = [
+                candidate
+                for candidate in visible
+                if not _only_mentions_cart(candidate)
+                and _candidate_score(candidate) >= _PRIMARY_ACTION_MIN_SCORE
+            ]
     if not visible:
         return TaskResult(
             task_id=task.id,
             name=task.name,
             instruction=task.instruction,
             passed=False,
-            target=None,
-            observed=["no visible interactive control was available"],
+            target=opened,
+            observed=[
+                "no visible interactive control was available"
+                if behavior != "cart-addition"
+                else (
+                    "no visible add-to-cart control was available, and no product could be "
+                    f"opened by {task.interaction}"
+                )
+                if opened is None
+                else "opened a product but found no visible add-to-cart control"
+            ],
+            errors=[*page_errors, *console_errors],
         )
 
-    behavior = task.behavior or task.id
     score_candidate = _cart_candidate_score if behavior == "cart-addition" else _candidate_score
     candidate = max(visible, key=score_candidate)
     label = candidate.get("text") or candidate.get("ariaLabel") or candidate.get("tag")
+    if opened is not None:
+        label = f"{opened} → {label}"
     if behavior == "primary-action" and _candidate_score(candidate) < _PRIMARY_ACTION_MIN_SCORE:
         return TaskResult(
             task_id=task.id,
@@ -394,12 +551,7 @@ async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
     before = await _visible_state(page)
     errors: list[str] = []
     try:
-        if task.interaction == "keyboard":
-            await target.focus()
-            await page.keyboard.press("Enter")
-        else:
-            await target.click(timeout=3000, no_wait_after=True)
-        await page.wait_for_timeout(350)
+        await _activate(page, target, task)
     except Exception as exc:  # noqa: BLE001 - action failures are recorded as evidence
         errors.append(f"activation failed: {type(exc).__name__}: {exc}")
 

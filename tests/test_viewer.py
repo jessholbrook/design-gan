@@ -422,7 +422,7 @@ class TestJsonApi:
         assert {domain["id"]: domain["version"] for domain in domains} == {
             "landing-page": 3,
             "lead-generation": 3,
-            "storefront": 2,
+            "storefront": 3,
         }
 
     def test_api_unknown_run_is_404(self, client: TestClient):

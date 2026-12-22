@@ -86,7 +86,7 @@ class LoopConfig:
     # Bound Claude Agent SDK calls so an unresponsive subprocess cannot leave a
     # run parked in one phase indefinitely. Browser stages already use short,
     # explicit Playwright timeouts.
-    model_timeout_seconds: float = 300.0
+    model_timeout_seconds: float = 600.0
 
 
 @dataclass

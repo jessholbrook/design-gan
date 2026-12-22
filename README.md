@@ -58,7 +58,7 @@ not measured human usability or conversion gains.*
 
 > **Measured with an older evaluator.** Run 8 used semantic-v4, which could miss
 > responses that fade or slide into view. The run is local and has not been
-> replayed with semantic-v5, so treat iteration 1's 0/10 with caution. Live Run 7's
+> replayed with a newer evaluator, so treat iteration 1's 0/10 with caution. Live Run 7's
 > 0/10 was wrong for this reason; see the
 > [correction](https://designgan.com/#live-run).
 
@@ -300,14 +300,14 @@ the provenance-corpus admission contract, and the CLI.
   Two holdout conditions per domain are excluded from generator feedback and
   run only against the final promoted artifact; they are an audit, not another
   tuning signal.
-- **Actor admission is evidence-based.** The recorded semantic-v5 baseline is
-  30/30 on labeled corpus v5. Its three-replay calibration is 90/90 with 0%
-  observed flakes. The descriptive 95% Wilson intervals are 88.6–100% for the
-  30-case accuracy and 95.9–100% for the 90 replay outcomes; zero unstable cases
-  still has a 0–11.4% interval. Semantic-v4 scored 22/22 on corpus v4 while
-  carrying the bug that misjudged live Run 7, and scores 23/30 on corpus v5: a
-  perfect score only covers the failures someone thought to include. These curated cases are not a random production
-  sample, so the intervals quantify finite-corpus uncertainty rather than
+- **Actor admission is evidence-based.** The recorded semantic-v6 baseline is
+  36/36 on labeled corpus v6. Its three-replay calibration is 108/108 with 0%
+  observed flakes. The descriptive 95% Wilson intervals are 90.4–100% for the
+  36-case accuracy and 96.6–100% for the 108 replay outcomes; zero unstable cases
+  still has a 0–9.6% interval. Earlier versions also scored perfectly on their
+  own corpora while misjudging live Runs 7 and 11; semantic-v5 scores 32/36 on
+  corpus v6. A perfect score only covers the failures someone thought to
+  include. These curated cases are not a random production sample, so the intervals quantify finite-corpus uncertainty rather than
   production prevalence. A model-driven actor remains outside the loop until it
   demonstrates better validity within cost and repeatability budgets.
 - **Calibrated repeated trials.** At α=0.05, five all-win discordant pairs are
@@ -337,7 +337,8 @@ the provenance-corpus admission contract, and the CLI.
 
 This implementation intentionally does not introduce a generic action/assertion
 DSL. It supports three semantic behaviors: activate a landing page's primary
-action, complete a lead form, or add a storefront product to a visible cart.
+action, complete a lead form, or add a storefront product to a visible cart,
+opening the product first when the page itself has no add-to-cart control.
 New behavior requires a versioned product-domain profile, labeled benchmark
 cases, and a concrete evaluator implementation.
 

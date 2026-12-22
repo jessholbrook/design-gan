@@ -49,7 +49,9 @@ def _build_user_message(req: GenerationRequest) -> str:
         parts.append(
             "The evaluated product task is adding the primary product to a cart. Include a "
             "clear Add to cart or Buy now control that works with pointer and keyboard, and "
-            "visibly update an offline cart or bag state to contain at least one item."
+            "visibly update an offline cart or bag state to contain at least one item. If the "
+            "page lists several products, the control may sit one step away, in a product's "
+            "own view."
         )
     if req.prior_html:
         parts.append(

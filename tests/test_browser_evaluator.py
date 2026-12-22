@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from design_gan import browser_evaluator
 from design_gan.browser_evaluator import (
     DEFAULT_DESIGN_TASKS,
     BrowserTask,
@@ -150,3 +151,29 @@ def test_feedback_groups_repeated_trials_by_task():
 )
 def test_visible_change_requires_newly_readable_words(before: str, after: str, expected: bool):
     assert _new_words(before, after) is expected
+
+
+@pytest.mark.parametrize(
+    ("candidate", "expected"),
+    [
+        ({"text": "Add to Cart"}, True),
+        ({"text": "+", "ariaLabel": "Add Morning Mug to your bag"}, True),
+        ({"text": "Get yours", "dataPrimary": ""}, True),
+        ({"text": "Shop now", "dataPrimary": ""}, False),
+        ({"text": "Cart", "ariaLabel": "Open shopping cart"}, False),
+    ],
+)
+def test_only_adding_controls_count_as_cart_actions(candidate: dict, expected: bool):
+    assert browser_evaluator._is_cart_action(candidate) is expected
+
+
+def test_product_controls_outrank_card_extras():
+    def control(text: str, **flags: bool) -> dict:
+        base = {"isCard": False, "inCard": True, "hasTitle": False, "isLink": False}
+        return {"text": text, **base, **flags}
+
+    score = browser_evaluator._product_score
+    assert score(control("View details")) > score(control("Morning Mug", isLink=True)) > 0
+    assert score(control("A mug to save for slow mornings $38", isCard=True)) > 0
+    assert score(control("Add to wishlist")) == 0
+    assert score(control("Under $50", inCard=False)) == 0

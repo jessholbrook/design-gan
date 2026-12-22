@@ -252,13 +252,37 @@ All criteria above are met by `codex/product-optimization-roadmap`.
    - Repeated trials replay one fixed page, so they detect flakiness but are not
      independent evidence that a design improved.
 
+## Multi-product storefronts — complete
+
+1. **The defect**
+   - Semantic-v5 assumed the add-to-cart control was on the opening page. When it
+     was not, the actor activated anything that mentioned a cart, such as the
+     button that opens it.
+   - Live Run 11, iteration 1 was recorded as 0/10 for this reason. Its shop keeps
+     "Add to Cart" inside a product dialog. Replayed with semantic-v6, it passes
+     10/10 development and 10/10 holdout trials. The stored run is unchanged.
+2. **Semantic-v6**
+   - Without an add-to-cart control in view, opens one product and looks again.
+     Keyboard tasks only open products that take focus.
+   - Opening a cart that already holds an item no longer counts as adding one.
+3. **Corpus v6**
+   - Adds six storefront cases. Semantic-v5 scores 32/36 on it and semantic-v6
+     scores 36/36, with 108/108 correct replays. Reports are
+     `docs/evaluator-benchmark-semantic-v6-corpus-v6.json` and
+     `docs/evaluator-calibration-semantic-v6-corpus-v6.json`.
+4. **Known limits**
+   - The actor does not choose options, so a shop that disables "Add to cart"
+     until a size or color is picked still fails.
+   - It opens one product, and recognizes products by a price next to a title or
+     picture.
+
 ## Next research decisions
 
 - Use the balanced, blinded review queue during actual design runs to
   accumulate pass and failure examples; the repository intentionally does not
   fabricate or check in a private run fixture merely to claim real-run
   coverage.
-- Reconsider a model actor only if it beats semantic-v5 on the expanded,
+- Reconsider a model actor only if it beats semantic-v6 on the expanded,
   provenance-backed corpus within explicit cost, latency, and repeatability
   budgets.
 - Decide whether final actor adoption requires a second blinded reviewer and an
