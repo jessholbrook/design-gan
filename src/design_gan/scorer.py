@@ -49,6 +49,74 @@ def axe_penalty(violations: list[dict[str, Any]]) -> float:
     return min(penalty, 30.0)
 
 
+_MAX_REASONS = 6
+_MAX_EXAMPLES = 4
+_FIX_HINTS = {
+    "aria-hidden-focus": (
+        "Hiding a closed panel with opacity, transform, or pointer-events leaves its controls "
+        "reachable by keyboard. Give it the inert attribute or visibility: hidden until it opens."
+    ),
+}
+
+
+def _is_blocking(violation: dict[str, Any]) -> bool:
+    return (violation.get("impact") or "").lower() in {"critical", "serious"}
+
+
+def _selector(node: dict[str, Any]) -> str:
+    return " ".join(str(part) for part in node.get("target") or []) or "an element"
+
+
+def _axe_reasons(violation: dict[str, Any]) -> list[str]:
+    """What axe found, grouped by reason, naming the elements to change."""
+    places: dict[str, list[str]] = {}
+    for node in violation.get("nodes", []):
+        checks = [check for key in ("any", "all", "none") for check in node.get(key) or []]
+        reason = " or ".join(dict.fromkeys(str(c["message"]) for c in checks if c.get("message")))
+        place = _selector(node)
+        # Contrast checks relate the background; the others relate the culprit.
+        culprits = [
+            _selector(related)
+            for check in checks
+            if check.get("id") != "color-contrast"
+            for related in check.get("relatedNodes") or []
+        ]
+        if culprits:
+            place += f" (because of {', '.join(culprits[:_MAX_EXAMPLES])})"
+        places.setdefault(reason[:300], []).append(place[:300])
+    lines = []
+    for reason, where in list(places.items())[:_MAX_REASONS]:
+        more = len(where) - _MAX_EXAMPLES
+        examples = ", ".join(where[:_MAX_EXAMPLES]) + (f", and {more} more" if more > 0 else "")
+        lines.append(f"{reason or 'at'}: {examples}")
+    if len(places) > _MAX_REASONS:
+        lines.append(f"{len(places) - _MAX_REASONS} more reasons like these")
+    return lines
+
+
+def guardrail_feedback(
+    axe_violations: list[dict[str, Any]],
+    axe_error: str | None,
+    correctness_errors: list[str],
+) -> str:
+    """Everything that blocks promotion, in enough detail to fix it."""
+    lines: list[str] = []
+    for error in list(dict.fromkeys(error[:300] for error in correctness_errors))[:_MAX_REASONS]:
+        lines.append(f"- Script or page error: {error}")
+    if axe_error:
+        lines.append("- The accessibility check could not run on this page.")
+    for violation in filter(_is_blocking, axe_violations):
+        count = len(violation.get("nodes", []))
+        title = violation.get("help") or violation.get("id")
+        lines.append(f"- Accessibility ({violation.get('id')}, {count}): {title}")
+        lines.extend(f"  - {reason}" for reason in _axe_reasons(violation))
+        if hint := _FIX_HINTS.get(str(violation.get("id"))):
+            lines.append(f"  - {hint}")
+    if not lines:
+        return ""
+    return "Must fix before this version can be accepted:\n" + "\n".join(lines)
+
+
 def score(sus_answers: list[int], axe_violations: list[dict[str, Any]]) -> Score:
     """Legacy SUS-minus-axe score retained for old callers and stored runs."""
     base = sus_score(sus_answers)
@@ -84,7 +152,6 @@ def design_score(
     """
     diagnostic_sus = sus_score(sus_answers)
     diagnostic_axe = axe_penalty(axe_violations)
-    blocking_impacts = {"critical", "serious"}
     blocking_violations = [
         {
             "id": violation.get("id"),
@@ -92,7 +159,7 @@ def design_score(
             "nodes": len(violation.get("nodes", [])),
         }
         for violation in axe_violations
-        if (violation.get("impact") or "").lower() in blocking_impacts
+        if _is_blocking(violation)
     ]
     accessibility_passed = axe_error is None and not blocking_violations
     correctness_errors = [*console_errors, *evaluator_errors]

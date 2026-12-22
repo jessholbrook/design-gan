@@ -203,7 +203,9 @@
   function taskResults(it) {
     if (it.primary_metric !== 'task_completion_rate') return '';
     const tasks = (it.task_results || []).map((task) => {
-      const detail = (task.observed || task.errors || []).join('; ');
+      // A page can respond and still throw; the error is why it failed.
+      const errors = task.passed ? [] : [...new Set(task.errors || [])];
+      const detail = (errors.length ? errors : task.observed || []).join('; ');
       return `<li><b>${task.passed ? 'PASS' : 'FAIL'}</b>
         ${escapeHtml(task.name || task.task_id || 'task')}
         ${detail ? `— ${escapeHtml(detail)}` : ''}</li>`;
@@ -303,8 +305,8 @@
             ` · concurrent retries ${runMeta.challenge_results.arbitration_conflicts.length}`
         }</p>`}
       ${askedToFix()}
-      <h3>Critic feedback</h3>
-      <p class="scrub-feedback">${escapeHtml(it.feedback)}</p>
+      <h3>Feedback for the AI</h3>
+      <p class="scrub-feedback multiline">${escapeHtml(it.feedback)}</p>
       ${
         suggestions
           ? `<h3>Suggestions for the next iteration</h3>

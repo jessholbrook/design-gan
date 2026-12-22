@@ -39,6 +39,35 @@ def _outcomes(results: list[dict[str, Any]] | None) -> dict[tuple[str, int], boo
     }
 
 
+def blocker_count(guardrails: dict[str, Any] | None) -> int:
+    """How many separate problems keep a candidate from being promoted."""
+    gates = guardrails or {}
+    accessibility = gates.get("accessibility") or {}
+    count = sum(
+        max(1, int(violation.get("nodes") or 0))
+        for violation in accessibility.get("blocking_violations") or []
+    )
+    count += bool(accessibility.get("axe_error"))
+    count += len(set((gates.get("correctness") or {}).get("errors") or []))
+    return count + len((gates.get("artifact_boundary") or {}).get("violations") or [])
+
+
+def is_closer(
+    score: float, blockers: int, best: tuple[float, int] | None, tolerance: float
+) -> bool:
+    """Whether a rejected candidate still beats every earlier rejected one.
+
+    Used only until a run has its first promoted version, so a run that is
+    repairing itself is not mistaken for one that has stalled.
+    """
+    if best is None:
+        return False
+    best_score, best_blockers = best
+    if score > best_score + tolerance:
+        return True
+    return score >= best_score and blockers < best_blockers
+
+
 def decide(
     *,
     candidate_score: float,

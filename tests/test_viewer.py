@@ -1024,3 +1024,17 @@ async def test_silent_stream_sends_keep_alives(client: TestClient, monkeypatch: 
     assert "event: phase" in await anext(chunks)
     assert await anext(chunks) == ": keep-alive\n\n"
     await chunks.aclose()
+
+
+def test_failed_task_shows_its_error_not_the_page_response():
+    from design_gan import viewer
+
+    result = {
+        "task_id": "cart",
+        "passed": False,
+        "observed": ["visible cart state changed"],
+        "errors": ["Cannot read properties of null"],
+    }
+    page = viewer._task_evaluation_html([result])
+    assert "Cannot read properties of null" in page
+    assert "visible cart state changed" not in page

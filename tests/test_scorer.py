@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from design_gan import scorer
 from design_gan.scorer import axe_penalty, design_score, score, sus_score
 
 
@@ -163,3 +164,43 @@ class TestDesignScore:
         assert result.composite == 100.0
         assert result.promotion_eligible is False
         assert result.guardrails["artifact_boundary"]["violations"] == ["external URL"]
+
+
+class TestGuardrailFeedback:
+    @staticmethod
+    def _node(target: str, message: str, check: str = "check", related: str | None = None) -> dict:
+        nodes = [{"target": [related]}] if related else []
+        return {
+            "target": [target],
+            "any": [{"id": check, "message": message, "relatedNodes": nodes}],
+        }
+
+    def test_nothing_blocking_says_nothing(self):
+        minor = {"id": "region", "impact": "moderate", "nodes": [self._node("p", "m")]}
+        assert scorer.guardrail_feedback([minor], None, []) == ""
+
+    def test_names_the_error_and_the_exact_controls(self):
+        hidden = {
+            "id": "aria-hidden-focus",
+            "impact": "serious",
+            "help": "Hidden element must not contain focusable elements",
+            "nodes": [self._node("#drawer", "Focusable content", related="#cartClose")],
+        }
+        text = scorer.guardrail_feedback([hidden], None, ["null (reading 'name')"] * 10)
+        assert text.count("null (reading 'name')") == 1
+        assert "#drawer (because of #cartClose)" in text
+        assert "inert" in text
+
+    def test_groups_repeats_and_stays_short(self):
+        contrast = {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": [
+                self._node(f".tag-{n}", "contrast of 3.02", "color-contrast", "body")
+                for n in range(200)
+            ],
+        }
+        text = scorer.guardrail_feedback([contrast], None, [])
+        assert text.count("contrast of 3.02") == 1
+        assert "and 196 more" in text and "because of" not in text
+        assert len(text) < 1000

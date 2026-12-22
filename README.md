@@ -119,7 +119,7 @@ critic ──► SUS + feedback (diagnostic) ───────────�
   configured effect and every hard guardrail.
 - **`orchestrator.py`** — the loop. Every candidate records its parent and an
   explicit promotion decision; rejected candidates remain in history. The loop
-  stops after `patience` rejections or at `max_iters`.
+  stops after `patience` versions without progress or at `max_iters`.
 - **`storage.py`** — migration-safe SQLite run/iteration history, including the
   frozen plan and artifact policy, candidate lineage, task evidence,
   diagnostic scores, guardrails, promotion evidence, and compare-and-swap
@@ -324,7 +324,11 @@ the provenance-corpus admission contract, and the CLI.
   records a non-mutating inconclusive result if contention persists.
 - **Convergence.** "No further improvements" is operationalized as
   `patience` iterations without an eligible primary-score gain of at least
-  `tolerance` points.
+  `tolerance` points. Until a run has its first eligible version, a rejected
+  version that completes more tasks, or matches the best so far with fewer
+  blocking problems, also counts as progress.
+- **Feedback names the problem.** The next version is told the exact script
+  error and the exact elements the accessibility scan rejected, not a count.
 - **Greedy hill-climb.** Each iteration evolves from the best-scoring eligible
   iteration so far. When an iteration regresses, the next generation is
   re-seeded from the best artifact and its critique rather than drifting
