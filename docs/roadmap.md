@@ -295,8 +295,30 @@ All criteria above are met by `codex/product-optimization-roadmap`.
      `docs/evaluator-benchmark-semantic-v7-corpus-v7.json` and
      `docs/evaluator-calibration-semantic-v7-corpus-v7.json`.
 4. **Known limits**
-   - It opens one product and tries only the first choice in each option group, so
-     a shop whose first combination is sold out can still fail.
+   - Superseded by semantic-v8 below.
+
+## Finding products by trying — complete
+
+1. **The defect**
+   - Semantic-v7 still guessed which control opens a product from its wording and
+     layout. In live Run 15, iteration 1 it skipped a "View →" button and a card
+     with a button inside, and reported that no product could be opened.
+   - The zero was right for another reason: the product opens, but adding it throws
+     a script error. The generator was told to fix the wrong thing.
+2. **Semantic-v8**
+   - Tries up to six kinds of control, likeliest first, and keeps the first that
+     reveals an add-to-cart control. The page is reloaded between tries.
+   - Wording and layout now only decide the order. Script errors raised while
+     trying still fail the task.
+3. **Corpus v8**
+   - Adds nine storefront cases, four of which must fail. Semantic-v7 scores 50/55
+     on it and semantic-v8 scores 55/55, with 165/165 correct replays. Reports are
+     `docs/evaluator-benchmark-semantic-v8-corpus-v8.json` and
+     `docs/evaluator-calibration-semantic-v8-corpus-v8.json`.
+4. **Known limits**
+   - It still recognizes the add-to-cart control by its wording.
+   - It buys the first product that opens, and tries only the first choice in each
+     option group, so a shop whose first combination is sold out can still fail.
    - Every storefront failure so far was found by shopping the page by hand. Treat
      a zero as unconfirmed until someone has.
 
@@ -306,7 +328,7 @@ All criteria above are met by `codex/product-optimization-roadmap`.
   accumulate pass and failure examples; the repository intentionally does not
   fabricate or check in a private run fixture merely to claim real-run
   coverage.
-- Reconsider a model actor only if it beats semantic-v7 on the expanded,
+- Reconsider a model actor only if it beats semantic-v8 on the expanded,
   provenance-backed corpus within explicit cost, latency, and repeatability
   budgets.
 - Decide whether final actor adoption requires a second blinded reviewer and an

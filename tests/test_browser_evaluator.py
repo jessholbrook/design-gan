@@ -175,5 +175,6 @@ def test_product_controls_outrank_card_extras():
     score = browser_evaluator._product_score
     assert score(control("View details")) > score(control("Morning Mug", isLink=True)) > 0
     assert score(control("A mug to save for slow mornings $38", isCard=True)) > 0
+    assert score(control("Peek inside")) > score(control("Morning Mug", inCard=False, isBlock=True))
     assert score(control("Add to wishlist")) == 0
     assert score(control("Under $50", inCard=False)) == 0
