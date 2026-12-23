@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tang & Bolster — counter order sheet</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#14181b;--rule:#b9c3c9;--steel:#e6eaec;--tag:#ffc814;--red:#b3261e}
+body{margin:0;font:15px/1.4 "Arial Narrow","Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #0b62d6;outline-offset:2px}
+.mast{display:flex;align-items:stretch;border-bottom:4px solid var(--ink)}
+.mast h1{margin:0;padding:14px 22px;background:var(--tag);font-size:25px;line-height:1;text-transform:uppercase;font-weight:800;display:flex;align-items:center}
+.mast p{margin:0;padding:12px 22px;max-width:62ch;align-self:center}
+.sheet{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+.lines{border-right:1px solid var(--ink)}
+.tools{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:12px 22px;background:var(--steel);border-bottom:1px solid var(--ink)}
+.jobs{display:flex;flex-wrap:wrap;gap:4px 16px}
+.jobs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 0}
+.jobs button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.code{display:flex}
+.code label{align-self:center;margin-right:8px}
+.code input{width:88px;padding:8px;border:1px solid var(--ink);border-radius:0;text-transform:uppercase}
+.code button{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:8px 14px}
+.said{margin:0;padding:0 22px;color:var(--red);font-weight:700}
+.said:not(:empty){padding:10px 22px;border-bottom:1px solid var(--rule)}
+table{width:100%;border-collapse:collapse}
+caption{text-align:left;padding:16px 22px 6px;color:#4d585f}
+th{font-weight:400;text-align:left;color:#4d585f;padding:6px 10px;border-bottom:1px solid var(--ink)}
+th:first-child,td:first-child{padding-left:22px}
+td{padding:10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+tr.on td{background:#fff7d6}
+td.pic{width:300px}
+td.pic svg{display:block;width:280px;height:auto}
+td b{font-size:18px;display:block;line-height:1.2}
+td small{font-size:14px;color:#4d585f}
+.no,.price{font-variant-numeric:tabular-nums;white-space:nowrap}
+.price{font-size:18px;font-weight:700;text-align:right}
+.qty{display:inline-flex;border:1px solid var(--ink);background:#fff}
+.qty button{width:36px;height:40px;border:0;background:var(--steel);font-size:20px;line-height:1}
+.qty input{width:42px;height:40px;border:0;text-align:center;font-weight:700;-moz-appearance:textfield}
+.qty input::-webkit-inner-spin-button{appearance:none}
+.slip{position:sticky;top:0;padding:18px 22px;max-height:100vh;overflow:auto}
+.slip h2{margin:0 0 2px;font-size:22px}
+.slip ol{list-style:none;margin:14px 0;padding:0;border-top:1px solid var(--ink)}
+.slip li{display:grid;grid-template-columns:34px 1fr auto;gap:2px 6px;padding:9px 0;border-bottom:1px dashed var(--rule)}
+.slip li button{grid-column:2;justify-self:start;border:0;background:none;padding:2px 0;text-decoration:underline;font-size:14px;color:#4d585f}
+.sum{display:flex;justify-content:space-between;margin:4px 0}
+.sum.big{font-size:22px;font-weight:800;border-top:4px solid var(--ink);padding-top:8px;margin-top:10px}
+.engrave{display:block;margin:14px 0}
+.engrave input{display:block;width:100%;padding:9px;border:1px solid var(--ink);border-radius:0;margin-top:4px}
+.send{width:100%;padding:14px;border:0;background:var(--tag);font-weight:800;font-size:17px}
+.send:disabled{background:var(--steel);color:#5d686f;cursor:default}
+.peek{display:none}
+.foot{padding:20px 22px 30px;color:#4d585f;max-width:70ch}
+@media(max-width:1000px){.sheet{grid-template-columns:minmax(0,1fr) 290px}td.pic{width:200px}td.pic svg{width:180px}}
+@media(max-width:760px){
+ .mast{display:block}.mast h1{padding:14px 16px}.mast p{padding:10px 16px}
+ .sheet{display:block}.lines{border:0;padding-bottom:80px}
+ .tools{padding:10px 16px}.said:not(:empty){padding:10px 16px}
+ thead{display:none}caption{padding:14px 16px 4px;display:block}
+ table,tbody{display:block}
+ tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 16px;border-bottom:1px solid var(--rule)}
+ tr.on{background:#fff7d6}tr[hidden]{display:none}
+ td,td:first-child{display:block;padding:0;border:0;width:auto}
+ td.pic{grid-column:1/-1;width:auto}td.pic svg{width:100%}
+ td.no{grid-column:1/-1;order:-1}td.price{align-self:start}
+ td.many{grid-column:1/-1}.qty button{width:52px;height:44px}.qty input{width:60px;height:44px}
+ .slip{position:fixed;inset:0;max-height:none;background:#fff;visibility:hidden;padding-bottom:90px;z-index:2}
+ .slip.up{visibility:visible}
+ .peek{display:flex;justify-content:space-between;position:fixed;z-index:3;left:0;right:0;bottom:0;padding:17px 16px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:17px}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <h1>Tang & Bolster</h1>
+  <p>Kitchen knives and bench tools, drawn to scale. Write how many you want beside each line; your slip adds itself up.</p>
+</header>
+<main class="sheet">
+  <section class="lines">
+    <div class="tools">
+      <div class="jobs" role="group" aria-label="Show lines for a job"></div>
+      <form class="code"><label for="code">Know the number?</label><input id="code" placeholder="K-210" autocomplete="off"><button>Add one</button></form>
+    </div>
+    <p class="said" role="status"></p>
+    <table>
+      <caption>One small square on each drawing is 10 mm.</caption>
+      <thead><tr><th>Drawing</th><th>No.</th><th>Line</th><th style="text-align:right">Each</th><th>How many</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="foot">Every edge is finished by hand before it leaves. Send any knife back for its first sharpening within a year and we only charge postage.</p>
+  </section>
+  <aside class="slip" id="slip" aria-label="Your slip">
+    <h2>Your slip</h2>
+    <div class="body"></div>
+  </aside>
+</main>
+<button class="peek" aria-controls="slip" aria-expanded="false"><span></span><span></span></button>
+
+<script>
+class Line {
+  constructor(no, name, note, jobs, pence, shape, size) {
+    Object.assign(this, { no, name, note, jobs, pence, shape, size, qty: 0 });
+  }
+  get cost() { return this.qty * this.pence; }
+}
+
+const STOCK = [
+  new Line('K-210', "Cook's knife, 210 mm", 'Carbon steel, walnut handle. Will darken with use.', ['Vegetables', 'Meat'], 11800, 'cook', [210, 46]),
+  new Line('K-170', 'Santoku, 170 mm', 'Stainless, flat edge for push cuts.', ['Vegetables'], 9600, 'santoku', [170, 44]),
+  new Line('K-090', 'Paring knife, 90 mm', 'Stainless, beech handle. Light enough to use in the air.', ['Vegetables'], 2800, 'cook', [90, 20]),
+  new Line('K-260', 'Bread knife, 260 mm', 'Wide scallops that can be resharpened.', ['Bread'], 7400, 'bread', [260, 34]),
+  new Line('K-150', 'Boning knife, 150 mm', 'Narrow and slightly flexible.', ['Meat'], 5200, 'cook', [150, 22]),
+  new Line('K-180', 'Cleaver, 180 mm', 'Thin Chinese pattern. For slicing, not for bone.', ['Vegetables', 'Meat'], 8900, 'cleaver', [180, 84]),
+  new Line('T-120', 'Bench scraper, 120 mm', 'Divides dough and clears the board.', ['Bread'], 1650, 'scraper', [120, 80]),
+  new Line('T-250', 'Honing rod, 250 mm', 'Fine ceramic. A few strokes before you start.', ['Sharpening'], 3900, 'rod', [250, 12]),
+  new Line('S-200', 'Water stone, 200 mm', '1000 grit one side, 4000 the other.', ['Sharpening'], 6200, 'stone', [200, 62])
+];
+
+const draw = ({ shape, size: [l, h], name }) => {
+  const x = 122, t = 8, e = x + l, b = t + h;
+  const steel = 'fill="#cfd6da" stroke="#14181b" stroke-width="1.5"';
+  const grip = `<rect x="6" y="${t}" width="116" height="${Math.min(24, Math.max(h * .6, 14))}" rx="5" fill="#5b3a26" stroke="#14181b" stroke-width="1.5"/>`;
+  let teeth = '';
+  for (let i = l; i > 0; i -= 13) teeth += `q-6.5 7 -13 0`;
+  const forms = {
+    cook: () => grip + `<path d="M${x} ${t}H${x + l * .6}Q${x + l * .9} ${t + 2} ${e} ${t + h * .45}Q${x + l * .75} ${b} ${x + l * .35} ${b}H${x}Z" ${steel}/>`,
+    santoku: () => grip + `<path d="M${x} ${t}H${x + l * .75}Q${e} ${t + 4} ${e} ${b - 6}Q${x + l * .7} ${b} ${x} ${b}Z" ${steel}/>`,
+    bread: () => grip + `<path d="M${x} ${t}H${e - 14}Q${e} ${t + 6} ${e} ${b}${teeth}Z" ${steel}/>`,
+    cleaver: () => grip + `<path d="M${x} ${t}H${e}V${b - 4}Q${x + l / 2} ${b + 3} ${x} ${b}Z" ${steel}/>`,
+    rod: () => grip + `<rect x="${x}" y="${t + 2}" width="${l}" height="${h}" rx="6" fill="#f3f1ea" stroke="#14181b" stroke-width="1.5"/>`,
+    scraper: () => `<rect x="6" y="${t}" width="${l}" height="${h}" ${steel}/><rect x="4" y="${t - 4}" width="${l + 4}" height="24" rx="8" fill="#5b3a26" stroke="#14181b" stroke-width="1.5"/>`,
+    stone: () => `<rect x="6" y="${t}" width="${l}" height="${h / 2}" fill="#c4693f" stroke="#14181b" stroke-width="1.5"/><rect x="6" y="${t + h / 2}" width="${l}" height="${h / 2}" fill="#efe3c4" stroke="#14181b" stroke-width="1.5"/>`
+  };
+  const H = Math.ceil((h + 18) / 10) * 10, id = 'g' + l;
+  return `<svg viewBox="0 0 390 ${H}" role="img" aria-label="${name}, drawn to scale"><defs><pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#dde3e6"/></pattern></defs><rect width="390" height="${H}" fill="url(#${id})"/>${forms[shape]()}</svg>`;
+};
+
+const money = p => '£' + (p / 100).toFixed(2);
+
+class OrderSheet {
+  constructor(stock) {
+    this.stock = stock;
+    this.initials = '';
+    this.rows = new Map();
+    this.tbody = document.querySelector('tbody');
+    this.slip = document.querySelector('.slip');
+    this.body = this.slip.querySelector('.body');
+    this.peek = document.querySelector('.peek');
+    this.said = document.querySelector('.said');
+    stock.forEach(line => this.rule(line));
+    this.jobs();
+    this.wire();
+    this.tally();
+  }
+  rule(line) {
+    const tr = this.tbody.insertRow();
+    tr.innerHTML = `<td class="pic">${draw(line)}</td><td class="no">${line.no}</td>
+      <td><b>${line.name}</b><small>${line.note}</small></td><td class="price">${money(line.pence)}</td>
+      <td class="many"><span class="qty"><button data-by="-1" aria-label="One fewer ${line.name}">−</button><input type="number" min="0" max="50" value="0" inputmode="numeric" aria-label="How many: ${line.name}"><button data-by="1" aria-label="One more ${line.name}">+</button></span></td>`;
+    tr.addEventListener('click', e => {
+      if (e.target.dataset.by) this.set(line, line.qty + +e.target.dataset.by);
+    });
+    tr.querySelector('input').addEventListener('input', e => this.set(line, parseInt(e.target.value, 10) || 0, true));
+    tr.querySelector('input').addEventListener('blur', e => e.target.value = line.qty);
+    tr.querySelector('input').addEventListener('focus', e => e.target.select());
+    this.rows.set(line, tr);
+  }
+  jobs() {
+    const box = document.querySelector('.jobs');
+    ['Everything', ...new Set(this.stock.flatMap(l => l.jobs))].forEach((job, i) => {
+      const b = document.createElement('button');
+      b.textContent = job;
+      b.setAttribute('aria-pressed', i === 0);
+      b.onclick = () => {
+        [...box.children].forEach(c => c.setAttribute('aria-pressed', c === b));
+        this.rows.forEach((tr, l) => tr.hidden = i > 0 && !l.jobs.includes(job));
+      };
+      box.append(b);
+    });
+  }
+  wire() {
+    document.querySelector('.code').addEventListener('submit', e => {
+      e.preventDefault();
+      const field = e.target.querySelector('input');
+      const typed = field.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const line = this.stock.find(l => l.no.replace('-', '') === typed);
+      if (!line) { this.said.textContent = 'No line with that number. Numbers look like K-210.'; return; }
+      this.said.textContent = `${line.name} is on your slip.`;
+      this.set(line, line.qty + 1);
+      field.value = '';
+    });
+    this.peek.addEventListener('click', () => this.flip(!this.slip.classList.contains('up')));
+    this.body.addEventListener('click', e => {
+      if (e.target.dataset.strike) this.set(this.stock.find(l => l.no === e.target.dataset.strike), 0);
+      if (e.target.matches('.send')) this.send();
+    });
+    this.body.addEventListener('input', e => { this.initials = e.target.value; });
+  }
+  flip(up) {
+    this.slip.classList.toggle('up', up);
+    this.peek.setAttribute('aria-expanded', up);
+    this.tally();
+  }
+  set(line, n, typing) {
+    line.qty = Math.min(50, Math.max(0, n));
+    const tr = this.rows.get(line);
+    tr.classList.toggle('on', line.qty > 0);
+    if (!typing) tr.querySelector('input').value = line.qty;
+    this.tally();
+  }
+  tally() {
+    const wanted = this.stock.filter(l => l.qty);
+    const goods = wanted.reduce((s, l) => s + l.cost, 0);
+    const count = wanted.reduce((s, l) => s + l.qty, 0);
+    const post = !goods || goods >= 10000 ? 0 : 495;
+    const up = this.slip.classList.contains('up');
+    this.peek.children[0].textContent = up ? 'Back to the sheet' : `See slip (${count})`;
+    this.peek.children[1].textContent = money(goods + post);
+    this.body.innerHTML = wanted.length ? `
+      <ol>${wanted.map(l => `<li><span>${l.qty} ×</span><span>${l.name}</span><span>${money(l.cost)}</span><button data-strike="${l.no}">Strike off</button></li>`).join('')}</ol>
+      <p class="sum"><span>Goods</span><span>${money(goods)}</span></p>
+      <p class="sum"><span>Tracked post</span><span>${post ? money(post) : 'Free'}</span></p>
+      <p class="sum big"><span>To pay</span><span>${money(goods + post)}</span></p>
+      <label class="engrave">Initials on the handles (free)<input maxlength="3" value="${this.initials.replace(/[^\w ]/g, '')}"></label>
+      <button class="send">Send order</button>` : `
+      <p>Nothing written down yet. Put a number beside any line and it shows here.</p>
+      <p class="sum"><span>Tracked post</span><span>Free over £100</span></p>
+      <button class="send" disabled>Send order</button>`;
+  }
+  send() {
+    this.stock.forEach(l => this.set(l, 0));
+    this.body.innerHTML = '<p><b>Order received.</b> We grind on Mondays and Thursdays, and post the day after.</p>';
+  }
+}
+new OrderSheet(STOCK);
+</script>
+</body>
+</html>

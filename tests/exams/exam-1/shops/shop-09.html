@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pegs: clothes for small people</title>
+<style>
+@layer base, line, bag;
+@layer base {
+  * { box-sizing: border-box; margin: 0; }
+  :root { --sky: #8fd0f5; --navy: #1d2560; --tomato: #e8412f; --lawn: #57ad4a; --butter: #ffe27a; }
+  body { min-height: 100vh; display: flex; flex-direction: column; color: var(--navy); background: var(--sky); font: 600 17px/1.4 ui-rounded, "Arial Rounded MT Bold", "Nunito", "Varela Round", system-ui, sans-serif; }
+  button, select { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 4px solid var(--navy); outline-offset: 3px; }
+  header { display: flex; align-items: center; gap: 28px; padding: 18px 36px; }
+  .logo { font-size: 38px; line-height: 1; font-weight: 800; letter-spacing: -.03em; color: var(--navy); }
+  .age { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  .age select { height: 48px; padding: 0 14px; border: 3px solid var(--navy); border-radius: 14px; background: #fff; }
+  .open-bag { height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--navy); color: #fff; }
+  .days { display: flex; gap: 10px; padding: 6px 36px 0; }
+  .days button { min-height: 46px; padding: 0 18px; border: 0; border-radius: 23px; background: #ffffff70; white-space: nowrap; }
+  .days button[aria-pressed=true] { background: var(--butter); }
+}
+@layer line {
+  form { flex: 1; display: flex; flex-direction: column; }
+  .intro { padding: 22px 36px 0; }
+  .intro h1 { font-size: 34px; line-height: 1.1; font-weight: 800; }
+  .rope { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); padding: 34px 0 20px; }
+  .garment { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 12px; text-align: center; cursor: pointer; border-top: 4px solid #fff; }
+  .garment input { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; cursor: pointer; }
+  .garment svg { width: min(100%, 210px); margin-top: -14px; transform-origin: 50% 0; transition: transform .3s, opacity .2s; }
+  .garment:hover svg { transform: rotate(-2deg); }
+  .garment:not(:has(:checked)) svg { opacity: .4; }
+  .garment:has(:focus-visible) { outline: 4px solid var(--navy); outline-offset: -4px; }
+  .tick { display: inline-block; margin-top: 6px; padding: 4px 14px; border-radius: 14px; background: #ffffffa0; font-size: 15px; }
+  .garment:has(:checked) .tick { background: var(--navy); color: #fff; }
+  .tick::after { content: "Leave it"; }
+  .garment:has(:checked) .tick::after { content: "Taking it"; }
+  .grass { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 36px; background: var(--lawn); }
+  .grass p { font-size: 19px; }
+  .take { min-height: 56px; padding: 0 30px; border: 0; border-radius: 18px; background: var(--butter); font-size: 20px; font-weight: 800; }
+  .take:hover { background: #fff; }
+  .take:disabled { opacity: .6; cursor: default; }
+}
+@layer bag {
+  dialog { margin: 0 0 0 auto; width: min(430px, 100%); height: 100dvh; max-height: none; max-width: none; border: 0; padding: 26px; background: #fff; color: var(--navy); }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog::backdrop { background: #1d256080; }
+  .bag-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .bag-head h2 { font-size: 30px; }
+  .bag-head button, .bag-row button { border: 0; background: none; text-decoration: underline; min-height: 44px; }
+  .bag-list { flex: 1; overflow: auto; }
+  .bag-row { display: grid; grid-template-columns: 62px 1fr auto; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 3px dotted var(--sky); }
+  .bag-row small { display: block; }
+  .bag-foot { display: flex; justify-content: space-between; font-size: 22px; padding: 16px 0; }
+  .pay { min-height: 56px; border: 0; border-radius: 18px; background: var(--tomato); color: #fff; font-size: 20px; }
+  .pay:disabled { background: #d9dbe6; color: var(--navy); cursor: default; }
+}
+@media (max-width: 720px) {
+  header { flex-wrap: wrap; gap: 10px; padding: 14px 16px 8px; }
+  .open-bag { order: 2; margin-left: auto; }
+  .age { order: 3; width: 100%; margin: 0; justify-content: space-between; }
+  .days { padding: 6px 16px; overflow-x: auto; scrollbar-width: none; }
+  .days button { flex: none; }
+  .intro { padding: 12px 16px 0; }
+  .intro h1 { font-size: 27px; }
+  .rope { grid-template-columns: 1fr 1fr; row-gap: 26px; padding: 28px 0 24px; }
+  .garment svg { width: 132px; }
+  .grass { padding: 12px 16px; gap: 12px; }
+  .grass p { font-size: 15px; }
+  .take { padding: 0 18px; font-size: 18px; flex: none; }
+}
+@media (prefers-reduced-motion: reduce) { .garment svg { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Pegs</div>
+  <label class="age">How old are they?
+    <select id="age">
+      <option>1–2 years</option><option>2–3 years</option><option selected>3–4 years</option><option>4–5 years</option><option>6–7 years</option>
+    </select>
+  </label>
+  <button class="open-bag" id="openBag" type="button">Bag: 0</button>
+</header>
+<nav class="days" id="days" aria-label="Pick a day out"></nav>
+
+<form id="line">
+  <div class="intro"><h1 id="dayTitle"></h1><p id="dayText"></p></div>
+  <div class="rope" id="rope"></div>
+  <div class="grass"><p id="sum" aria-live="polite"></p><button class="take" id="take">Take them down</button></div>
+</form>
+
+<dialog id="bag" aria-labelledby="bagTitle">
+  <div class="bag-head"><h2 id="bagTitle">Your bag</h2><button type="button" id="closeBag">Close</button></div>
+  <div class="bag-list" id="bagList"></div>
+  <div class="bag-foot"><span>Total</span><span id="bagTotal"></span></div>
+  <button class="pay" type="button" id="pay">Go to checkout</button>
+</dialog>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+
+const SHAPES = {
+  tee: c => `<path d="M35 18L12 32l9 20 10-5v55h48V47l10 5 9-20-23-14q-20 14-40 0z" fill="${c}"/>`,
+  jumper: c => `<path d="M35 18L16 28 6 78l14 4 11-32v54h48V50l11 32 14-4-10-50-19-10q-20 10-40 0z" fill="${c}"/>`,
+  coat: c => `<path d="M38 18L18 30 8 78l14 4 8-26-4 54h58l-4-54 8 26 14-4-10-48-20-12q-17 8-34 0z" fill="${c}"/><path d="M55 23v87" stroke="#1d2560" stroke-width="2"/><g fill="#1d2560"><circle cx="61" cy="45" r="3"/><circle cx="61" cy="65" r="3"/><circle cx="61" cy="85" r="3"/></g>`,
+  trousers: c => `<path d="M32 18h46l7 92H62l-7-58-7 58H25z" fill="${c}"/><path d="M32 26h46" stroke="#0003" stroke-width="3"/>`,
+  shorts: c => `<path d="M30 18h50l8 52H60l-5-20-5 20H22z" fill="${c}"/><path d="M30 26h50" stroke="#0003" stroke-width="3"/>`,
+  dungarees: c => `<path d="M36 16h7v20h24V16h7v30l9 64H61l-6-40-6 40H27l9-64z" fill="${c}"/><path d="M46 44h18v12H46z" fill="#0002"/>`,
+  dress: c => `<path d="M40 16l-6 34-18 56q39 12 78 0L76 50l-6-34q-15 14-30 0z" fill="${c}"/><path d="M34 50h42" stroke="#0002" stroke-width="4"/>`,
+  hat: c => `<path d="M30 62q0-44 25-44t25 44z" fill="${c}"/><path d="M16 62h78q4 14-6 14H22q-10 0-6-14z" fill="${c}"/><path d="M30 60h50" stroke="#0003" stroke-width="4"/>`,
+  socks: c => `<path d="M28 18h20v46l-6 20q-10 8-22 2-6-8 2-14l6-8zM62 18h20v46l-6 20q-10 8-22 2-6-8 2-14l6-8z" fill="${c}"/><path d="M28 27h20M62 27h20" stroke="#fff" stroke-width="5"/>`
+};
+const drawing = ({shape, colour, dots}) => `<svg viewBox="0 0 110 118" aria-hidden="true">${SHAPES[shape](colour)}${dots ? `<g fill="${dots}"><circle cx="45" cy="60" r="4"/><circle cx="64" cy="70" r="4"/><circle cx="46" cy="86" r="4"/><circle cx="66" cy="94" r="4"/></g>` : ''}<path d="M36 6h6v20h-6zM68 6h6v20h-6z" fill="#c98b4b"/></svg>`;
+
+const PIECES = [
+  {id: 101, day: 'puddles', name: 'Duck-yellow raincoat', price: 38, shape: 'coat', colour: '#ffd23c'},
+  {id: 102, day: 'puddles', name: 'Mud-proof dungarees', price: 32, shape: 'dungarees', colour: '#2c5fa8'},
+  {id: 103, day: 'puddles', name: 'Stripy boot socks', price: 7, shape: 'socks', colour: '#e8412f'},
+  {id: 104, day: 'puddles', name: 'Bobbly wool jumper', price: 28, shape: 'jumper', colour: '#f6f1e4', dots: '#e8412f'},
+  {id: 201, day: 'beach', name: 'Floppy sun hat', price: 14, shape: 'hat', colour: '#fff3c4'},
+  {id: 202, day: 'beach', name: 'Pebble tee', price: 12, shape: 'tee', colour: '#ffffff', dots: '#7a86b8'},
+  {id: 203, day: 'beach', name: 'Quick-dry shorts', price: 16, shape: 'shorts', colour: '#f27b50'},
+  {id: 204, day: 'beach', name: 'Towelling dress', price: 24, shape: 'dress', colour: '#f5a3bd'},
+  {id: 301, day: 'party', name: 'Twirly spot dress', price: 29, shape: 'dress', colour: '#7b3f98', dots: '#ffe27a'},
+  {id: 302, day: 'party', name: 'Soft cord trousers', price: 22, shape: 'trousers', colour: '#a5532a'},
+  {id: 303, day: 'party', name: 'Button-up cardigan', price: 26, shape: 'coat', colour: '#f08f9f'},
+  {id: 304, day: 'party', name: 'Best socks', price: 6, shape: 'socks', colour: '#1f7a5c'},
+  {id: 401, day: 'sofa', name: 'Slouchy sweatshirt', price: 21, shape: 'jumper', colour: '#1f7a5c'},
+  {id: 402, day: 'sofa', name: 'Comfy joggers', price: 18, shape: 'trousers', colour: '#8a90a8'},
+  {id: 403, day: 'sofa', name: 'Cloud tee', price: 12, shape: 'tee', colour: '#fdfdfd', dots: '#5aa9dc'},
+  {id: 404, day: 'sofa', name: 'Slidey socks', price: 6, shape: 'socks', colour: '#7b3f98'}
+];
+const DAYS = {
+  puddles: {tab: 'Puddles', title: 'It rained all night', text: 'Four things that can go straight back in the wash. Tap any you don’t need.'},
+  beach: {tab: 'Beach', title: 'Sand in everything', text: 'Light, quick to dry, easy to rinse. Tap any you don’t need.'},
+  party: {tab: 'Party', title: 'There will be cake', text: 'Smart enough for photos, soft enough for musical chairs. Tap any you don’t need.'},
+  sofa: {tab: 'Sofa day', title: 'Nobody is going out', text: 'No zips, no buttons, no fuss. Tap any you don’t need.'}
+};
+
+const bag = {
+  items: [],
+  add(ids, size) {
+    for (const id of ids) {
+      const same = this.items.find(i => i.id === id && i.size === size);
+      if (same) same.qty++;
+      else this.items.push({id, size, qty: 1});
+    }
+    renderBag();
+  },
+  remove(index) {
+    this.items.splice(index, 1);
+    renderBag();
+  },
+  lines() {
+    return this.items
+      .map((item, index) => ({...item, index, piece: PIECES.find(p => p.id === item.id)}))
+      .filter(line => line.piece);
+  }
+};
+
+function renderBag() {
+  const lines = bag.lines();
+  const count = lines.reduce((n, l) => n + l.qty, 0);
+  const total = lines.reduce((n, l) => n + l.qty * l.piece.price, 0);
+  $('openBag').textContent = `Bag: ${count}`;
+  $('bagTotal').textContent = `£${total}`;
+  $('pay').disabled = !count;
+  $('bagList').innerHTML = lines.map(l => `<div class="bag-row">${drawing(l.piece)}
+    <div>${l.piece.name}<small>${l.size}${l.qty > 1 ? `, ${l.qty} of them` : ''}</small><button type="button" data-remove="${l.index}">Put back</button></div>
+    <span>£${l.piece.price * l.qty}</span></div>`).join('') || '<p>Your bag is empty. Pick a day and take something off the line.</p>';
+}
+
+function renderLine(day) {
+  $('days').innerHTML = Object.entries(DAYS).map(([key, d]) => `<button type="button" data-day="${key}" aria-pressed="${key === day}">${d.tab}</button>`).join('');
+  $('dayTitle').textContent = DAYS[day].title;
+  $('dayText').textContent = DAYS[day].text;
+  $('rope').innerHTML = PIECES.filter(p => p.day === day).map(p => `<label class="garment">
+    <input type="checkbox" name="piece" value="${p.id}" data-price="${p.price}" checked>
+    ${drawing(p)}<span>${p.name}</span><span>£${p.price}</span><span class="tick"></span></label>`).join('');
+  renderSum();
+}
+
+function renderSum() {
+  const picked = [...$('line').querySelectorAll('input:checked')];
+  const total = picked.reduce((n, box) => n + Number(box.dataset.price), 0);
+  $('sum').textContent = picked.length ? `${picked.length} ${picked.length === 1 ? 'piece' : 'pieces'} in ${$('age').value}, £${total}` : 'Nothing picked yet';
+  $('take').disabled = !picked.length;
+}
+
+$('days').addEventListener('click', e => { if (e.target.dataset.day) renderLine(e.target.dataset.day); });
+$('line').addEventListener('change', renderSum);
+$('age').addEventListener('change', renderSum);
+$('line').addEventListener('submit', e => {
+  e.preventDefault();
+  bag.add(new FormData(e.target).getAll('piece'), $('age').value);
+  $('bag').showModal();
+});
+$('openBag').addEventListener('click', () => $('bag').showModal());
+$('closeBag').addEventListener('click', () => $('bag').close());
+$('bag').addEventListener('click', e => {
+  if (e.target === $('bag')) $('bag').close();
+  if (e.target.dataset.remove) bag.remove(Number(e.target.dataset.remove));
+});
+$('pay').addEventListener('click', () => {
+  bag.items = [];
+  renderBag();
+  $('bagList').innerHTML = '<p>All done. We’ll fold everything and post it tomorrow.</p>';
+});
+
+renderLine('puddles');
+renderBag();
+</script>
+</body>
+</html>

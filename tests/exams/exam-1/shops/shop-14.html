@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tansley Road Nursery: this week's order sheet</title>
+<style>
+:root{--ink:#12372a;--soft:#4c6b5f;--line:#a9c4b6;--sheet:#fff;--bench:#d9e9df;--tag:#ff6f91;--tick:#0b7a4b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bench);color:var(--ink);font:15px/1.45 "Trebuchet MS","Gill Sans",Verdana,sans-serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tag);outline-offset:1px}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 60px;display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:22px;align-items:start}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;gap:30px}
+h1{font-size:34px;line-height:1.05;margin:0;letter-spacing:-.02em}
+.top p{margin:0;max-width:44ch;color:var(--soft)}
+table{width:100%;border-collapse:collapse;background:var(--sheet);border:2px solid var(--ink)}
+thead th{background:var(--ink);color:#fff;font-weight:400;padding:9px 8px;text-align:center}
+thead th:first-child{text-align:left;padding-left:16px}
+thead b{display:block;font-size:17px}
+.band th{text-align:left;padding:14px 16px 7px;font-size:18px;border-bottom:2px solid var(--ink)}
+.band span{font-weight:400;font-size:14px;color:var(--soft);margin-left:8px}
+tbody td,tbody .who{border-bottom:1px solid var(--line);padding:9px 8px;text-align:center}
+.who{text-align:left!important;font-weight:400;padding-left:12px!important}
+.who div{display:flex;gap:12px;align-items:center}
+.who svg{width:58px;height:62px;flex:none}
+.who strong{display:block;font-size:16px;line-height:1.2}
+.who small{color:var(--soft);font-size:13px;display:block;line-height:1.35;margin-top:2px}
+.size{display:none}
+.cost{display:block;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.none{color:var(--soft);font-size:13px}
+.qty{display:inline-flex;border:1.5px solid var(--line);background:#fff}
+.qty button{border:0;background:none;width:32px;height:36px;cursor:pointer;font-size:18px;padding:0}
+.qty button:hover{background:var(--bench)}
+.qty input{width:36px;border:0;border-inline:1px solid var(--line);text-align:center;border-radius:0;background:none;padding:0}
+td.has{background:#fff0f3}
+td.has .qty{border-color:var(--ink)}
+td.has input{font-weight:700}
+.slip{position:sticky;top:18px;background:var(--sheet);border:2px solid var(--ink)}
+.slip header{background:var(--tag);padding:10px 16px;border-bottom:2px solid var(--ink)}
+.slip h2{margin:0;font-size:20px}
+.peek{display:none}
+.slip .in{padding:14px 16px 16px}
+.slip ul{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.slip li{display:grid;grid-template-columns:30px 1fr auto;gap:2px 6px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.slip li em{font-style:normal;color:var(--soft);font-size:13px;display:block}
+.slip li button{border:0;background:none;padding:6px 0;text-decoration:underline;font-size:13px;cursor:pointer;color:var(--soft)}
+.sum{display:flex;justify-content:space-between;margin:10px 0 0}
+.sum.big{font-size:20px;font-weight:700}
+.hint{font-size:13px;color:var(--soft);margin:8px 0 0}
+.send{width:100%;margin-top:14px;border:0;background:var(--tick);color:#fff;padding:13px;font-weight:700;cursor:pointer}
+.send:hover{background:#075c38}
+.note{max-width:70ch;color:var(--soft);font-size:14px}
+@media(max-width:820px){
+ .wrap{display:block;padding:18px 0 110px}
+ .top{display:block;padding:0 16px 16px}
+ h1{font-size:28px;margin-bottom:8px}
+ table,tbody{display:block;border-inline:0}
+ thead{display:none}
+ .band{display:block}.band th{display:block;padding:18px 16px 8px}
+ .band span{display:block;margin:2px 0 0}
+ .plant{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);padding:12px 8px}
+ .plant .who{grid-column:1/-1;border:0;padding:0 8px 6px!important}
+ .plant td{border:0;padding:6px 2px}
+ .size{display:block;font-size:13px;color:var(--soft)}
+ .qty button{height:42px}
+ .note{padding:0 16px}
+ .slip{position:fixed;inset:auto 0 0;top:auto;border-width:2px 0 0;z-index:3}
+ .slip header{padding:0;border:0}
+ .slip h2{display:none}
+ .peek{display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:17px 16px;font-weight:700;font-size:16px;cursor:pointer}
+ .slip .in{display:none;max-height:66vh;overflow:auto;border-top:2px solid var(--ink)}
+ .slip.open .in{display:block}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Tansley Road Nursery<br>order sheet, week 12</h1>
+    <p>Write how many you want in the box under each pot size. We pick the plants on Thursday morning and drive them round on Friday.</p>
+  </div>
+  <main>
+    <table id="sheet">
+      <thead><tr><th scope="col">Plant</th><th scope="col"><b>9 cm</b>windowsill</th><th scope="col"><b>14 cm</b>shelf</th><th scope="col"><b>21 cm</b>floor</th></tr></thead>
+    </table>
+    <p class="note">Sizes are the width of the plastic grow pot. Every plant leaves with a label saying when it was last watered.</p>
+  </main>
+  <aside class="slip" id="slip" aria-label="Your order slip">
+    <header>
+      <h2>Order slip</h2>
+      <button class="peek" id="peek" aria-expanded="false" aria-controls="slipBody"></button>
+    </header>
+    <div class="in" id="slipBody" aria-live="polite"></div>
+  </aside>
+</div>
+<script>
+const SIZES = ['9 cm', '14 cm', '21 cm'];
+const VAN = 5, VAN_FREE_FROM = 45;
+const SHEET = [
+  ['Right by the window', 'four hours of sun or more', [
+    ['jade', 'Jade plant', 'Water when the leaves feel soft', 'round', '#3f8f5b', [4.5, 11, 32]],
+    ['aloe', 'Aloe', 'Thrives on being forgotten', 'blade', '#5fa58a', [4, 9.5, null]],
+    ['bird', 'Bird of paradise', 'Gets tall, so leave headroom', 'paddle', '#2f7d4f', [null, 18, 46]]
+  ]],
+  ['A step back from the window', 'bright, no direct sun', [
+    ['monstera', 'Swiss cheese plant', 'New leaves arrive whole, then split', 'paddle', '#1f6b45', [6, 16, 42]],
+    ['string', 'String of hearts', 'Trails about a metre in a year', 'trail', '#8a7f9c', [7.5, 17, null]],
+    ['pilea', 'Pilea', 'Gives you babies to pass on', 'round', '#59a14f', [5, 12.5, null]]
+  ]],
+  ['The dim end of the room', 'enough light to read by', [
+    ['snake', 'Snake plant', 'Water once a month', 'blade', '#3c7a5c', [5.5, 14, 36]],
+    ['pothos', 'Golden pothos', 'Droops to tell you it is thirsty', 'trail', '#7fb23a', [4.5, 11.5, 28]],
+    ['fern', 'Boston fern', 'Likes a steamy bathroom', 'frond', '#4d9a3f', [null, 13, 31]]
+  ]]
+];
+const plants = Object.fromEntries(SHEET.flatMap(g => g[2]).map(p => [p[0], {name: p[1], prices: p[5]}]));
+const order = new Map();
+const pounds = n => '£' + n.toFixed(2);
+const el = id => document.getElementById(id);
+
+function drawing(kind, c) {
+  let s = '';
+  const at = (n, f) => { for (let i = 0; i < n; i++) s += f(i, i / (n - 1) * 2 - 1); };
+  if (kind === 'blade') at(7, (i, t) => `<path d="M${30 + t * 7} 46Q${30 + t * 14} 28 ${30 + t * 25} ${6 + Math.abs(t) * 15}Q${30 + t * 7 + 6} 28 ${34 + t * 7} 46z" fill="${c}" opacity="${i % 2 ? .75 : 1}"/>`);
+  if (kind === 'round') at(6, (i, t) => { const x = 30 + t * 21, y = 12 + Math.abs(t) * 17 + (i % 2) * 5; return `<path d="M30 47Q${30 + t * 5} 30 ${x} ${y}" stroke="${c}" fill="none" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`; });
+  if (kind === 'paddle') at(5, (i, t) => `<path d="M30 47Q${30 + t * 6} 32 ${30 + t * 15} 24" stroke="${c}" stroke-width="2" fill="none"/><ellipse cx="${30 + t * 18}" cy="${15 + Math.abs(t) * 13}" rx="7" ry="12" fill="${c}" opacity="${i % 2 ? .78 : 1}" transform="rotate(${t * 52} ${30 + t * 18} ${15 + Math.abs(t) * 13})"/>`);
+  if (kind === 'trail') at(5, (i, t) => { const x = 30 + t * 21; let v = `<path d="M30 40Q${x} 26 ${x} ${58 - (i % 2) * 8}" stroke="${c}" fill="none" stroke-width="1.5"/>`; for (let k = 0; k < 4; k++) v += `<circle cx="${x + (k % 2 ? 3 : -2)}" cy="${34 + k * 6 - (i % 2) * 4}" r="3.6" fill="${c}"/>`; return v; });
+  if (kind === 'frond') at(9, (i, t) => `<path d="M30 46Q${30 + t * 14} ${4 + Math.abs(t) * 8} ${30 + t * 28} ${14 + Math.abs(t) * 27}" stroke="${c}" stroke-width="5" stroke-dasharray="2.2 1.3" fill="none"/>`);
+  return `<svg viewBox="0 0 60 66" aria-hidden="true"><path d="M20 45h20l-3 19H23z" fill="#c9683f"/>${s}<path d="M18 44h24v5H18z" fill="#dd7c50"/></svg>`;
+}
+
+function cell(id, name, price, i) {
+  if (price === null) return `<td><span class="size">${SIZES[i]}</span><span class="none">not grown</span></td>`;
+  const label = `${name}, ${SIZES[i]}`;
+  return `<td data-key="${id}|${i}"><span class="size">${SIZES[i]}</span><span class="cost">${pounds(price)}</span>
+    <span class="qty"><button type="button" data-step="-1" aria-label="One fewer ${label}">−</button><input inputmode="numeric" maxlength="2" placeholder="0" aria-label="How many ${label}"><button type="button" data-step="1" aria-label="One more ${label}">+</button></span></td>`;
+}
+
+el('sheet').insertAdjacentHTML('beforeend', SHEET.map(([where, light, list]) => `<tbody>
+  <tr class="band"><th colspan="4" scope="rowgroup">${where}<span>${light}</span></th></tr>
+  ${list.map(([id, name, care, kind, colour, prices]) => `<tr class="plant"><th class="who" scope="row"><div>${drawing(kind, colour)}<span><strong>${name}</strong><small>${care}</small></span></div></th>${prices.map((p, i) => cell(id, name, p, i)).join('')}</tr>`).join('')}
+</tbody>`).join(''));
+
+function write(key, n) {
+  n = Math.max(0, Math.min(99, n || 0));
+  n ? order.set(key, n) : order.delete(key);
+  const box = document.querySelector(`[data-key="${key}"]`);
+  box.classList.toggle('has', n > 0);
+  box.querySelector('input').value = n || '';
+  slip();
+}
+
+function slip() {
+  let goods = 0, count = 0;
+  const rows = [...order].map(([key, n]) => {
+    const [id, i] = key.split('|'), p = plants[id], cost = p.prices[i] * n;
+    goods += cost; count += n;
+    return `<li><b>${n}×</b><span>${p.name}<em>${SIZES[i]} pot</em></span><span>${pounds(cost)}<br><button type="button" data-strike="${key}" aria-label="Cross out ${p.name}, ${SIZES[i]}">cross out</button></span></li>`;
+  });
+  el('peek').innerHTML = `<span>${count ? count + (count === 1 ? ' plant' : ' plants') + ' on your slip' : 'Your slip is blank'}</span><span>${count ? pounds(goods) : ''} ${el('slip').classList.contains('open') ? '▾' : '▴'}</span>`;
+  if (!count) { el('slipBody').innerHTML = '<p style="margin:0">Nothing written down yet. Put a number beside any plant and it will be listed here.</p>'; return; }
+  const van = goods >= VAN_FREE_FROM ? 0 : VAN;
+  el('slipBody').innerHTML = `<ul>${rows.join('')}</ul>
+    <p class="sum"><span>Plants</span><span>${pounds(goods)}</span></p>
+    <p class="sum"><span>Friday van</span><span>${van ? pounds(van) : 'free'}</span></p>
+    <p class="sum big"><span>To pay</span><span>${pounds(goods + van)}</span></p>
+    ${van ? `<p class="hint">Another ${pounds(VAN_FREE_FROM - goods)} of plants and the van is free.</p>` : ''}
+    <button type="button" class="send" data-send>Hand in this order</button>`;
+}
+
+el('sheet').addEventListener('click', e => {
+  const b = e.target.closest('[data-step]');
+  if (!b) return;
+  const key = b.closest('td').dataset.key;
+  write(key, (order.get(key) || 0) + Number(b.dataset.step));
+});
+el('sheet').addEventListener('input', e => write(e.target.closest('td').dataset.key, parseInt(e.target.value, 10)));
+el('slip').addEventListener('click', e => {
+  if (e.target.closest('#peek')) {
+    const open = el('slip').classList.toggle('open');
+    el('peek').setAttribute('aria-expanded', open);
+    slip();
+  } else if (e.target.dataset.strike) write(e.target.dataset.strike, 0);
+  else if ('send' in e.target.dataset) {
+    [...order.keys()].forEach(k => write(k, 0));
+    el('slipBody').innerHTML = '<p style="margin:0"><b>Order handed in.</b> We will ring on Thursday to agree a time for the van. You pay the driver.</p>';
+  }
+});
+slip();
+</script>
+</body>
+</html>

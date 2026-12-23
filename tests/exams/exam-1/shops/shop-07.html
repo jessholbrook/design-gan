@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marrow Lane Flowers</title>
+<style>
+  :root { --leaf: #0d4a36; --poppy: #e5371f; --sky: #cfe4f7; --petal: #ffb3cf; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--leaf); font: 17px/1.55 Georgia, "Times New Roman", serif; }
+  a { color: inherit; }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--poppy); outline-offset: 3px; }
+  .awning { height: 34px; background: repeating-linear-gradient(90deg, var(--poppy) 0 40px, #fff 40px 80px); border-bottom: 3px solid var(--leaf); }
+  .bar { max-width: 1180px; margin: auto; padding: 18px 28px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .bar a { text-decoration: none; }
+  .bar .shop { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+  .bar .basket { border-bottom: 2px solid var(--poppy); white-space: nowrap; }
+  main { max-width: 1180px; margin: auto; padding: 0 28px 60px; }
+  .intro { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: end; padding: 18px 0 30px; }
+  h1 { font-size: clamp(36px, 5.2vw, 62px); line-height: 1.02; letter-spacing: -.035em; margin: 0; text-wrap: balance; }
+  .intro p { margin: 0; max-width: 42ch; }
+  .window { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+  .bunch { grid-column: span 2; text-decoration: none; display: flex; flex-direction: column; }
+  .bunch.wide { grid-column: span 4; }
+  .bunch .pane { height: 290px; display: block; overflow: hidden; border-radius: 4px; }
+  .bunch svg { width: 100%; height: 100%; display: block; transition: transform .4s; }
+  .bunch:hover svg { transform: scale(1.05) rotate(-1deg); }
+  .bunch .label { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0 14px; font-size: 19px; }
+  .bunch .label b { display: block; }
+  .bunch small { font-size: 15px; }
+  .detail { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding-top: 12px; }
+  .detail .pane { border-radius: 4px; overflow: hidden; height: 620px; position: sticky; top: 16px; }
+  .detail .pane svg { width: 100%; height: 100%; display: block; }
+  .detail h1 { font-size: 46px; margin: 10px 0; }
+  fieldset { border: 0; padding: 0; margin: 24px 0; }
+  legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
+  .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .opts label { position: relative; border: 1px solid var(--leaf); border-radius: 4px; padding: 10px 12px; cursor: pointer; line-height: 1.3; }
+  .opts input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .opts label:has(:checked) { background: var(--leaf); color: #fff; }
+  .opts label:has(:focus-visible) { outline: 3px solid var(--poppy); outline-offset: 2px; }
+  .opts small { display: block; }
+  textarea { width: 100%; min-height: 84px; border: 1px solid var(--leaf); border-radius: 4px; padding: 10px 12px; resize: vertical; }
+  .cta { background: var(--poppy); background: #c92a14; color: #fff; border: 0; border-radius: 4px; padding: 15px 26px; font-size: 19px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+  .cta:hover { background: var(--leaf); }
+  .buy { display: flex; align-items: center; gap: 22px; }
+  .buy output { font-size: 28px; }
+  .bill { list-style: none; padding: 0; margin: 26px 0; }
+  .bill li { display: grid; grid-template-columns: 110px 1fr auto; gap: 20px; padding: 16px 0; border-top: 1px solid var(--leaf); }
+  .bill .pane { height: 110px; border-radius: 4px; overflow: hidden; }
+  .bill svg { width: 100%; height: 100%; }
+  .bill p { margin: 0; }
+  .bill button { background: none; border: 0; padding: 6px 0; text-decoration: underline; cursor: pointer; }
+  .empty { padding: 30px 0 60px; max-width: 46ch; }
+  footer { background: var(--leaf); color: #fff; }
+  footer div { max-width: 1180px; margin: auto; padding: 30px 28px; display: flex; flex-wrap: wrap; gap: 14px 60px; }
+  footer p { margin: 0; max-width: 40ch; }
+  @media (max-width: 760px) {
+    .awning { height: 24px; background-size: 100%; }
+    .bar { padding: 14px 18px; } .bar .shop { font-size: 22px; }
+    main { padding: 0 18px 44px; }
+    .intro { grid-template-columns: 1fr; gap: 14px; padding: 8px 0 22px; }
+    .window { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .bunch { grid-column: span 1; } .bunch.wide { grid-column: span 2; }
+    .bunch .pane { height: 190px; } .bunch.wide .pane { height: 230px; }
+    .bunch .label { font-size: 17px; flex-direction: column; gap: 0; }
+    .detail { grid-template-columns: 1fr; gap: 10px; }
+    .detail .pane { height: 280px; position: static; } .detail h1 { font-size: 36px; }
+    .opts label { padding: 10px 9px; font-size: 16px; }
+    .bill li { grid-template-columns: 72px 1fr auto; gap: 12px; } .bill .pane { height: 84px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bunch svg { transition: none; } }
+</style>
+</head>
+<body>
+<div class="awning"></div>
+<div class="bar">
+  <a class="shop" href="#/">Marrow Lane Flowers</a>
+  <a class="basket" href="#/basket">Basket (<span id="count">0</span>)</a>
+</div>
+<main id="view"></main>
+<footer><div>
+  <p>We tie every bunch the morning it goes out, and carry it round by bicycle.</p>
+  <p>14 Marrow Lane. Open Tuesday to Sunday, 8 until the buckets are empty.</p>
+</div></footer>
+
+<script>
+const bouquets = [
+  { id: 1, name: 'Saturday Market', price: 38, stems: 'Poppies, ranunculus, cornflower', about: 'A loud armful of whatever shouted at us from the stalls. No two are quite alike.', bg: '#cfe4f7', blooms: ['#e5371f', '#ffb000', '#3553c9', '#ff7a59'], wide: true },
+  { id: 2, name: 'Sorry I Forgot', price: 32, stems: 'Pink roses, waxflower', about: 'Sincere, fragrant and on time, even if you were not.', bg: '#0d4a36', blooms: ['#ffb3cf', '#ff80ad', '#ffe3ec'] },
+  { id: 3, name: 'Lemon Curd', price: 29, stems: 'Narcissi, mimosa, tulips', about: 'All the yellows we could find, with a little white so they can breathe.', bg: '#ffd9e6', blooms: ['#ffcd1c', '#fff0a3', '#ffa91f'] },
+  { id: 4, name: 'Night Garden', price: 44, stems: 'Dark dahlias, scabious, plum foliage', about: 'Deep and velvety. Looks best against a plain wall with the lamp on.', bg: '#f5c451', blooms: ['#5a1236', '#8b1e4b', '#2f1a4a'] },
+  { id: 5, name: 'Clean Sheets', price: 35, stems: 'White stocks, daisies, eucalyptus', about: 'Quiet and fresh. A good one for new homes and new babies.', bg: '#7fb2dd', blooms: ['#ffffff', '#f6f3e4', '#e9f2ff'] },
+  { id: 6, name: 'The Big Thank You', price: 58, stems: 'Peonies, garden roses, sweet pea', about: 'Needs both arms and a proper vase. For the people who really came through.', bg: '#ffb3cf', blooms: ['#c92a14', '#ff6f91', '#fff1f4', '#a3134f'], wide: true }
+];
+
+const sizes = {
+  posy: { label: 'Posy', extra: 0, note: 'For a bedside' },
+  bouquet: { label: 'Bouquet', extra: 14, note: 'For a table' },
+  armful: { label: 'Armful', extra: 32, note: 'For a hallway' }
+};
+
+const view = document.getElementById('view');
+const pounds = n => '£' + n.toFixed(2);
+const escapeHtml = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- basket storage ---------- */
+const KEY = 'marrow-lane-basket';
+
+function readBasket() {
+  let lines;
+  try { lines = JSON.parse(sessionStorage.getItem(KEY)) || []; } catch { lines = []; }
+  // seasonal bunches come and go, so drop lines we no longer sell
+  return lines.filter(line => bouquets.some(b => b.id === line.bouquet));
+}
+
+function writeBasket(lines) {
+  sessionStorage.setItem(KEY, JSON.stringify(lines));
+  updateCount();
+}
+
+function updateCount() {
+  document.getElementById('count').textContent = readBasket().length;
+}
+
+/* ---------- drawing ---------- */
+function picture(b, fit = "slice") {
+  let seed = b.id * 97;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const spots = [[200, 92], [146, 116], [254, 112], [108, 160], [292, 158], [174, 162], [228, 166], [140, 206], [262, 206], [200, 214]];
+  const stems = spots.map(([x, y]) => `<path d="M${x} ${y}Q${(x + 200) / 2} 260 200 300L${400 - x * .5 - 100} 385" fill="none" stroke="#3f8a4f" stroke-width="4"/>`).join('');
+  const leaves = [[84, 214, -50], [316, 214, 50], [104, 108, -30], [298, 104, 34], [200, 46, 0]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="13" ry="38" fill="#4f9d5c" transform="rotate(${a} ${x} ${y})"/>`).join('');
+  const heads = spots.map(([x, y], i) => {
+    const c = b.blooms[i % b.blooms.length], r = 25 + rnd() * 13, n = 5 + Math.floor(rnd() * 4), turn = rnd() * 60;
+    let petals = '';
+    for (let k = 0; k < n; k++) petals += `<ellipse cx="0" cy="${-r * .62}" rx="${r * .46}" ry="${r * .66}" fill="${c}" stroke="#00000022" transform="rotate(${turn + k * 360 / n})"/>`;
+    return `<g transform="translate(${x} ${y})">${petals}<circle r="${r * .27}" fill="${i % 2 ? '#3a2a16' : '#ffe27a'}"/></g>`;
+  }).join('');
+  return `<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid ${fit}" role="img" aria-label="${b.name}: ${b.stems}"><rect x="-400" width="1200" height="400" fill="${b.bg}"/>${stems}${leaves}${heads}<path d="M176 286h48l-6 26h-36z" fill="#fff"/><path d="M200 299l-34 34M200 299l34 34" stroke="#fff" stroke-width="7"/></svg>`;
+}
+
+/* ---------- pages ---------- */
+function deliveryDays() {
+  const days = [];
+  const d = new Date();
+  while (days.length < 6) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() === 1) continue;
+    days.push(d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }));
+  }
+  return days;
+}
+
+function showWindow() {
+  view.innerHTML = `
+    <section class="intro"><h1>What’s in the window this week</h1>
+    <p>Six bunches, tied to order. Choose one, tell us the day, and write something nice for the card.</p></section>
+    <section class="window">${bouquets.map(b => `
+      <a class="bunch${b.wide ? ' wide' : ''}" href="#/bunch/${b.id}">
+        <span class="pane">${picture(b, b.wide ? "meet" : "slice")}</span>
+        <span class="label"><span><b>${b.name}</b><small>${b.stems}</small></span><span>from £${b.price}</span></span>
+      </a>`).join('')}</section>`;
+}
+
+function showBunch(id) {
+  const b = bouquets.find(x => x.id === Number(id));
+  if (!b) return showWindow();
+  view.innerHTML = `
+    <article class="detail">
+      <div class="pane">${picture(b)}</div>
+      <form id="order">
+        <a href="#/">Back to the window</a>
+        <h1>${b.name}</h1>
+        <p>${b.about}</p>
+        <p>${b.stems}.</p>
+        <input type="hidden" name="bouquet" value="${b.id}">
+        <fieldset><legend>How big?</legend><div class="opts">${Object.entries(sizes).map(([key, s], i) => `
+          <label><input type="radio" name="size" value="${key}" ${i === 1 ? 'checked' : ''}>${s.label}, £${b.price + s.extra}<small>${s.note}</small></label>`).join('')}</div></fieldset>
+        <fieldset><legend>Which day?</legend><div class="opts">${deliveryDays().map((d, i) => `
+          <label><input type="radio" name="day" value="${d}" ${i === 0 ? 'checked' : ''}>${d}</label>`).join('')}</div></fieldset>
+        <fieldset><legend><label for="card">What should the card say?</label></legend>
+          <textarea id="card" name="card" maxlength="160" placeholder="Leave blank for no card"></textarea></fieldset>
+        <div class="buy"><button class="cta">Add to basket</button><output>${pounds(b.price + sizes.bouquet.extra)}</output></div>
+      </form>
+    </article>`;
+
+  const form = document.getElementById('order');
+  form.addEventListener('change', () => {
+    form.querySelector('output').textContent = pounds(b.price + sizes[form.elements.size.value].extra);
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const line = Object.fromEntries(new FormData(form));
+    writeBasket([...readBasket(), line]);
+    location.hash = '#/basket';
+  });
+}
+
+function showBasket() {
+  const lines = readBasket();
+  if (!lines.length) {
+    view.innerHTML = `<section class="empty"><h1>Your basket is empty</h1><p>There are six bunches in the window this week, and we can deliver as soon as tomorrow or the day after.</p><a class="cta" href="#/">See the flowers</a></section>`;
+    return;
+  }
+  let total = 0;
+  const rows = lines.map((line, i) => {
+    const b = bouquets.find(x => x.id === line.bouquet);
+    const cost = b.price + sizes[line.size].extra;
+    total += cost;
+    return `<li><div class="pane">${picture(b)}</div><div><p><b>${b.name}</b>, ${sizes[line.size].label.toLowerCase()}</p><p>Arriving ${line.day}</p>
+      ${line.card ? `<p><i>“${escapeHtml(line.card)}”</i></p>` : ''}<button data-remove="${i}">Remove</button></div><span>${pounds(cost)}</span></li>`;
+  }).join('');
+  view.innerHTML = `<h1>Your basket</h1><ul class="bill">${rows}</ul><div class="buy"><button class="cta" id="pay">Order flowers</button><output>${pounds(total)}</output></div>`;
+  view.querySelectorAll('[data-remove]').forEach(btn => btn.addEventListener('click', () => {
+    writeBasket(readBasket().filter((_, i) => i !== Number(btn.dataset.remove)));
+    showBasket();
+  }));
+  document.getElementById('pay').addEventListener('click', () => {
+    writeBasket([]);
+    view.innerHTML = `<section class="empty"><h1>That’s ordered</h1><p>We’ll tie it on the morning and bring it round.</p><a class="cta" href="#/">Back to the window</a></section>`;
+  });
+}
+
+function route() {
+  const [, page, id] = location.hash.split('/');
+  if (page === 'bunch') showBunch(id);
+  else if (page === 'basket') showBasket();
+  else showWindow();
+  updateCount();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

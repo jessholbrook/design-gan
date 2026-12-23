@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nordkapp Kaffe</title>
+<style>
+:root { --night: #20232b; --mist: #e8eaf0; --signal: #3d3bd9; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: Avenir, "Avenir Next", "Segoe UI", system-ui, sans-serif; color: var(--night); background: var(--mist); line-height: 1.5; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
+nav { display: flex; justify-content: space-between; align-items: center; padding: 0 40px; height: 68px; }
+nav a { text-decoration: none; padding: 10px 0; }
+nav .name { font-weight: 600; font-size: 20px; }
+nav .bag b { display: inline-block; min-width: 26px; text-align: center; background: var(--night); color: #fff; border-radius: 13px; padding: 1px 7px; margin-left: 6px; font-weight: 500; }
+.lead { padding: 34px 40px 40px; font-size: 46px; line-height: 1.12; font-weight: 300; letter-spacing: -.025em; max-width: 21ch; }
+.shelf { list-style: none; padding: 0; }
+.shelf a { display: grid; grid-template-columns: 1.3fr 1.5fr 110px; align-items: center; gap: 24px; padding: 0 40px; min-height: 104px; text-decoration: none; background: var(--c); color: var(--t); transition: padding .25s; }
+.shelf a:hover { padding-left: 64px; }
+.shelf strong { font-size: 32px; font-weight: 500; letter-spacing: -.02em; line-height: 1.1; }
+.shelf .cost { text-align: right; }
+footer { padding: 40px; font-size: 14px; max-width: 70ch; }
+.coffee { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 68px); }
+.poster { background: var(--c); color: var(--t); padding: 32px 40px; display: flex; flex-direction: column; justify-content: space-between; }
+.poster svg { width: min(290px, 60%); margin: 16px auto; display: block; }
+.poster dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 14px; }
+.poster dt { opacity: .8; }
+.poster dd { margin: 0; font-size: 16px; }
+.choose { background: #fff; padding: 40px 56px; }
+.choose h1 { font-size: 44px; font-weight: 400; letter-spacing: -.03em; line-height: 1.05; }
+.choose > p { margin: 12px 0 24px; max-width: 46ch; }
+fieldset { border: 0; padding: 0; margin: 0 0 20px; }
+legend, .lbl { font-weight: 600; padding: 0; margin-bottom: 8px; display: block; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pills label { position: relative; cursor: pointer; }
+.pills input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.pills span { display: block; border: 1px solid #a9adba; border-radius: 24px; padding: 9px 18px; }
+.pills input:checked + span { background: var(--night); border-color: var(--night); color: #fff; }
+.pills input:focus-visible + span { outline: 3px solid var(--signal); outline-offset: 2px; }
+.finish { display: flex; gap: 14px; align-items: end; margin-top: 26px; }
+select { height: 52px; border: 1px solid #a9adba; border-radius: 26px; padding: 0 16px; background: #fff; }
+.go { height: 52px; border: 0; border-radius: 26px; background: var(--signal); color: #fff; padding: 0 28px; font-weight: 600; cursor: pointer; flex: 1; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.go:hover { background: #2a28ad; }
+.basket { max-width: 860px; margin: 0 auto; padding: 40px; }
+.basket h1 { font-size: 46px; font-weight: 300; letter-spacing: -.03em; margin-bottom: 24px; }
+.basket .go { flex: none; margin-top: 22px; }
+.line { display: grid; grid-template-columns: 56px 1fr auto auto; gap: 18px; align-items: center; background: #fff; padding: 16px; margin-bottom: 6px; }
+.line i { display: block; height: 64px; background: var(--c); border-radius: 3px; }
+.line small { display: block; font-size: 14px; }
+.line button { background: none; border: 0; text-decoration: underline; padding: 10px; cursor: pointer; }
+.owed { display: flex; justify-content: space-between; font-size: 24px; padding: 20px 16px 0; }
+@media (max-width: 760px) {
+  nav { padding: 0 20px; height: 60px; }
+  .lead { font-size: 33px; padding: 22px 20px 28px; }
+  .shelf a, .shelf a:hover { grid-template-columns: 1fr auto; gap: 2px 12px; padding: 18px 20px; }
+  .shelf strong { font-size: 26px; }
+  .shelf .taste { grid-row: 2; grid-column: 1 / -1; }
+  footer { padding: 28px 20px; }
+  .coffee { display: block; }
+  .poster { padding: 16px 20px; }
+  .poster svg { width: 112px; margin: 6px auto 12px; }
+  .choose { padding: 26px 20px 40px; }
+  .choose h1 { font-size: 34px; }
+  .pills span { padding: 10px 15px; }
+  .basket { padding: 24px 20px; }
+  .basket h1 { font-size: 36px; }
+  .line { grid-template-columns: 36px 1fr auto; gap: 12px; }
+  .line button { grid-column: 2; justify-self: start; padding: 6px 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <a class="name" href="#/">Nordkapp Kaffe</a>
+  <a class="bag" href="#/bag">Bag<b id="count">0</b></a>
+</nav>
+<div id="view"></div>
+
+<script type="module">
+const coffees = [
+  { slug: 'halo-beriti', name: 'Halo Beriti', from: 'Gedeo, Ethiopia', process: 'Washed', height: '2,050 m', taste: 'Bergamot, apricot, black tea', about: 'Our lightest roast and the one we drink before noon. Brew it a little hotter than you think you should.', paint: ['#f58f29', '#20232b'], sizes: [{ grams: 250, price: 14 }, { grams: 500, price: 26 }, { grams: 1000, price: 48 }] },
+  { slug: 'el-mirador', name: 'El Mirador', from: 'Huila, Colombia', process: 'Washed', height: '1,780 m', taste: 'Red apple, caramel, almond', about: 'Grown by two sisters on nine hectares. Sweet and steady, and happy in any brewer you own.', paint: ['#c22f4e', '#ffffff'], sizes: [{ grams: 250, price: 13 }, { grams: 500, price: 24 }, { grams: 1000, price: 44 }] },
+  { slug: 'gichathaini', name: 'Gichathaini', from: 'Nyeri, Kenya', process: 'Double washed', height: '1,900 m', taste: 'Blackcurrant, grapefruit, brown sugar', about: 'Sharp, juicy and a bit loud. If you usually add milk, try the first cup without.', paint: ['#4b2a6b', '#ffffff'], sizes: [{ grams: 250, price: 17 }, { grams: 500, price: 32 }] },
+  { slug: 'fazenda-lua', name: 'Fazenda Lua', from: 'Cerrado, Brazil', process: 'Natural', height: '1,150 m', taste: 'Hazelnut, milk chocolate, date', about: 'Heavy and low in acidity. This is what goes through the espresso machine at the roastery.', paint: ['#a8c5da', '#20232b'], sizes: [{ grams: 250, price: 11 }, { grams: 500, price: 20 }, { grams: 1000, price: 36 }] },
+  { slug: 'night-ferry', name: 'Night Ferry Decaf', from: 'Cauca, Colombia', process: 'Sugar cane decaf', height: '1,700 m', taste: 'Plum, cocoa, orange peel', about: 'For the cup after dinner. The caffeine is gone and the fruit is not.', paint: ['#1d4d4f', '#ffffff'], sizes: [{ grams: 250, price: 14 }, { grams: 500, price: 26 }] }
+];
+const grinds = ['Whole bean', 'Espresso', 'Moka pot', 'Filter', 'French press'];
+
+const euro = n => `€${n.toFixed(2)}`;
+const weigh = g => g >= 1000 ? `${g / 1000} kg` : `${g} g`;
+const find = slug => coffees.find(c => c.slug === slug);
+const paint = c => `--c:${c.paint[0]};--t:${c.paint[1]}`;
+
+const bag = {
+  key: 'nordkapp.bag.v2',
+  read() {
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem(this.key)) ?? []; } catch { saved = []; }
+    return saved.flatMap(line => {
+      const coffee = find(line.slug);
+      const size = coffee?.sizes.find(s => s.grams === line.grams);
+      return size ? [{ ...line, coffee, price: size.price }] : [];
+    });
+  },
+  write(lines) {
+    const slim = lines.map(({ slug, grams, grind, qty }) => ({ slug, grams, grind, qty }));
+    localStorage.setItem(this.key, JSON.stringify(slim));
+    this.badge();
+  },
+  add(item) {
+    const lines = this.read();
+    const same = lines.find(l => l.slug === item.slug && l.grams === item.grams && l.grind === item.grind);
+    if (same) same.qty += item.qty; else lines.push(item);
+    this.write(lines);
+  },
+  drop(index) { this.write(this.read().filter((_, i) => i !== index)); },
+  badge() { document.getElementById('count').textContent = this.read().reduce((n, l) => n + l.qty, 0); }
+};
+
+const pouch = c => `<svg viewBox="0 0 200 270" aria-hidden="true">
+  <path d="M22 26h156l8 226q-86 18-172 0z" fill="#fff"/><path d="M22 10h156v22H22z" fill="#d5d8e2"/>
+  <circle cx="100" cy="112" r="46" fill="${c.paint[0]}"/><path d="M78 148q-6-36 22-38t20-38" stroke="#fff" stroke-width="6" fill="none"/>
+  <text x="100" y="196" text-anchor="middle" font-size="19" fill="#20232b" font-family="Avenir,Segoe UI,sans-serif">${c.name}</text>
+  <text x="100" y="218" text-anchor="middle" font-size="12" fill="#20232b" font-family="Avenir,Segoe UI,sans-serif">${c.from}</text></svg>`;
+
+const pill = (name, value, text, on) => `<label><input type="radio" name="${name}" value="${value}" ${on ? 'checked' : ''}><span>${text}</span></label>`;
+
+const pages = {
+  shelf(view) {
+    view.innerHTML = `<h1 class="lead">Five coffees, roasted every Tuesday in Tromsø.</h1>
+      <ul class="shelf">${coffees.map(c => `<li><a href="#/coffee/${c.slug}" style="${paint(c)}">
+        <strong>${c.name}</strong><span class="taste">${c.taste}</span><span class="cost">from ${euro(c.sizes[0].price)}</span></a></li>`).join('')}</ul>
+      <footer>Bags ship on Wednesday by letterbox post, €4 anywhere in the Nordics. The roast date is stamped on the back.</footer>`;
+  },
+
+  coffee(view, slug) {
+    const c = find(slug);
+    if (!c) return pages.shelf(view);
+    view.innerHTML = `<div class="coffee" style="${paint(c)}">
+      <div class="poster"><a href="#/">All coffees</a>${pouch(c)}
+        <dl><div><dt>Origin</dt><dd>${c.from}</dd></div><div><dt>Process</dt><dd>${c.process}</dd></div><div><dt>Grown at</dt><dd>${c.height}</dd></div></dl></div>
+      <div class="choose"><h1>${c.name}</h1><p>${c.taste}. ${c.about}</p>
+        <form>
+          <fieldset><legend>Size</legend><div class="pills">${c.sizes.map((s, i) => pill('grams', s.grams, weigh(s.grams), i === 0)).join('')}</div></fieldset>
+          <fieldset><legend>Grind</legend><div class="pills">${grinds.map((g, i) => pill('grind', g, g, i === 0)).join('')}</div></fieldset>
+          <div class="finish"><label><span class="lbl">Bags</span><select name="qty">${[1, 2, 3, 4, 5, 6].map(n => `<option>${n}</option>`).join('')}</select></label>
+          <button class="go">Add to bag, <output></output></button></div>
+        </form></div></div>`;
+    const form = view.querySelector('form');
+    const price = () => {
+      const size = c.sizes.find(s => s.grams === Number(form.grams.value));
+      form.querySelector('output').textContent = '\u00a0' + euro(size.price * form.qty.value);
+    };
+    form.addEventListener('change', price);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const { grams, grind, qty } = Object.fromEntries(new FormData(form));
+      bag.add({ slug, grams, grind, qty: Number(qty) });
+      location.hash = '#/bag';
+    });
+    price();
+  },
+
+  bag(view) {
+    const lines = bag.read();
+    if (!lines.length) {
+      view.innerHTML = `<div class="basket"><h1>Your bag is empty</h1><p>The next roast is on Tuesday, so there is time to choose.</p><a class="go" href="#/">See the coffees</a></div>`;
+      return;
+    }
+    const total = lines.reduce((sum, l) => sum + l.price * l.qty, 0);
+    view.innerHTML = `<div class="basket"><h1>Your bag</h1>
+      ${lines.map((l, i) => `<div class="line" style="${paint(l.coffee)}"><i></i><div>${l.coffee.name}<small>${l.qty} × ${weigh(l.grams)}, ${l.grind.toLowerCase()}</small></div><span>${euro(l.price * l.qty)}</span><button data-drop="${i}">Remove</button></div>`).join('')}
+      <div class="owed"><span>Total with €4 post</span><span>${euro(total + 4)}</span></div>
+      <button class="go" data-pay>Pay and roast</button></div>`;
+    view.onclick = event => {
+      const { drop, pay } = event.target.dataset;
+      if (drop !== undefined) { bag.drop(Number(drop)); pages.bag(view); }
+      if (pay !== undefined) {
+        bag.write([]);
+        view.innerHTML = `<div class="basket"><h1>Thank you</h1><p>Your coffee is on Tuesday's roast list and will be posted on Wednesday.</p></div>`;
+      }
+    };
+  }
+};
+
+function route() {
+  const [, page, slug] = location.hash.split('/');
+  const view = document.getElementById('view');
+  view.onclick = null;
+  (pages[page] ?? pages.shelf)(view, slug);
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+bag.badge();
+route();
+</script>
+</body>
+</html>

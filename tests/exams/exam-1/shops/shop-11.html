@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halden Lamp Works</title>
+<style>
+:root{--wall:#cfdcd8;--ink:#17302c;--desk:#b4532a;--soft:#48625d;--panel:#e6eeeb;--glow:0;--go:#17302c;--goink:#fff}
+body.night{--wall:#14211f;--ink:#f3ead2;--soft:#a9b9b2;--panel:#1f302d;--glow:1;--desk:#7d3a1e;--go:#ffd46b;--goink:#17302c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.5 "Gill Sans","Gill Sans MT",Optima,Candara,sans-serif;transition:background .5s,color .5s;min-height:100vh}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--desk);outline-offset:3px}
+.bar{display:flex;align-items:center;gap:28px;padding:20px 48px}
+.bar .name{font-size:22px;font-weight:700;text-decoration:none;margin-right:auto}
+.bar a{padding:8px 0}
+.switch{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:8px 0}
+.switch i{width:26px;height:40px;border-radius:5px;background:var(--panel);border:2px solid var(--ink);position:relative}
+.switch i::after{content:"";position:absolute;left:4px;right:4px;height:14px;top:4px;border-radius:2px;background:var(--ink);transition:top .15s}
+.night .switch i::after{top:18px}
+.intro{padding:34px 48px 0;max-width:820px}
+h1{font-size:clamp(34px,5vw,60px);line-height:1.04;margin:0 0 14px;font-weight:700;letter-spacing:-.015em}
+.intro p{margin:0;color:var(--soft);max-width:54ch}
+.shelf{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);margin:20px 0 0;padding:0 32px}
+.shelf a{display:block;text-decoration:none}
+.shelf svg{display:block;width:100%;height:270px;position:relative;z-index:1;margin-bottom:-1px}
+.shelf .tag{display:block;border-top:16px solid var(--desk);padding:14px 10px 30px;margin:0 -1px}
+.shelf .tag b{display:block;font-size:19px}
+.shelf .tag span{color:var(--soft);font-size:15px}
+.shelf a:hover b{text-decoration:underline}
+.beam{opacity:var(--glow);transition:opacity .5s}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;padding:26px 48px 60px;color:var(--soft)}
+.facts b{color:var(--ink);display:block}
+.lamp{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;padding:10px 48px 60px;max-width:1240px}
+.stand{border-bottom:22px solid var(--desk);align-self:start}
+.stand svg{display:block;width:100%;height:min(66vh,560px)}
+.lamp h1{font-size:46px;margin:8px 0}
+.price{font-size:26px;margin:16px 0}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend{font-weight:700;margin-bottom:8px;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opts label{position:relative;cursor:pointer}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:flex;align-items:center;gap:9px;padding:10px 14px;background:var(--panel);border:2px solid transparent;border-radius:4px}
+.opts input:checked+span{border-color:var(--ink)}
+.opts input:focus-visible+span{outline:3px solid var(--desk);outline-offset:2px}
+.opts em{width:18px;height:18px;border-radius:50%;border:1px solid #0004}
+.go{background:var(--go);color:var(--goink);border:0;border-radius:4px;font:inherit;font-weight:700;padding:15px 30px;cursor:pointer;text-decoration:none;display:inline-block}
+.go:hover{filter:brightness(1.15)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 22px;margin:28px 0 0;font-size:15px;color:var(--soft)}
+dd{margin:0}
+.cart{padding:20px 48px 70px;max-width:980px}
+.line{display:grid;grid-template-columns:90px 1fr auto 90px;gap:22px;align-items:center;padding:14px 0;border-bottom:2px solid var(--panel)}
+.line svg{height:100px;width:90px}
+.line small{display:block;color:var(--soft);font-size:15px}
+.line button{background:none;border:0;color:inherit;font:inherit;font-size:15px;text-decoration:underline;padding:8px 0;cursor:pointer}
+.line select{font:inherit;padding:8px;background:var(--panel);color:inherit;border:0;border-radius:4px}
+.line .sum,.totals span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.totals{display:grid;grid-template-columns:1fr auto;gap:6px 30px;max-width:360px;margin:26px 0 26px auto}
+.totals .big{font-size:24px;font-weight:700}
+.end{text-align:right}
+@media(max-width:800px){
+ .bar{padding:12px 20px;gap:18px;flex-wrap:wrap}.bar .name{font-size:19px}.switch span{display:none}
+ .bar .all{display:none}
+ .intro{padding:18px 20px 0}
+ .shelf{grid-template-columns:1fr 1fr;padding:0}.shelf svg{height:210px}.shelf .tag{padding:12px 20px 24px}
+ .shelf li:last-child{grid-column:1/-1}
+ .facts{grid-template-columns:1fr;gap:18px;padding:10px 20px 40px}
+ .lamp{grid-template-columns:1fr;gap:18px;padding:0 20px 40px}.stand{margin:0 -20px}.stand svg{height:270px}.lamp h1{font-size:36px}
+ .lamp .go{width:100%}
+ .cart{padding:10px 20px 50px}.line{grid-template-columns:60px 1fr 70px;gap:12px}.line svg{width:60px;height:80px}
+ .line .qty{grid-column:2;grid-row:2}.line .sum{grid-column:3;grid-row:1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="name" href="#/">Halden Lamp Works</a>
+  <button class="switch" id="switch" aria-pressed="false" aria-label="Room light"><span>Room light</span><i></i></button>
+  <a class="all" href="#/">All lamps</a>
+  <a href="#/cart" id="cartlink">Cart (0)</a>
+</header>
+<main id="view" tabindex="-1" style="outline:0"></main>
+<script>
+const FINISH = {ochre:['Ochre','#d9962b'],brick:['Brick','#b23a2a'],ink:['Ink blue','#27406b'],chalk:['Chalk','#f4f1e8'],fern:['Fern','#3f7350'],steel:['Bare steel','#8d989b'],plum:['Plum','#6d3553']};
+const LAMPS = {
+  pike:{name:'Pike',price:128,tall:'47 cm',watts:'7 W',line:'A two-arm task lamp that stays where you leave it.',about:'Sprung at the elbow and weighted at the foot. Pull it over a drawing, push it back for a screen. The shade turns a full circle.',finishes:['brick','ink','chalk']},
+  button:{name:'Button',price:64,tall:'24 cm',watts:'4 W',line:'A small mushroom for the corner of a small desk.',about:'Press the cap to turn it on, hold it to dim. Bright enough to read a page beside it, low enough to leave on.',finishes:['ochre','plum','fern']},
+  clerk:{name:'Clerk',price:145,tall:'38 cm',watts:'8 W',line:'The library lamp, with the fuss taken off.',about:'A wide trough shade spreads light along an open book. The pull chain is solid steel and makes a good click.',finishes:['fern','ink','brick']},
+  reed:{name:'Reed',price:98,tall:'52 cm',watts:'6 W',line:'One bent tube and a strip of light.',about:'The tube is bent in a single pass, so there are no joints to loosen. Best at the back of a desk, leaning over your work.',finishes:['steel','ochre','ink']},
+  moon:{name:'Lodge',price:82,tall:'33 cm',watts:'5 W',line:'An opal globe on a turned foot.',about:'Mouth-blown glass that glows evenly from edge to edge. Good for evenings, video calls and anyone who dislikes glare.',finishes:['plum','steel','fern']},
+  cone:{name:'Foreman',price:110,tall:'44 cm',watts:'9 W',line:'A workshop shade on a straight post.',about:'The shade slides up and down the post and locks with a thumbscrew. Our brightest lamp.',finishes:['ink','brick','ochre']},
+  tent:{name:'Parlour',price:92,tall:'41 cm',watts:'6 W',line:'Pleated paper over a weighted stem.',about:'The paper is folded by hand and can be replaced for £18 when it finally tears. Light falls softly both up and down.',finishes:['ochre','chalk','plum']}
+};
+const CABLES = {short:['1.5 m cable',0],long:['3 m cable',8]};
+const DRAW = {
+  pike:c=>`<path class="beam" d="M118 92 78 240H8L70 70z" fill="url(#g)"/><path d="M110 226 150 138 92 62" fill="none" stroke="#3a4644" stroke-width="6"/><circle cx="150" cy="138" r="8" fill="${c}"/><path d="M104 44 62 66l8 30 52-28z" fill="${c}"/><path d="M70 226h80v14H70z" fill="${c}"/>`,
+  button:c=>`<circle class="beam" cx="100" cy="180" r="96" fill="url(#r)"/><path d="M88 170h24l6 70H82z" fill="#f1e7cf"/><path d="M46 176c0-38 24-58 54-58s54 20 54 58z" fill="${c}"/>`,
+  clerk:c=>`<path class="beam" d="M34 126h132l34 114H0z" fill="url(#g)"/><path d="M97 126h6v104h-6z" fill="#a98b4c"/><path d="M42 92h116l16 36H26z" fill="${c}"/><path d="M140 128v34" stroke="#a98b4c" stroke-width="2"/><circle cx="140" cy="165" r="4" fill="#a98b4c"/><path d="M62 228h76v12H62z" fill="${c}"/>`,
+  reed:c=>`<path class="beam" d="M40 46h84l20 194H0z" fill="url(#g)"/><path d="M160 236V66q0-28-28-28H38" fill="none" stroke="${c}" stroke-width="9"/><path d="M40 43h80v6H40z" fill="#fff3c9"/><ellipse cx="156" cy="234" rx="32" ry="7" fill="${c}"/>`,
+  moon:c=>`<circle class="beam" cx="100" cy="140" r="100" fill="url(#r)"/><circle cx="100" cy="146" r="50" fill="#fbf6e6"/><path d="M80 190h40l8 24h14v26H58v-26h14z" fill="${c}"/>`,
+  cone:c=>`<path class="beam" d="M50 120h100l46 120H4z" fill="url(#g)"/><path d="M97 40h6v190h-6z" fill="#3a4644"/><path d="M84 66h32l40 54H44z" fill="${c}"/><circle cx="100" cy="60" r="7" fill="#a98b4c"/><path d="M58 230h84v10H58z" fill="#3a4644"/>`,
+  tent:c=>`<circle class="beam" cx="100" cy="120" r="105" fill="url(#r)"/><path d="M96 140h8v90h-8z" fill="#7a5233"/><path d="M72 64h56l32 84H40z" fill="${c}"/><path d="M80 64 58 148M90 64l-12 84M100 64v84M110 64l12 84M120 64l22 84" stroke="#0002" stroke-width="2"/><path d="M66 228h68v12H66z" fill="#7a5233"/>`
+};
+const picture = (id, finish) => `<svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${DRAW[id](FINISH[finish][1])}</svg>`;
+const pounds = n => '£' + n.toFixed(2);
+
+let cart = [];
+try { cart = JSON.parse(sessionStorage.getItem('halden-cart')) || []; } catch (e) {}
+function save() {
+  try { sessionStorage.setItem('halden-cart', JSON.stringify(cart)); } catch (e) {}
+  document.getElementById('cartlink').textContent = `Cart (${cart.reduce((n, l) => n + l.qty, 0)})`;
+}
+const each = l => LAMPS[l.lamp].price + CABLES[l.cable][1];
+
+const pages = {
+  home() {
+    return `<section class="intro"><h1>Seven lamps for the desk you have.</h1><p>We make one lamp for each kind of desk and nothing else. Turn off the room light to see how each one falls, then pick the one you'd work under.</p></section>
+    <ul class="shelf">${Object.entries(LAMPS).map(([id, l]) => `<li><a href="#/lamp/${id}">${picture(id, l.finishes[0])}<span class="tag"><b>${l.name}</b><span>${pounds(l.price)}<br>${l.tall} tall</span></span></a></li>`).join('')}</ul>
+    <section class="facts"><p><b>Bulb included</b>Warm white, 2700 K. It unscrews, so you can replace it anywhere.</p><p><b>Free delivery over £100</b>Otherwise £6. Most lamps leave us within two working days.</p><p><b>Repairs for life</b>Send back any lamp we made. You pay for parts, never for labour.</p></section>`;
+  },
+  lamp(id) {
+    const l = LAMPS[id];
+    if (!l) return pages.home();
+    return `<form class="lamp" data-lamp="${id}"><div class="stand">${picture(id, l.finishes[0])}</div><div>
+      <h1>${l.name}</h1><p><strong>${l.line}</strong> ${l.about}</p><p class="price" id="price">${pounds(l.price)}</p>
+      <fieldset><legend>Finish</legend><div class="opts">${l.finishes.map((f, i) => `<label><input type="radio" name="finish" value="${f}" ${i ? '' : 'checked'}><span><em style="background:${FINISH[f][1]}"></em>${FINISH[f][0]}</span></label>`).join('')}</div></fieldset>
+      <fieldset><legend>Cable</legend><div class="opts">${Object.entries(CABLES).map(([k, c], i) => `<label><input type="radio" name="cable" value="${k}" ${i ? '' : 'checked'}><span>${c[0]}${c[1] ? ' +' + pounds(c[1]) : ''}</span></label>`).join('')}</div></fieldset>
+      <button class="go">Add to cart</button>
+      <dl><dt>Height</dt><dd>${l.tall}</dd><dt>Power</dt><dd>${l.watts} LED, dimmable</dd><dt>Materials</dt><dd>Powder-coated steel, cotton cable</dd></dl></div></form>`;
+  },
+  cart() {
+    if (!cart.length) return `<section class="cart"><h1>Your cart is empty</h1><p>Choose a lamp and it will be waiting here.</p><a class="go" href="#/">See the lamps</a></section>`;
+    const sub = cart.reduce((n, l) => n + each(l) * l.qty, 0), ship = sub >= 100 ? 0 : 6;
+    return `<section class="cart"><h1>Your cart</h1>${cart.map((l, i) => `<div class="line">${picture(l.lamp, l.finish)}<div><b>${LAMPS[l.lamp].name}</b><small>${FINISH[l.finish][0]}, ${CABLES[l.cable][0]}</small></div>
+      <div class="qty"><select data-row="${i}" aria-label="Quantity of ${LAMPS[l.lamp].name}">${Array.from({length: Math.max(6, l.qty)}, (_, n) => `<option ${n + 1 === l.qty ? 'selected' : ''}>${n + 1}</option>`).join('')}</select> <button data-drop="${i}">Remove</button></div><div class="sum">${pounds(each(l) * l.qty)}</div></div>`).join('')}
+      <div class="totals"><span>Lamps</span><span>${pounds(sub)}</span><span>Delivery</span><span>${ship ? pounds(ship) : 'Free'}</span><span class="big">Total</span><span class="big">${pounds(sub + ship)}</span></div>
+      <div class="end"><button class="go" id="order">Place order</button></div></section>`;
+  },
+  thanks() { return `<section class="cart"><h1>Thank you. Your order is placed.</h1><p>We'll pack it at the works and send it within two working days.</p><a class="go" href="#/">Back to the lamps</a></section>`; }
+};
+const view = document.getElementById('view');
+function show() {
+  const [, page, arg] = location.hash.split('/');
+  view.innerHTML = Object.hasOwn(pages, page || 'home') ? pages[page || 'home'](arg) : pages.home();
+  save();
+}
+window.addEventListener('hashchange', () => { show(); scrollTo(0, 0); view.focus({preventScroll: true}); });
+view.addEventListener('change', e => {
+  if (e.target.dataset.row) { cart[e.target.dataset.row].qty = +e.target.value; show(); return; }
+  const f = e.target.form;
+  if (!f) return;
+  const id = f.dataset.lamp;
+  f.querySelector('.stand').innerHTML = picture(id, f.finish.value);
+  document.getElementById('price').textContent = pounds(each({lamp: id, cable: f.cable.value}));
+});
+view.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, pick = {lamp: f.dataset.lamp, finish: f.finish.value, cable: f.cable.value};
+  const same = cart.find(l => l.lamp === pick.lamp && l.finish === pick.finish && l.cable === pick.cable);
+  if (same) same.qty++; else cart.push({...pick, qty: 1});
+  save();
+  location.hash = '#/cart';
+});
+view.addEventListener('click', e => {
+  if (e.target.dataset.drop) { cart.splice(e.target.dataset.drop, 1); show(); }
+  if (e.target.id === 'order') { cart = []; save(); location.hash = '#/thanks'; }
+});
+document.getElementById('switch').addEventListener('click', e => {
+  e.currentTarget.setAttribute('aria-pressed', document.body.classList.toggle('night'));
+});
+show();
+</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe08a" stop-opacity=".85"/><stop offset="1" stop-color="#ffe08a" stop-opacity=".12"/></linearGradient>
+<radialGradient id="r"><stop stop-color="#ffe08a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs></svg>
+</body>
+</html>

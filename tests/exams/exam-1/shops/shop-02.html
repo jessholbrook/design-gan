@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Back Straight: running shoes</title>
+<style>
+:root{--track:#b93d25;--deep:#8e2b18;--line:#fff;--ink:#241512;--infield:#dcebd0;--grass:#2f5d34}
+*{box-sizing:border-box}
+body{margin:0;background:var(--track);color:#fff;font:17px/1.5 "Avenir Next","Segoe UI",Roboto,Helvetica,sans-serif}
+a{color:inherit}
+:focus-visible{outline:3px solid #ffd95a;outline-offset:3px}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:16px 4vw;background:var(--ink)}
+.bar a{text-decoration:none;min-height:44px;display:flex;align-items:center}
+.mark{font-weight:800;font-style:italic;font-size:22px;letter-spacing:-.02em}
+.baglink b{background:#ffd95a;color:var(--ink);border-radius:20px;padding:1px 10px;margin-left:9px}
+.intro{padding:44px 4vw 34px;display:flex;gap:30px;justify-content:space-between;align-items:end}
+h1{margin:0;font-size:clamp(36px,5.4vw,72px);line-height:1;font-weight:800;font-style:italic;letter-spacing:-.03em;max-width:12em}
+.intro p{max-width:30ch;margin:0}
+.lanes{list-style:none;margin:0;padding:0;border-bottom:4px solid var(--line)}
+.lanes a{display:grid;grid-template-columns:1.2fr 230px 1fr 110px;gap:26px;align-items:center;padding:10px 4vw;border-top:4px solid var(--line);text-decoration:none;min-height:128px}
+.lanes a:hover{background:var(--deep)}
+.lanes svg{width:100%;transition:transform .35s}
+.lanes a:hover svg{transform:translateX(26px)}
+.lanes strong{display:block;font-size:34px;font-style:italic;line-height:1.1;letter-spacing:-.02em}
+.lanes .cost{font-size:26px;font-weight:700;text-align:right}
+.sheet{background:var(--infield);color:var(--ink);min-height:calc(100vh - 76px);padding:26px 4vw 60px}
+.back{display:inline-flex;min-height:44px;align-items:center}
+.shoe{display:grid;grid-template-columns:1.15fr 1fr;gap:5vw;align-items:start;max-width:1240px}
+.shoe figure{margin:0;background:#fff;border-radius:200px;padding:60px 50px}
+.shoe figure svg{width:100%;display:block}
+.sheet h1{font-size:clamp(38px,5vw,60px)}
+.facts{display:flex;gap:28px;margin:18px 0;padding:0}
+.facts dt{font-size:14px}.facts dd{margin:0;font-weight:700;font-size:20px}
+fieldset{border:0;margin:0 0 22px;padding:0}
+legend{font-weight:700;margin-bottom:8px;padding:0}
+.opts{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.opts.w{grid-template-columns:repeat(2,1fr);max-width:300px}
+.opts label{position:relative;display:block}
+.opts input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.opts span{display:grid;place-items:center;min-height:46px;background:#fff;border:2px solid #fff;border-radius:6px}
+.opts input:checked+span{background:var(--grass);border-color:var(--grass);color:#fff;font-weight:700}
+.opts input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.opts input:disabled+span{background:transparent;border:2px dashed #a3b897;color:#5b6e52;text-decoration:line-through}
+.go{font:inherit;font-weight:700;font-size:19px;border:0;border-radius:50px;background:var(--track);color:#fff;padding:16px 34px;cursor:pointer}
+.go:hover{background:var(--deep)}
+.warn{color:#8a1c0b;font-weight:700;min-height:1.6em;margin:0 0 8px}
+.pairs{list-style:none;padding:0;margin:24px 0;max-width:860px}
+.pairs li{display:grid;grid-template-columns:130px 1fr auto auto;gap:22px;align-items:center;padding:16px 0;border-bottom:2px solid #a9c497}
+.pairs svg{width:100%}.pairs small{display:block;font-size:15px}
+.pairs button{font:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px;color:inherit}
+.sum{max-width:860px;display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:24px;font-weight:700}
+@media(max-width:700px){
+.intro{display:block;padding:30px 20px}.intro p{margin-top:16px}
+.bar{padding:10px 20px}
+.lanes a{grid-template-columns:1fr 130px;gap:4px 14px;padding:16px 20px}
+.lanes strong{font-size:27px}.lanes .pic{grid-column:2;grid-row:1/3}
+.lanes .for{grid-column:1;font-size:15px}.lanes .cost{grid-column:1/3;text-align:left;font-size:20px}
+.sheet{padding:12px 20px 50px}.shoe{grid-template-columns:1fr;gap:22px}
+.shoe figure{padding:26px 34px}.go{width:100%}
+.pairs li{grid-template-columns:84px 1fr auto;gap:4px 14px}.pairs button{grid-column:2;justify-self:start;padding:0}
+.sum{display:block}.sum .go{margin-top:16px}
+}
+@media(prefers-reduced-motion:reduce){.lanes svg{transition:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="mark" href="#/">Back Straight</a>
+  <a class="baglink" href="#/bag">Bag <b id="n">0</b></a>
+</header>
+<main id="view" tabindex="-1" style="outline:0"></main>
+<script>
+const shoes = {
+  plod:    { name:'Plodder', price:118, use:'Easy miles and tired legs', stack:22, drop:8, grams:271, c:'#2d6fb7', d:'#f4c542', gone:[7,12],
+             text:'Our softest shoe. The foam is deep, the heel is wide, and nobody has ever set a record in it. Wear it the day after.' },
+  tempo:   { name:'Tuesday Club', price:135, use:'Intervals, tempo, parkrun', stack:15, drop:6, grams:224, c:'#f0ede4', d:'#1f3d2b', gone:[6],
+             text:'Firm enough to turn quickly and light enough to forget. Made for the session you nearly skipped.' },
+  mud:     { name:'Bog Standard', price:126, use:'Fell, mud and wet grass', stack:14, drop:4, grams:289, c:'#3e4a2c', d:'#ff9a3d', gone:[8.5,9], lugs:true,
+             text:'Eight-millimetre lugs and a gusseted tongue that keeps the grit out. It drains faster than it fills.' },
+  race:    { name:'Bell Lap', price:210, use:'Race day, 10k to marathon', stack:24, drop:8, grams:198, c:'#ffd95a', d:'#241512', gone:[11.5,12],
+             text:'A carbon plate under a very bouncy foam. Good for about 400 kilometres, so save it for the ones that count.' },
+  daily:   { name:'Milk Round', price:98, use:'Everyday road running', stack:17, drop:10, grams:262, c:'#8a5fa8', d:'#ffffff', gone:[],
+             text:'One shoe for everything if you only want one. Hard-wearing rubber at the heel, where most of us land.' },
+  spike:   { name:'Eight Hundred', price:84, use:'Track spikes, 800m to 5000m', stack:8, drop:2, grams:146, c:'#111827', d:'#5fe0c0', gone:[6,6.5,12],
+             text:'Six replaceable pins, a stiff forefoot and almost nothing else. Spike key in the box.' }
+};
+const sizes = [6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,12];
+const view = document.getElementById('view');
+let bag = [];
+let placed = false;
+
+const gbp = n => '£' + n.toFixed(2).replace('.00','');
+
+function drawShoe({c, d, stack, lugs}) {
+  const low = 84 + stack;
+  const teeth = lugs ? Array.from({length:12}, (_,i)=>`<rect x="${28+i*15}" y="${low-1}" width="8" height="7"/>`).join('') : '';
+  return `<svg viewBox="0 0 240 118" aria-hidden="true">
+    <path fill="${c}" d="M20 86C16 60 21 36 29 24c11-3 21 6 33 12 14 5 23-4 33-11 17 20 41 32 75 38 31 5 49 11 51 23z"/>
+    <path fill="none" stroke="${d}" stroke-width="7" stroke-linecap="round" d="M62 78c18-4 31-15 40-30M82 79c18-3 30-10 39-20"/>
+    <path fill="none" stroke="${d}" stroke-width="3" stroke-linecap="round" d="M112 43l-10 8M124 50l-9 9M137 55l-8 9"/>
+    <path fill="#fff" stroke="#24151233" d="M16 84h206c5 ${stack*.5} -8 ${stack} -22 ${stack}H32C18 ${low} 10 ${84+stack*.6} 16 84z"/>
+    <g fill="${d}">${teeth}<path d="M30 ${low-3}h172v3H30z"/></g></svg>`;
+}
+
+const pages = {
+  home: () => `
+    <section class="intro"><h1>Six shoes. Pick your lane.</h1>
+      <p>We sell one shoe for each kind of run and we run in all of them. Delivery is free.</p></section>
+    <ul class="lanes">${Object.entries(shoes).map(([k,s]) => `
+      <li><a href="#/shoe/${k}"><strong>${s.name}</strong><span class="pic">${drawShoe(s)}</span>
+      <span class="for">${s.use}</span><span class="cost">${gbp(s.price)}</span></a></li>`).join('')}</ul>`,
+
+  shoe: key => {
+    const s = shoes[key];
+    if (!s) return pages.home();
+    return `<div class="sheet"><a class="back" href="#/">All shoes</a>
+    <div class="shoe"><figure>${drawShoe(s)}</figure>
+      <form data-shoe="${key}" novalidate>
+        <h1>${s.name}</h1><p>${s.text}</p>
+        <dl class="facts"><div><dt>Price</dt><dd>${gbp(s.price)}</dd></div><div><dt>Weight, UK 9</dt><dd>${s.grams}g</dd></div><div><dt>Drop</dt><dd>${s.drop}mm</dd></div></dl>
+        <fieldset><legend>UK size</legend><div class="opts">${sizes.map(z => `
+          <label><input type="radio" name="size" value="${z}" ${s.gone.includes(z)?'disabled':''}><span>${z}</span></label>`).join('')}</div></fieldset>
+        <fieldset><legend>Width</legend><div class="opts w">
+          <label><input type="radio" name="width" value="regular" checked><span>Regular</span></label>
+          <label><input type="radio" name="width" value="wide"><span>Wide</span></label></div></fieldset>
+        <p class="warn" role="alert"></p>
+        <button class="go">Put this pair in my bag</button>
+      </form></div></div>`;
+  },
+
+  bag: () => {
+    if (placed) return `<div class="sheet"><h1>That's your order in.</h1><p>Your shoes leave our shop tomorrow. Break them in gently.</p><a class="back" href="#/">Back to the shoes</a></div>`;
+    if (!bag.length) return `<div class="sheet"><h1>Your bag is empty</h1><p>Choose a shoe and a size and it will be waiting here.</p><a class="back" href="#/">See the shoes</a></div>`;
+    return `<div class="sheet"><h1>Your bag</h1><ul class="pairs">${bag.map((p,i) => {
+      const s = shoes[p.key];
+      return `<li>${drawShoe(s)}<div><b>${s.name}</b><small>UK ${p.size}, ${p.width} width${p.count>1?`, ${p.count} pairs`:''}</small></div>
+        <b>${gbp(s.price*p.count)}</b><button data-drop="${i}" aria-label="Remove ${s.name}">Remove</button></li>`;}).join('')}</ul>
+      <div class="sum"><span>Total ${gbp(bag.reduce((t,p)=>t+shoes[p.key].price*p.count,0))}</span><button class="go" data-pay>Place order</button></div>
+      <a class="back" href="#/">Keep looking</a></div>`;
+  }
+};
+
+function show() {
+  const [page, arg] = location.hash.replace(/^#\/?/, '').split('/');
+  view.innerHTML = (pages[page] || pages.home)(arg);
+  document.getElementById('n').textContent = bag.reduce((t,p)=>t+p.count, 0);
+}
+
+window.addEventListener('hashchange', () => {
+  if (location.hash !== '#/bag') placed = false;
+  show(); scrollTo(0,0); view.focus({preventScroll:true});
+});
+
+view.addEventListener('submit', e => {
+  e.preventDefault();
+  const pick = new FormData(e.target);
+  if (!pick.get('size')) {
+    e.target.querySelector('.warn').textContent = 'Choose a size first.';
+    return;
+  }
+  const pair = { key:e.target.dataset.shoe, size:pick.get('size'), width:pick.get('width') };
+  const same = bag.find(p => p.key===pair.key && p.size===pair.size && p.width===pair.width);
+  same ? same.count++ : bag.push({...pair, count:1});
+  placed = false;
+  location.hash = '#/bag';
+});
+view.addEventListener('change', e => {
+  if (e.target.name === 'size') e.target.form.querySelector('.warn').textContent = '';
+});
+view.addEventListener('click', e => {
+  const drop = e.target.closest('[data-drop]');
+  if (drop) { bag.splice(+drop.dataset.drop, 1); show(); }
+  if (e.target.closest('[data-pay]')) { bag = []; placed = true; show(); }
+});
+show();
+</script>
+</body>
+</html>
