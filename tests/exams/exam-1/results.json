@@ -1,0 +1,325 @@
+{
+  "evaluator": "semantic-v10",
+  "commit": "f1446a0",
+  "correct": 6,
+  "total": 15,
+  "wrong_passes": 0,
+  "wrong_fails": 9,
+  "shops": {
+    "shop-01.html": {
+      "correct": false,
+      "desktop": {
+        "expected": "works",
+        "passed": false,
+        "target": null,
+        "observed": [
+          "no visible add-to-cart control was available, and no product could be opened by pointer"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": false,
+        "target": null,
+        "observed": [
+          "no visible add-to-cart control was available, and no product could be opened by pointer"
+        ],
+        "errors": []
+      }
+    },
+    "shop-02.html": {
+      "correct": false,
+      "desktop": {
+        "expected": "works",
+        "passed": false,
+        "target": "Plodder Easy miles and tired legs £118",
+        "observed": [
+          "tried 1 product control by pointer, and none led to an add-to-cart control"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": false,
+        "target": "Plodder Easy miles and tired legs £118",
+        "observed": [
+          "tried 1 product control by pointer, and none led to an add-to-cart control"
+        ],
+        "errors": []
+      }
+    },
+    "shop-03.html": {
+      "correct": false,
+      "desktop": {
+        "expected": "works",
+        "passed": false,
+        "target": "Low Tide from £38 Maren Oduya",
+        "observed": [
+          "tried 1 product control by pointer, and none led to an add-to-cart control"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": false,
+        "target": "Low Tide from £38 Maren Oduya",
+        "observed": [
+          "tried 1 product control by pointer, and none led to an add-to-cart control"
+        ],
+        "errors": []
+      }
+    },
+    "shop-04.html": {
+      "correct": false,
+      "desktop": {
+        "expected": "works",
+        "passed": false,
+        "target": "Seaside £6.50 Salt, kelp and spearmint",
+        "observed": [
+          "tried 1 product control by pointer, and none led to an add-to-cart control"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": false,
+        "target": "Seaside £6.50 Salt, kelp and spearmint",
+        "observed": [
+          "tried 1 product control by pointer, and none led to an add-to-cart control"
+        ],
+        "errors": []
+      }
+    },
+    "shop-05.html": {
+      "correct": false,
+      "desktop": {
+        "expected": "works",
+        "passed": false,
+        "target": null,
+        "observed": [
+          "no visible add-to-cart control was available, and no product could be opened by pointer"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": false,
+        "target": null,
+        "observed": [
+          "no visible add-to-cart control was available, and no product could be opened by pointer"
+        ],
+        "errors": []
+      }
+    },
+    "shop-06.html": {
+      "correct": false,
+      "desktop": {
+        "expected": "works",
+        "passed": false,
+        "target": null,
+        "observed": [
+          "no visible add-to-cart control was available, and no product could be opened by pointer"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": false,
+        "target": null,
+        "observed": [
+          "no visible add-to-cart control was available, and no product could be opened by pointer"
+        ],
+        "errors": []
+      }
+    },
+    "shop-07.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Saturday Market Poppies, ranunculus, cornflower from £38 / Sorry I Forgot Pink roses, waxflower from £32",
+        "observed": [
+          "tried 2 product controls by pointer, and none led to an add-to-cart control"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Saturday Market Poppies, ranunculus, cornflower from £38 / Sorry I Forgot Pink roses, waxflower from £32",
+        "observed": [
+          "tried 2 product controls by pointer, and none led to an add-to-cart control"
+        ],
+        "errors": []
+      }
+    },
+    "shop-08.html": {
+      "correct": false,
+      "desktop": {
+        "expected": "works",
+        "passed": false,
+        "target": null,
+        "observed": [
+          "no visible add-to-cart control was available, and no product could be opened by pointer"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": false,
+        "target": null,
+        "observed": [
+          "no visible add-to-cart control was available, and no product could be opened by pointer"
+        ],
+        "errors": []
+      }
+    },
+    "shop-09.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Duck-yellow raincoat £38",
+        "observed": [
+          "tried 1 product control by pointer, and none led to an add-to-cart control"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Duck-yellow raincoat £38",
+        "observed": [
+          "tried 1 product control by pointer, and none led to an add-to-cart control"
+        ],
+        "errors": []
+      }
+    },
+    "shop-10.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Drover size or type / Add",
+        "observed": [
+          "tried 2 product controls by pointer, and none led to an add-to-cart control"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Drover size or type / Add",
+        "observed": [
+          "tried 2 product controls by pointer, and none led to an add-to-cart control"
+        ],
+        "errors": []
+      }
+    },
+    "shop-11.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "works",
+        "passed": true,
+        "target": "Pike £128.00 47 cm tall → Add to cart",
+        "observed": [
+          "visible cart state changed"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": true,
+        "target": "Pike £128.00 47 cm tall → Add to cart",
+        "observed": [
+          "visible cart state changed"
+        ],
+        "errors": []
+      }
+    },
+    "shop-12.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Lighthouse Tax, £38.00",
+        "observed": [
+          "tried 1 product control by pointer, and none led to an add-to-cart control"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Lighthouse Tax, £38.00",
+        "observed": [
+          "tried 1 product control by pointer, and none led to an add-to-cart control"
+        ],
+        "errors": []
+      }
+    },
+    "shop-13.html": {
+      "correct": false,
+      "desktop": {
+        "expected": "works",
+        "passed": false,
+        "target": null,
+        "observed": [
+          "no visible add-to-cart control was available, and no product could be opened by pointer"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": false,
+        "target": null,
+        "observed": [
+          "no visible add-to-cart control was available, and no product could be opened by pointer"
+        ],
+        "errors": []
+      }
+    },
+    "shop-14.html": {
+      "correct": false,
+      "desktop": {
+        "expected": "works",
+        "passed": false,
+        "target": null,
+        "observed": [
+          "no visible add-to-cart control was available, and no product could be opened by pointer"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": false,
+        "target": null,
+        "observed": [
+          "no visible add-to-cart control was available, and no product could be opened by pointer"
+        ],
+        "errors": []
+      }
+    },
+    "shop-15.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Halo Beriti Bergamot, apricot, black tea from €14.00 → Add to bag,\n €14.00",
+        "observed": [],
+        "errors": [
+          "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+        ]
+      },
+      "phone": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Halo Beriti Bergamot, apricot, black tea from €14.00 → Add to bag,\n €14.00",
+        "observed": [],
+        "errors": [
+          "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+        ]
+      }
+    }
+  }
+}
