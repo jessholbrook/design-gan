@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loudmouth Audio</title>
+<style>
+:root { --bg: #ff5b2e; --ink: #1b1210; --body: #1b1210; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 500 16px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  transition: background .45s, color .45s;
+  display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); min-height: 100dvh;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.top { display: flex; justify-content: space-between; align-items: center; padding: 22px 36px 0; }
+.logo { font-weight: 900; font-size: 22px; letter-spacing: -.04em; }
+.bag-btn { font-weight: 700; padding: 10px 0; border-bottom: 3px solid var(--ink); }
+
+.stage { position: relative; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; padding: 0 36px; overflow: hidden; min-height: 0; }
+.art { height: 100%; min-height: 0; display: grid; place-items: center; touch-action: pan-y; }
+.art svg { width: min(100%, 540px); max-height: 56vh; overflow: visible; }
+.art.swap svg { animation: drop .4s cubic-bezier(.2,.9,.3,1.15); }
+@keyframes drop { from { transform: translateY(-40px) rotate(-5deg); opacity: 0; } }
+
+.info h1 { font-size: clamp(46px, 6.4vw, 88px); line-height: .88; letter-spacing: -.06em; font-weight: 900; }
+.info .kind { font-weight: 700; margin-bottom: 14px; }
+.info .blurb { margin: 20px 0 22px; max-width: 40ch; font-size: 17px; }
+.finishes { border: 0; padding: 0; display: flex; gap: 10px; align-items: center; margin-bottom: 26px; flex-wrap: wrap; }
+.finishes label { cursor: pointer; }
+.finishes input { position: absolute; opacity: 0; }
+.finishes i { display: block; width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--ink); }
+.finishes input:checked + i { box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px var(--ink); }
+.finishes input:focus-visible + i { outline: 3px dashed var(--ink); outline-offset: 10px; }
+.finishes output { margin-left: 8px; font-weight: 700; }
+.buy { display: flex; align-items: center; gap: 22px; }
+.price { font-size: 34px; font-weight: 900; letter-spacing: -.04em; }
+.grab { background: var(--ink); color: var(--bg); font-weight: 800; font-size: 18px; padding: 17px 30px; border-radius: 99px; transition: transform .15s, background .45s; }
+.grab:hover { transform: scale(1.04); }
+.grab:active { transform: scale(.97); }
+
+.dial { display: flex; list-style: none; padding: 0; border-top: 3px solid var(--ink); }
+.dial li { flex: 1; }
+.dial li + li { border-left: 3px solid var(--ink); }
+.dial button { width: 100%; height: 100%; text-align: left; padding: 14px 16px 18px; font-weight: 700; line-height: 1.2; }
+.dial small { display: block; font-weight: 500; font-size: 14px; }
+.dial button:hover { background: rgb(255 255 255 / .22); }
+.dial [aria-current=true] { background: var(--ink); color: var(--bg); }
+
+dialog { border: 0; padding: 0; color: #1b1210; background: #fff; width: min(460px, 100%); height: 100dvh; max-height: none; max-width: none; margin: 0 0 0 auto; }
+dialog[open] { display: flex; flex-direction: column; animation: slide .28s ease-out; }
+@keyframes slide { from { transform: translateX(100%); } }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+.bag-head { display: flex; justify-content: space-between; align-items: baseline; padding: 26px 28px 14px; }
+.bag-head h2 { font-size: 38px; font-weight: 900; letter-spacing: -.05em; }
+.bag-head button { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; padding: 8px 0; }
+.lines { flex: 1; overflow: auto; list-style: none; padding: 0 28px; }
+.lines li { display: grid; grid-template-columns: 74px 1fr auto; gap: 14px; padding: 16px 0; border-bottom: 1px solid #ddd; align-items: center; }
+.thumb { width: 74px; height: 74px; padding: 8px; }
+.thumb svg { width: 100%; height: 100%; }
+.lines b { display: block; }
+.qty { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; }
+.qty button { width: 32px; height: 32px; font-size: 20px; font-weight: 700; background: #f0eeec; }
+.qty span { min-width: 26px; text-align: center; }
+.none { padding: 20px 28px; font-size: 18px; flex: 1; }
+.sum { padding: 20px 28px 26px; background: #1b1210; color: #fff; }
+.sum p { display: flex; justify-content: space-between; font-size: 24px; font-weight: 900; margin-bottom: 14px; }
+.sum button { width: 100%; background: #fff; color: #1b1210; font-weight: 800; padding: 16px; border-radius: 99px; }
+
+@media (max-width: 760px) {
+  .top { padding: 14px 20px 0; }
+  .stage { grid-template-columns: 1fr; grid-template-rows: minmax(170px, 1fr) auto; padding: 0 20px 20px; }
+  .art svg { max-height: 30vh; width: 78%; }
+  .info h1 { font-size: 50px; }
+  .info .kind { margin-bottom: 8px; }
+  .info .blurb { margin: 12px 0 16px; font-size: 16px; }
+  .finishes { margin-bottom: 18px; }
+  .buy { justify-content: space-between; }
+  .dial { overflow-x: auto; }
+  .dial li { flex: 0 0 132px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="logo">loudmouth</span>
+  <button class="bag-btn" id="openBag" type="button">Bag (0)</button>
+</header>
+
+<main class="stage">
+  <div class="art" id="art"></div>
+  <section class="info" id="info" aria-live="polite"></section>
+</main>
+
+<nav aria-label="Our seven products"><ol class="dial" id="dial"></ol></nav>
+
+<dialog id="bag" aria-labelledby="bagTitle"></dialog>
+
+<script>
+"use strict";
+
+/* ---------- drawings ---------- */
+const INK = "#1b1210";
+const art = {
+  over: (c) => `<path d="M70 210V170a130 130 0 0 1 260 0v40" fill="none" stroke="${INK}" stroke-width="26"/>
+    <path d="M104 92a130 130 0 0 1 192 0" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round"/>
+    <rect x="34" y="188" width="78" height="142" rx="38" fill="${c}" stroke="${INK}" stroke-width="7"/>
+    <rect x="288" y="188" width="78" height="142" rx="38" fill="${c}" stroke="${INK}" stroke-width="7"/>
+    <rect x="106" y="198" width="32" height="122" rx="16" fill="${INK}"/><rect x="262" y="198" width="32" height="122" rx="16" fill="${INK}"/>`,
+  open: (c) => `<path d="M84 200a118 150 0 0 1 232 0" fill="none" stroke="${INK}" stroke-width="10"/>
+    <path d="M100 160q100-90 200 0" fill="none" stroke="${c}" stroke-width="22"/>
+    ${[96, 304].map(x => `<circle cx="${x}" cy="256" r="76" fill="${c}" stroke="${INK}" stroke-width="7"/>
+      ${[58, 42, 26, 10].map(r => `<circle cx="${x}" cy="256" r="${r}" fill="none" stroke="${INK}" stroke-width="6"/>`).join("")}`).join("")}`,
+  bud: (c) => [[120, 1], [280, -1]].map(([x, d]) => `<g transform="translate(${x} 170) scale(${d} 1)">
+      <path d="M-14 10h36v130a18 18 0 0 1-36 0z" fill="${c}" stroke="${INK}" stroke-width="7"/>
+      <circle r="52" fill="${c}" stroke="${INK}" stroke-width="7"/>
+      <ellipse cx="46" cy="-14" rx="22" ry="32" fill="${INK}" transform="rotate(-18 46 -14)"/><circle cx="-10" r="13" fill="${INK}"/></g>`).join(""),
+  amp: (c) => `<rect x="30" y="130" width="340" height="150" rx="14" fill="${c}" stroke="${INK}" stroke-width="7"/>
+    <circle cx="282" cy="205" r="50" fill="${INK}"/><path d="M282 205l26-34" stroke="${c}" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="82" cy="205" r="18" fill="${INK}"/><circle cx="138" cy="205" r="11" fill="${INK}"/>
+    <path d="M178 185v40M194 172v66M210 190v30" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+    <path d="M70 284v16M330 284v16" stroke="${INK}" stroke-width="22"/>`,
+  box: (c) => [48, 218].map(x => `<rect x="${x}" y="62" width="134" height="256" rx="10" fill="${c}" stroke="${INK}" stroke-width="7"/>
+    <circle cx="${x + 67}" cy="122" r="25" fill="${INK}"/><circle cx="${x + 67}" cy="230" r="51" fill="${INK}"/>
+    <circle cx="${x + 67}" cy="230" r="19" fill="${c}"/>`).join(""),
+  deck: (c) => `<rect x="22" y="70" width="356" height="250" rx="16" fill="${c}" stroke="${INK}" stroke-width="7"/>
+    <circle cx="166" cy="195" r="106" fill="${INK}"/><circle cx="166" cy="195" r="78" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
+    <circle cx="166" cy="195" r="34" fill="${c}"/><circle cx="166" cy="195" r="6" fill="${INK}"/>
+    <circle cx="328" cy="118" r="22" fill="${INK}"/><path d="M328 118v104l-64 44" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>`,
+  mic: (c) => `<rect x="138" y="40" width="124" height="190" rx="62" fill="${c}" stroke="${INK}" stroke-width="7"/>
+    <path d="M142 96h116M142 126h116M142 156h116" stroke="${INK}" stroke-width="7"/>
+    <path d="M104 150v20a96 96 0 0 0 192 0v-20M200 268v56M132 330h136" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>`
+};
+const draw = (kind, colour) => `<svg viewBox="0 0 400 370" aria-hidden="true">${art[kind](colour)}</svg>`;
+
+/* ---------- range ---------- */
+const range = [
+  { id: "bellow", name: "Bellow", kind: "Closed-back headphones", draw: "over", cost: 249, bg: "#ff5b2e",
+    blurb: "Shuts the train out and keeps the bass in. Wireless for 40 hours, wired for as long as you like.",
+    finishes: { Bone: "#fff3e2", Rust: "#a52b10", Sky: "#9fd3ff" } },
+  { id: "airing", name: "Airing", kind: "Open-back headphones", draw: "open", cost: 389, bg: "#7ec8f2",
+    blurb: "Sounds like the band is across the room. So will everyone sitting near you, so save these for home.",
+    finishes: { Chalk: "#ffffff", Marigold: "#ffb91d" } },
+  { id: "nib", name: "Nib", kind: "Wireless earbuds", draw: "bud", cost: 129, bg: "#ffc928",
+    blurb: "Four grams each. Three sizes of tip in the box, and a case that fits the tiny jeans pocket.",
+    finishes: { Milk: "#fffaf0", Tomato: "#f0432a", Moss: "#5d8a4a" } },
+  { id: "shove", name: "Shove", kind: "Headphone amp and DAC", draw: "amp", cost: 219, bg: "#f59bbb",
+    blurb: "One big knob. Plug in a laptop at the back and headphones at the front, then turn it up.",
+    finishes: { Oat: "#f6e6cb", Cherry: "#d5203d" } },
+  { id: "twosome", name: "Twosome", kind: "Bookshelf speakers, pair", draw: "box", cost: 460, bg: "#5fc79a",
+    blurb: "Small enough for a shelf, loud enough for a kitchen party. Needs an amp; Shove will not drive them.",
+    finishes: { Birch: "#f1d9ae", Plum: "#8f4a86", White: "#ffffff" } },
+  { id: "spinner", name: "Spinner", kind: "Belt-drive turntable", draw: "deck", cost: 540, bg: "#b9a4f5",
+    blurb: "Arrives with the cartridge fitted and the arm balanced. Put a record on ten minutes after the van leaves.",
+    finishes: { Butter: "#ffe28a", Teal: "#2aa198" } },
+  { id: "gossip", name: "Gossip", kind: "USB microphone", draw: "mic", cost: 98, bg: "#e8e2d6",
+    blurb: "For podcasts, demos and calls where you would like to be understood. Mute button on top.",
+    finishes: { Orange: "#ff5b2e", Denim: "#4a78b8" } }
+];
+const money = (n) => "$" + n.toLocaleString("en-US");
+const $ = (id) => document.getElementById(id);
+
+/* ---------- bag ---------- */
+class Bag extends EventTarget {
+  #lines = new Map();
+  put(id, finish, step = 1) {
+    const key = `${id}/${finish}`;
+    const next = (this.#lines.get(key) ?? 0) + step;
+    next > 0 ? this.#lines.set(key, next) : this.#lines.delete(key);
+    this.dispatchEvent(new Event("change"));
+  }
+  empty() { this.#lines.clear(); this.dispatchEvent(new Event("change")); }
+  get items() {
+    return [...this.#lines].map(([key, n]) => {
+      const [id, finish] = key.split("/");
+      return { product: range.find(p => p.id === id), finish, n };
+    });
+  }
+  get count() { return this.items.reduce((t, l) => t + l.n, 0); }
+  get total() { return this.items.reduce((t, l) => t + l.n * l.product.cost, 0); }
+}
+const bag = new Bag();
+
+/* ---------- stage ---------- */
+let now = 0;
+const chosen = Object.fromEntries(range.map(p => [p.id, Object.keys(p.finishes)[0]]));
+
+function paintArt(animate) {
+  const p = range[now];
+  $("art").innerHTML = draw(p.draw, p.finishes[chosen[p.id]]);
+  $("art").classList.toggle("swap", animate);
+}
+function show(i) {
+  now = (i + range.length) % range.length;
+  const p = range[now];
+  document.documentElement.style.setProperty("--bg", p.bg);
+  $("art").classList.remove("swap");
+  void $("art").offsetWidth;
+  paintArt(true);
+  $("info").innerHTML = `
+    <p class="kind">${p.kind}</p>
+    <h1>${p.name}</h1>
+    <p class="blurb">${p.blurb}</p>
+    <fieldset class="finishes" aria-label="Finish">
+      ${Object.entries(p.finishes).map(([n, c]) => `<label title="${n}">
+        <input type="radio" name="finish" value="${n}" aria-label="${n}" ${n === chosen[p.id] ? "checked" : ""}><i style="background:${c}"></i></label>`).join("")}
+      <output>${chosen[p.id]}</output>
+    </fieldset>
+    <div class="buy"><span class="price">${money(p.cost)}</span><button class="grab" type="button">Bag the ${p.name}</button></div>`;
+  [...$("dial").querySelectorAll("button")].forEach((b, k) => b.setAttribute("aria-current", k === now));
+  const tab = $("dial").children[now];
+  $("dial").scrollTo({ left: tab.offsetLeft - 60, behavior: "smooth" });
+}
+$("dial").innerHTML = range.map((p, i) => `<li><button type="button" data-i="${i}">${p.name}<small>${money(p.cost)}</small></button></li>`).join("");
+$("dial").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(+b.dataset.i); });
+$("info").addEventListener("change", e => {
+  chosen[range[now].id] = e.target.value;
+  $("info").querySelector("output").textContent = e.target.value;
+  paintArt(false);
+});
+$("info").addEventListener("click", e => {
+  if (!e.target.closest(".grab")) return;
+  bag.put(range[now].id, chosen[range[now].id]);
+  $("bag").showModal();
+});
+addEventListener("keydown", e => {
+  if ($("bag").open || e.target.matches("input")) return;
+  if (e.key === "ArrowRight") show(now + 1);
+  if (e.key === "ArrowLeft") show(now - 1);
+});
+let startX = null;
+$("art").addEventListener("pointerdown", e => { startX = e.clientX; });
+addEventListener("pointerup", e => {
+  if (startX !== null && Math.abs(e.clientX - startX) > 50) show(now + (e.clientX < startX ? 1 : -1));
+  startX = null;
+});
+
+/* ---------- bag panel ---------- */
+function paintBag() {
+  $("openBag").textContent = `Bag (${bag.count})`;
+  $("bag").innerHTML = `
+    <div class="bag-head"><h2 id="bagTitle">Your bag</h2><button type="button" data-do="close">Keep looking</button></div>
+    ${bag.count ? `<ul class="lines">${bag.items.map(({ product: p, finish, n }) => `
+      <li><div class="thumb" style="background:${p.bg}">${draw(p.draw, p.finishes[finish])}</div>
+        <div><b>${p.name}</b>${finish}<br>
+          <span class="qty" data-id="${p.id}" data-finish="${finish}">
+            <button type="button" data-do="less" aria-label="One fewer ${p.name}">−</button><span>${n}</span>
+            <button type="button" data-do="more" aria-label="One more ${p.name}">+</button></span></div>
+        <b>${money(p.cost * n)}</b></li>`).join("")}</ul>
+      <div class="sum"><p><span>Total</span><span>${money(bag.total)}</span></p><button type="button" data-do="pay">Pay ${money(bag.total)}</button></div>`
+    : `<p class="none">Nothing in here yet. Pick something loud.</p>`}`;
+}
+$("bag").addEventListener("click", e => {
+  if (e.target === $("bag")) return $("bag").close();
+  const b = e.target.closest("[data-do]");
+  if (!b) return;
+  const line = b.parentElement.dataset;
+  switch (b.dataset.do) {
+    case "close": return $("bag").close();
+    case "more": return bag.put(line.id, line.finish, 1);
+    case "less": return bag.put(line.id, line.finish, -1);
+    case "pay":
+      bag.empty();
+      $("bag").querySelector(".none").textContent = "All yours. We are boxing it up now.";
+  }
+});
+$("openBag").addEventListener("click", () => $("bag").showModal());
+bag.addEventListener("change", paintBag);
+
+paintBag();
+show(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket Money: fill a box of sweets</title>
+<style>
+  :root{--cherry:#c4123f;--deep:#4a0d22;--pink:#ffc4d3;--milk:#fff;--mint:#8fe0c4}
+  *{box-sizing:border-box}
+  html{background:var(--pink)}
+  body{margin:0;color:var(--deep);font:600 16px/1.4 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,Quicksand,Verdana,sans-serif;font-weight:500}
+  button{font:inherit;color:inherit;cursor:pointer;border:0}
+  button:focus-visible,summary:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+  .awning{height:46px;background:repeating-linear-gradient(90deg,var(--cherry) 0 40px,var(--milk) 40px 80px);
+    -webkit-mask:radial-gradient(circle at 20px 26px,#000 20px,transparent 20.500px) 0 0/40px 100%,linear-gradient(#000 0 0) 0 0/100% 26px no-repeat;
+    mask:radial-gradient(circle at 20px 26px,#000 20px,transparent 20.500px) 0 0/40px 100%,linear-gradient(#000 0 0) 0 0/100% 26px no-repeat}
+  .shopfront{display:grid;grid-template-columns:430px 1fr;max-width:1240px;margin:0 auto;padding:10px 24px 50px;gap:44px;align-items:start}
+  .till{position:sticky;top:14px}
+  .sign{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .sign h1{font-size:30px;margin:0;color:var(--cherry);letter-spacing:-.02em}
+  .bagbtn{background:var(--deep);color:#fff;border-radius:12px;min-height:46px;padding:0 16px}
+  .sizes{display:flex;gap:6px;margin-bottom:12px}
+  .sizes button{flex:1;min-height:52px;background:rgba(255,255,255,.5);border-radius:12px;line-height:1.2}
+  .sizes button small{display:block;font-size:13px}
+  .sizes button[aria-pressed=true]{background:var(--milk);box-shadow:inset 0 0 0 3px var(--cherry)}
+  .box{background:var(--cherry);padding:16px;border-radius:20px;position:relative}
+  .box::before,.box::after{content:"";position:absolute;background:var(--ribbon,transparent);transition:background .2s;pointer-events:none;z-index:2}
+  .box::before{left:calc(50% - 6px);width:12px;top:0;bottom:0}
+  .box::after{top:calc(50% - 6px);height:12px;left:0;right:0}
+  .cells{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:8px}
+  .cell{aspect-ratio:1;border-radius:50%;background:#8f0a2c;padding:12%;display:grid;place-items:center}
+  .cell svg{width:100%;height:100%;animation:plop .25s ease-out}
+  .cells[data-n="16"] .cell{padding:9%}
+  @keyframes plop{from{transform:translateY(-26px) scale(1.2);opacity:.2}}
+  .status{display:flex;justify-content:space-between;margin:12px 2px;font-size:18px;min-height:26px}
+  .ribbons{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+  .ribbons button{width:44px;height:44px;border-radius:50%;border:4px solid var(--pink);background:var(--c)}
+  .ribbons button[aria-pressed=true]{box-shadow:0 0 0 3px var(--deep)}
+  .go{display:flex;gap:8px}
+  .go button{min-height:54px;border-radius:14px;padding:0 16px}
+  #close{flex:1;background:var(--cherry);color:#fff;font-size:18px}
+  #close[disabled]{background:#e79db0;color:var(--deep);cursor:default}
+  #lucky{background:var(--milk)}
+  .counter h2{margin:0;font-size:clamp(30px,3.700vw,46px);line-height:1.05;letter-spacing:-.03em;max-width:15ch;text-wrap:balance}
+  .counter>p{margin:10px 0 22px;max-width:52ch}
+  .jars{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 16px}
+  .jar{background:none;padding:0;text-align:center;border-radius:20px;display:block}
+  .glass{display:block;height:128px;border-radius:12px 12px 26px 26px;background:rgba(255,255,255,.62);margin:0 0 8px;position:relative;padding:22px 10px 8px;border-top:13px solid var(--lid)}
+  .glass svg{width:88px;height:88px;transition:transform .15s}
+  .jar:hover .glass svg{transform:translateY(-6px) rotate(-6deg)}
+  .jar:active .glass svg{transform:scale(.88)}
+  .jar b,.jar i{display:block;font-style:normal;line-height:1.25}
+  .jar i{font-size:14px}
+  .count{position:absolute;right:8px;top:8px;background:var(--deep);color:#fff;border-radius:10px;min-width:26px;padding:1px 6px;font-size:14px}
+  dialog{border:0;border-radius:22px;padding:24px;width:min(480px,calc(100vw - 24px));max-height:88vh;color:var(--deep);background:var(--milk)}
+  dialog::backdrop{background:rgba(74,13,34,.6)}
+  dialog h2{margin:0 0 12px;font-size:28px;color:var(--cherry)}
+  .packed{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-top:2px dashed var(--pink)}
+  .packed .strip{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px}
+  .strip svg{width:27px;height:27px}
+  .packed p{margin:0;font-size:14px;grid-column:1/-1}
+  .packed button{background:none;text-decoration:underline;padding:0;min-height:44px;text-align:left}
+  .owe{display:flex;justify-content:space-between;font-size:22px;border-top:2px dashed var(--pink);padding:14px 0}
+  .dlgbtns{display:flex;gap:8px}
+  .dlgbtns button{flex:1;min-height:52px;border-radius:14px;background:var(--pink)}
+  .dlgbtns .pay{background:var(--cherry);color:#fff}
+  @media(max-width:860px){
+    .awning{height:34px;margin-top:-10px}
+    .shopfront{display:block;padding:4px 14px 30px}
+    .till{top:0;background:var(--pink);z-index:5;padding:6px 0 10px;margin-bottom:14px}
+    .sign{margin-bottom:8px}.sign h1{font-size:25px}
+    .sizes{margin-bottom:8px}.sizes button{min-height:62px;padding:4px}
+    .box{padding:9px;border-radius:14px}.box::before{width:6px;left:calc(50% - 3px)}.box::after{height:5px;top:auto;bottom:0}
+    .cells{grid-template-columns:repeat(var(--wide),1fr);gap:4px}
+    .status{margin:7px 2px;font-size:16px}
+    .ribbons{margin-bottom:8px}
+    .go button{min-height:48px}
+    .jars{grid-template-columns:repeat(3,1fr);gap:16px 10px}
+    .glass{height:96px;padding-top:12px}.glass svg{width:64px;height:64px}
+    .jar b{font-size:14px}
+    .counter h2{font-size:29px}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="awning"></div>
+<div class="shopfront">
+  <section class="till" aria-label="Your box">
+    <div class="sign"><h1>Pocket Money</h1><button class="bagbtn" id="openBag">Bag (0)</button></div>
+    <div class="sizes" id="sizes"></div>
+    <div class="box" id="box"><div class="cells" id="cells"></div></div>
+    <div class="status" aria-live="polite"><span id="left"></span><span id="price"></span></div>
+    <div class="ribbons" id="ribbons"><span>Ribbon</span></div>
+    <div class="go"><button id="lucky">Fill it for me</button><button id="close"></button></div>
+  </section>
+  <section class="counter">
+    <h2>Tap a jar, drop one in the box</h2>
+    <p>Mix them however you like. Changed your mind? Tap a sweet in the box to take it out again.</p>
+    <div class="jars" id="jars"></div>
+  </section>
+</div>
+<dialog id="bag" aria-labelledby="bagTitle"><h2 id="bagTitle">In your bag</h2><div id="bagBody"></div></dialog>
+
+<script>
+(function () {
+  'use strict';
+  var s = function (inner) { return '<svg viewBox="0 0 60 60" aria-hidden="true">' + inner + '</svg>'; };
+  var SWEETS = [
+    { name: 'Sea salt truffle', p: 95, lid: '#4a0d22', svg: s('<circle cx="30" cy="31" r="24" fill="#5b2c1a"/><path d="M14 24q8-12 20-11" stroke="#8d5135" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M26 25h3v3h-3zM35 21h3v3h-3zM33 31h3v3h-3zM22 35h3v3h-3zM41 30h3v3h-3z" fill="#fff"/>') },
+    { name: 'Strawberry heart', p: 80, lid: '#c4123f', svg: s('<path d="M30 54C8 38 4 27 7 18 11 7 25 7 30 18 35 7 49 7 53 18c3 9-1 20-23 36z" fill="#ee3b62"/><path d="M13 22q2-7 8-7" stroke="#ffb0c1" stroke-width="4" fill="none" stroke-linecap="round"/>') },
+    { name: 'Humbug', p: 25, lid: '#222', svg: s('<path d="M8 18l44-4-2 32-42 2z" fill="#fff" stroke="#2b2b2b" stroke-width="2" stroke-linejoin="round"/><path d="M16 17l8 0-6 31-8 0zM31 16l7-1-5 32-7 1zM46 14l6 0-4 32-7 1z" fill="#2b2b2b"/>') },
+    { name: 'Lemon sherbet', p: 25, lid: '#e5b700', svg: s('<ellipse cx="30" cy="31" rx="25" ry="17" fill="#ffd829"/><path d="M12 31q18-14 36 0M12 34q18 12 36 0" stroke="#fff3a6" stroke-width="3" fill="none"/>') },
+    { name: 'Pistachio square', p: 110, lid: '#5d8f3a', svg: s('<rect x="7" y="8" width="46" height="46" rx="6" fill="#6d3a20"/><rect x="12" y="13" width="36" height="36" rx="4" fill="#83492b"/><path d="M20 22l8 3-6 5zM34 19l7 6-8 2zM24 36l9-3-2 8zM40 34l3 7-8 1z" fill="#a9d06a"/>') },
+    { name: 'Mint cream', p: 60, lid: '#2f9f7d', svg: s('<circle cx="30" cy="30" r="25" fill="#a9ecd3"/><circle cx="30" cy="30" r="17" fill="none" stroke="#4fbd98" stroke-width="3" stroke-dasharray="3 5"/><path d="M22 34q8-14 16-6-4 10-16 6z" fill="#2f9f7d"/>') },
+    { name: 'Liquorice wheel', p: 40, lid: '#222', svg: s('<circle cx="30" cy="30" r="25" fill="#26202a"/><path d="M30 30c0-5 8-4 8 2s-9 10-15 4-3-19 8-20 20 9 17 19" fill="none" stroke="#6b6072" stroke-width="3"/><circle cx="30" cy="31" r="5" fill="#ff5f9e"/>') },
+    { name: 'White swirl', p: 85, lid: '#d8a657', svg: s('<path d="M8 50Q4 30 30 6q26 24 22 44z" fill="#fff1d2" stroke="#e4c88e" stroke-width="2"/><path d="M10 42q22 6 40-6M14 30q18 5 30-6M22 19q8 3 14-3" stroke="#d8a657" stroke-width="3" fill="none"/>') },
+    { name: 'Cola bottle', p: 15, lid: '#8a4a16', svg: s('<path d="M24 5h12v12q9 7 9 17v16q0 6-6 6H21q-6 0-6-6V34q0-10 9-17z" fill="#8a4a16"/><path d="M15 36h30V24q0-1-4-6H19q-4 5-4 6z" fill="#f0b769"/><path d="M21 28v20" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>') },
+    { name: 'Raspberry gem', p: 20, lid: '#a51d6c', svg: s('<path d="M30 6l22 16-8 30H16L8 22z" fill="#d92f8a"/><path d="M30 6l9 18H21zM21 24h18l-9 28z" fill="#f77dbb"/>') },
+    { name: 'Honeycomb chunk', p: 70, lid: '#e58a00', svg: s('<path d="M10 18l22-10 20 12-4 28-26 6L6 40z" fill="#f2a92c"/><path d="M6 40l42 8-26 6zM10 18l-4 22 5 1z" fill="#5b2c1a"/><g fill="#d38511"><circle cx="24" cy="21" r="3"/><circle cx="35" cy="27" r="4"/><circle cx="21" cy="33" r="3"/><circle cx="42" cy="38" r="2"/><circle cx="39" cy="17" r="2"/></g>') },
+    { name: 'Violet bonbon', p: 55, lid: '#6e45a8', svg: s('<path d="M14 30L2 20v20zM46 30l12-10v20z" fill="#b795e6"/><circle cx="30" cy="30" r="18" fill="#7f52c0"/><path d="M20 42L34 13M29 47l13-27" stroke="#b795e6" stroke-width="5"/>') }
+  ];
+  var SIZES = [{ n: 6, label: 'Small', p: 150, cols: 3, wide: 6 }, { n: 9, label: 'Medium', p: 200, cols: 3, wide: 9 }, { n: 16, label: 'Large', p: 300, cols: 4, wide: 8 }];
+  var RIBBONS = [['Mint', '#8fe0c4'], ['Gold', '#ffce3a'], ['Navy', '#22336b'], ['White', '#ffffff']];
+
+  var size = SIZES[0], inside = [], ribbon = 0, bag = [];
+  var $ = function (id) { return document.getElementById(id); };
+  var money = function (pence) { return '£' + (pence / 100).toFixed(2); };
+  var cost = function (items, box) { return items.reduce(function (t, i) { return t + SWEETS[i].p; }, box.p); };
+
+  function make(tag, props, html) {
+    var el = Object.assign(document.createElement(tag), props || {});
+    if (html !== undefined) el.innerHTML = html;
+    return el;
+  }
+
+  SIZES.forEach(function (z) {
+    var b = make('button', { onclick: function () { size = z; inside = inside.slice(0, z.n); drawBox(); } }, z.label + '<small>' + z.n + ' sweets, box ' + money(z.p) + '</small>');
+    $('sizes').append(b);
+  });
+  RIBBONS.forEach(function (r, i) {
+    var b = make('button', { title: r[0], onclick: function () { ribbon = i; drawBox(); } });
+    b.setAttribute('aria-label', r[0] + ' ribbon');
+    b.style.setProperty('--c', r[1]);
+    $('ribbons').append(b);
+  });
+  SWEETS.forEach(function (w, i) {
+    var b = make('button', { className: 'jar', onclick: function () { drop(i); } },
+      '<span class="glass" style="--lid:' + w.lid + '">' + w.svg + '<span class="count" hidden></span></span><b>' + w.name + '</b><i>' + money(w.p) + '</i>');
+    $('jars').append(b);
+  });
+
+  function drop(i) {
+    if (inside.length === size.n) {
+      $('left').textContent = 'The box is full';
+      return;
+    }
+    inside.push(i);
+    drawBox(inside.length - 1);
+  }
+
+  function drawBox(fresh) {
+    var room = size.n - inside.length, cells = $('cells');
+    cells.style.setProperty('--cols', size.cols);
+    cells.style.setProperty('--wide', size.wide);
+    cells.dataset.n = size.n;
+    cells.replaceChildren();
+    for (var k = 0; k < size.n; k++) {
+      (function (k) {
+        var has = k < inside.length;
+        var c = make(has ? 'button' : 'span', { className: 'cell' }, has ? SWEETS[inside[k]].svg : '');
+        if (has) {
+          c.setAttribute('aria-label', 'Take out ' + SWEETS[inside[k]].name);
+          c.onclick = function () { inside.splice(k, 1); drawBox(); };
+          if (k !== fresh) c.firstChild.style.animation = 'none';
+        }
+        cells.append(c);
+      })(k);
+    }
+    $('box').style.setProperty('--ribbon', room ? 'transparent' : RIBBONS[ribbon][1]);
+    $('left').textContent = room ? 'Room for ' + room + ' more' : 'Full and ready to tie';
+    $('price').textContent = money(cost(inside, size));
+    $('close').disabled = room > 0;
+    $('close').textContent = room ? inside.length + ' of ' + size.n + ' in' : 'Tie it up, add to bag';
+    $('lucky').hidden = room === 0;
+    [].forEach.call($('sizes').children, function (b, i) { b.setAttribute('aria-pressed', SIZES[i] === size); });
+    [].forEach.call($('ribbons').querySelectorAll('button'), function (b, i) { b.setAttribute('aria-pressed', i === ribbon); });
+    [].forEach.call($('jars').children, function (b, i) {
+      var n = inside.filter(function (x) { return x === i; }).length, tag = b.querySelector('.count');
+      tag.hidden = !n; tag.textContent = n;
+    });
+  }
+
+  $('lucky').onclick = function () {
+    while (inside.length < size.n) inside.push(Math.floor(Math.random() * SWEETS.length));
+    drawBox();
+  };
+  $('close').onclick = function () {
+    bag.push({ box: size, items: inside.slice(), ribbon: ribbon });
+    inside = [];
+    drawBox(); drawBag(); $('bag').showModal();
+  };
+  $('openBag').onclick = function () { drawBag(); $('bag').showModal(); };
+  $('bag').onclick = function (e) { if (e.target === $('bag')) $('bag').close(); };
+
+  function drawBag() {
+    var body = $('bagBody'), owed = 0;
+    body.replaceChildren();
+    $('bagTitle').textContent = 'In your bag';
+    $('openBag').textContent = 'Bag (' + bag.length + ')';
+    bag.forEach(function (b, i) {
+      var c = cost(b.items, b.box), tally = {};
+      owed += c;
+      b.items.forEach(function (x) { tally[SWEETS[x].name] = (tally[SWEETS[x].name] || 0) + 1; });
+      var row = make('div', { className: 'packed' }, '<b>' + b.box.label + ' box, ' + RIBBONS[b.ribbon][0].toLowerCase() + ' ribbon</b><b>' + money(c) + '</b><div class="strip">' +
+        b.items.map(function (x) { return SWEETS[x].svg; }).join('') + '</div><p>' + Object.keys(tally).map(function (n) { return tally[n] + ' ' + n; }).join(', ') + '</p>');
+      row.append(make('button', { textContent: 'Take this box out', onclick: function () { bag.splice(i, 1); drawBag(); } }));
+      body.append(row);
+    });
+    if (bag.length) body.append(make('div', { className: 'owe' }, '<span>To pay</span><b>' + money(owed) + '</b>'));
+    else body.append(make('p', {}, 'Nothing yet. Fill a box and tie the ribbon to put it in here.'));
+    var btns = make('div', { className: 'dlgbtns' });
+    btns.append(make('button', { textContent: bag.length ? 'Fill another box' : 'Back to the jars', onclick: function () { $('bag').close(); } }));
+    if (bag.length) btns.append(make('button', { className: 'pay', textContent: 'Pay ' + money(owed), onclick: function () {
+      bag = []; drawBag();
+      $('bagTitle').textContent = 'All paid, thank you!';
+      body.firstChild.textContent = 'Your sweets are being packed. Try not to eat them all on the doorstep.';
+    } }));
+    body.append(btns);
+  }
+
+  drawBox();
+})();
+</script>
+</body>
+</html>

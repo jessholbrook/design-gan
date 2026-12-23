@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wren Street Instruments</title>
+<style>
+:root { --ink:#16233a; --field:#cfdde6; --line:rgba(22,35,58,.28); }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--field); color:var(--ink); font:17px/1.5 "Avenir Next",Avenir,"Century Gothic",Futura,"Trebuchet MS",sans-serif; transition:background .35s; min-height:100vh; }
+a { color:inherit; }
+button, select, input { font:inherit; color:inherit; }
+:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+.top { display:flex; justify-content:space-between; align-items:center; padding:22px 40px; }
+.top a { text-decoration:none; min-height:44px; display:flex; align-items:center; }
+.name { font-weight:700; }
+.top .bag { text-decoration:underline; text-underline-offset:5px; }
+main { padding:0 40px 60px; }
+main:focus { outline:none; }
+h1, h2 { font-weight:600; line-height:1.02; letter-spacing:-.025em; margin:0; text-wrap:balance; }
+
+.index { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:50px; align-items:start; }
+.intro { max-width:46ch; margin:4px 0 26px; }
+.index ul { list-style:none; margin:0; padding:0; }
+.index li a { display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:18px; text-decoration:none; padding:9px 0 11px; border-top:1px solid var(--line); }
+.index li:last-child a { border-bottom:1px solid var(--line); }
+.index li b { font-size:clamp(30px,4.1vw,52px); font-weight:600; letter-spacing:-.03em; line-height:1.08; transition:transform .2s; display:block; }
+.index li a:hover b, .index li a:focus b { transform:translateX(14px); }
+.index li .thumb { display:none; }
+.stage { position:sticky; top:20px; height:min(600px,calc(100vh - 130px)); display:grid; place-items:center; border-radius:300px 300px 0 0; transition:background .3s; }
+.stage svg { width:78%; height:82%; }
+
+.piece { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:60px; align-items:center; }
+.piece .art { height:min(610px,calc(100vh - 150px)); display:grid; place-items:center; }
+.piece .art svg { width:100%; height:100%; }
+.piece h1 { font-size:clamp(44px,6vw,80px); }
+.back { display:inline-flex; min-height:44px; align-items:center; margin-bottom:8px; }
+.piece p { max-width:48ch; margin:18px 0; }
+.facts { margin:0 0 20px; display:grid; grid-template-columns:auto 1fr; gap:2px 22px; }
+.facts dt { opacity:.75; } .facts dd { margin:0; }
+fieldset { border:0; padding:0; margin:0 0 22px; }
+legend { font-weight:700; padding:0; margin-bottom:4px; }
+.opt { display:grid; grid-template-columns:24px 1fr auto; gap:10px; align-items:center; min-height:46px; border-bottom:1px solid var(--line); cursor:pointer; }
+.opt input { width:19px; height:19px; accent-color:var(--ink); margin:0; }
+.act { display:flex; gap:14px; flex-wrap:wrap; }
+.solid, .ghost { min-height:54px; padding:0 28px; border-radius:27px; cursor:pointer; border:2px solid var(--ink); font-weight:600; }
+.solid { background:var(--ink); color:#fff; } .solid:hover { background:#2b3f63; }
+.ghost { background:transparent; } .ghost:hover { background:rgba(255,255,255,.4); }
+
+.basket { max-width:860px; }
+.basket h1 { font-size:clamp(42px,6vw,72px); margin-bottom:26px; }
+.row { display:grid; grid-template-columns:90px 1fr auto 90px; gap:20px; align-items:center; padding:16px 0; border-top:1px solid var(--line); }
+.row .pic { width:90px; height:90px; border-radius:50%; display:grid; place-items:center; }
+.row .pic svg { width:70%; height:70%; }
+.row strong { font-size:21px; display:block; line-height:1.2; }
+.row small { font-size:15px; }
+.row select { min-height:44px; padding:0 8px; background:#fff; border:1px solid var(--ink); border-radius:6px; }
+.row .cost { text-align:right; font-variant-numeric:tabular-nums; }
+.drop { background:none; border:0; padding:10px 0; text-decoration:underline; cursor:pointer; min-height:44px; }
+.sum { border-top:2px solid var(--ink); padding:18px 0 26px; display:flex; justify-content:space-between; font-size:26px; font-weight:600; }
+.sum + p { margin-top:0; }
+
+@media (max-width:760px) {
+  .top { padding:10px 20px; } main { padding:0 20px 40px; }
+  .index, .piece { display:block; }
+  .stage { display:none; }
+  .index li a { grid-template-columns:58px 1fr auto; align-items:center; gap:14px; padding:8px 0; }
+  .index li .thumb { display:grid; place-items:center; width:58px; height:58px; border-radius:50%; }
+  .thumb svg { width:72%; height:72%; }
+  .index li b { font-size:27px; }
+  .piece .art { height:270px; margin-bottom:14px; }
+  .act .solid { flex:1 1 100%; }
+  .row { grid-template-columns:64px 1fr auto; gap:6px 14px; }
+  .row .pic { width:64px; height:64px; }
+  .row .qty { grid-column:2; }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="#/">Wren Street Instruments</a>
+  <a class="bag" href="#/basket" id="bagLink">Basket, empty</a>
+</header>
+<main id="view" tabindex="-1"></main>
+
+<script>
+const art = {
+  ukulele: '<path d="M92 8h16l5 34H87z" fill="#5a2f1c"/><rect x="93" y="38" width="14" height="92" fill="#3a2015"/><path d="M100 108c30 0 38 20 33 40-3 12 16 22 16 48 0 32-23 50-49 50s-49-18-49-50c0-26 19-36 16-48-5-20 3-40 33-40z" fill="#c9793a"/><circle cx="100" cy="162" r="17" fill="#3a2015"/><rect x="78" y="206" width="44" height="9" rx="2" fill="#3a2015"/><path d="M95 20v190M98.5 20v190M102 20v190M105.5 20v190" stroke="#fff4dc" stroke-width="1"/><path d="M84 17h8M84 30h8M108 17h8M108 30h8" stroke="#16233a" stroke-width="5" stroke-linecap="round"/>',
+  drum: '<circle cx="100" cy="130" r="94" fill="#8a3b22"/><circle cx="100" cy="126" r="86" fill="#f3e2c4"/><circle cx="100" cy="126" r="62" fill="none" stroke="#e2cba3" stroke-width="16"/><g fill="#e0b93c" stroke="#7b5d10" stroke-width="2"><ellipse cx="22" cy="78" rx="6" ry="15" transform="rotate(30 22 78)"/><ellipse cx="178" cy="78" rx="6" ry="15" transform="rotate(-30 178 78)"/><ellipse cx="42" cy="204" rx="6" ry="15" transform="rotate(-42 42 204)"/><ellipse cx="158" cy="204" rx="6" ry="15" transform="rotate(42 158 204)"/></g>',
+  kalimba: '<rect x="28" y="40" width="144" height="190" rx="34" fill="#7d4527"/><circle cx="100" cy="182" r="22" fill="#2c1710"/><rect x="42" y="84" width="116" height="10" rx="5" fill="#d9dde0"/><g fill="#eef1f3" stroke="#77838c" stroke-width="1.5">' + [68,80,92,104,118,104,92,80,68].map((h,i)=>`<rect x="${43+i*13}" y="60" width="9" height="${h}" rx="4"/>`).join('') + '</g>',
+  glockenspiel: '<path d="M14 66l172 34v62L14 206z" fill="#46301f"/>' + ['#d3412f','#e2782a','#e9b52c','#5d9c45','#2f8f8b','#2f68b5','#5c4aa3','#b14486'].map((c,i)=>`<rect x="${20+i*21}" y="${52+i*8}" width="16" height="${168-i*16}" rx="3" fill="${c}"/><circle cx="${28+i*21}" cy="${66+i*8}" r="2.5" fill="#fff"/>`).join('') + '<path d="M40 246L150 214" stroke="#16233a" stroke-width="5" stroke-linecap="round"/><circle cx="152" cy="213" r="10" fill="#d3412f"/>',
+  bell: '<rect x="86" y="10" width="28" height="86" rx="13" fill="#2c1b14"/><rect x="82" y="86" width="36" height="14" rx="4" fill="#a87911"/><path d="M100 98c40 0 40 28 44 66 3 28 12 36 28 48H28c16-12 25-20 28-48 4-38 4-66 44-66z" fill="#dca92a"/><path d="M76 116c-10 12-8 50-20 82" stroke="#f7dc88" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="24" y="208" width="152" height="12" rx="6" fill="#a87911"/><circle cx="100" cy="230" r="13" fill="#2c1b14"/>',
+  whistle: '<g transform="rotate(32 100 130)"><rect x="88" y="44" width="24" height="206" rx="3" fill="#c3ccd2"/><rect x="92" y="44" width="5" height="206" fill="#f6f9fa"/><path d="M84 0h32v62H84z" fill="#1f7a4d"/><rect x="92" y="40" width="16" height="12" fill="#0d3b24"/>' + [100,122,144,172,194,216].map(y=>`<circle cx="102" cy="${y}" r="5" fill="#33414d"/>`).join('') + '</g>',
+  triangle: '<path d="M100 40v24" stroke="#d3412f" stroke-width="4"/><path d="M148 206H36c-8 0-12-7-8-14l64-116c4-7 12-7 16 0l64 114" fill="none" stroke="#e9eef1" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 206H36c-8 0-12-7-8-14l64-116" fill="none" stroke="#8fa0ac" stroke-width="3" stroke-linecap="round"/><path d="M120 240l66-92" stroke="#8fa0ac" stroke-width="7" stroke-linecap="round"/>'
+};
+const draw = id => `<svg viewBox="0 0 200 260" aria-hidden="true">${art[id]}</svg>`;
+
+const pieces = [
+  { id:'ukulele', name:'Concert ukulele', price:148, bg:'#f2c879', wave:'triangle', notes:[392,262,330,440], text:'Solid mahogany top, a slim neck and strings that settle in a day rather than a week. The one we hand to people who say they cannot play anything.', facts:{Length:'61 cm',Tuning:'G C E A'}, extras:[['As it comes',0],['With padded gig bag',22],['With hard case',54]] },
+  { id:'drum', name:'Frame drum', price:96, bg:'#e9a58c', wave:'sine', notes:[98,98,147,98], text:'Goatskin over an ash hoop with four pairs of brass jingles. Low and round in the middle, bright at the rim.', facts:{Diameter:'40 cm',Weight:'780 g'}, extras:[['As it comes',0],['With felt beater',14]] },
+  { id:'kalimba', name:'Nine-key kalimba', price:42, bg:'#b9d3a4', wave:'sine', notes:[523,659,784,1047], text:'Steel tines on a walnut body. It fits in two hands, and there is no wrong order to pluck the keys in.', facts:{Key:'C major pentatonic',Weight:'310 g'}, extras:[['As it comes',0],['With cotton pouch',6]] },
+  { id:'glockenspiel', name:'Glockenspiel', price:65, bg:'#f4efe2', wave:'sine', notes:[1047,1175,1319,1568], text:'Eight tuned steel bars, coloured by note. Properly in tune, so it survives being played along with a piano.', facts:{Range:'C6 to C7',Beaters:'Two, included'}, extras:[['As it comes',0],['With a second pair of beaters',9]] },
+  { id:'bell', name:'Brass handbell', price:88, bg:'#9fc4cf', wave:'sine', notes:[880,880,1109], text:'Cast, turned and polished in one small foundry. Rings for eleven seconds if you let it.', facts:{Note:'A5',Height:'19 cm'}, extras:[['Plain',0],['Engraved, up to 12 letters',18]] },
+  { id:'whistle', name:'Tin whistle', price:14, bg:'#a9d8bd', wave:'square', notes:[587,740,880,1175], text:'Nickel tube, green mouthpiece, six holes. Cheap enough to lose in a coat and good enough to miss it.', facts:{Key:'D',Length:'30 cm'}, extras:[['As it comes',0],['With a tune book',8]] },
+  { id:'triangle', name:'Steel triangle', price:26, bg:'#c5b2d9', wave:'sine', notes:[2093,2093,2637], text:'A single bend of hardened steel, hung on cord. Counting the rests is up to you.', facts:{Side:'18 cm',Striker:'Included'}, extras:[['As it comes',0],['With table stand',19]] }
+];
+const find = id => pieces.find(p => p.id === id);
+const gbp = n => '£' + n.toLocaleString('en-GB');
+
+let basket = [];
+try { basket = JSON.parse(sessionStorage.getItem('wren-basket')) || []; } catch (e) { basket = []; }
+const lineCost = l => (find(l.id).price + find(l.id).extras[l.extra][1]) * l.qty;
+const total = () => basket.reduce((s, l) => s + lineCost(l), 0);
+
+function keep() {
+  try { sessionStorage.setItem('wren-basket', JSON.stringify(basket)); } catch (e) {}
+  const n = basket.reduce((s, l) => s + l.qty, 0);
+  document.getElementById('bagLink').textContent = n ? `Basket, ${n} for ${gbp(total())}` : 'Basket, empty';
+}
+
+let audio;
+function play(piece) {
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  piece.notes.forEach((hz, i) => {
+    const osc = audio.createOscillator(), amp = audio.createGain(), at = audio.currentTime + i * .28;
+    osc.type = piece.wave; osc.frequency.value = hz;
+    amp.gain.setValueAtTime(piece.wave === 'square' ? .04 : .2, at);
+    amp.gain.exponentialRampToValueAtTime(.0001, at + .9);
+    osc.connect(amp).connect(audio.destination); osc.start(at); osc.stop(at + 1);
+  });
+}
+
+const view = document.getElementById('view');
+
+function showIndex() {
+  document.body.style.background = '';
+  view.innerHTML = `<div class="index"><div>
+    <p class="intro">Seven instruments, each one played in the shop before it goes in the post. Pick a name to see it and hear it.</p>
+    <ul>${pieces.map(p => `<li><a href="#/${p.id}" data-peek="${p.id}"><span class="thumb" style="background:${p.bg}">${draw(p.id)}</span><b>${p.name}</b><span>${gbp(p.price)}</span></a></li>`).join('')}</ul>
+    </div><div class="stage"></div></div>`;
+  const stage = view.querySelector('.stage');
+  const peek = id => { stage.innerHTML = draw(id); stage.style.background = find(id).bg; };
+  peek('ukulele');
+  view.querySelectorAll('[data-peek]').forEach(a => {
+    a.onmouseenter = a.onfocus = () => peek(a.dataset.peek);
+  });
+}
+
+function showPiece(p) {
+  document.body.style.background = p.bg;
+  view.innerHTML = `<article class="piece"><div class="art">${draw(p.id)}</div><div>
+    <a class="back" href="#/">All instruments</a>
+    <h1>${p.name}</h1><p>${p.text}</p>
+    <dl class="facts">${Object.entries(p.facts).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    <form><fieldset><legend>How would you like it?</legend>
+    ${p.extras.map(([label, more], i) => `<label class="opt"><input type="radio" name="extra" value="${i}" ${i ? '' : 'checked'}><span>${label}</span><span>${gbp(p.price + more)}</span></label>`).join('')}
+    </fieldset><div class="act"><button class="solid">Put in basket</button><button class="ghost" type="button">Hear it</button></div></form>
+    </div></article>`;
+  view.querySelector('.ghost').onclick = () => play(p);
+  view.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const extra = Number(new FormData(e.target).get('extra'));
+    const same = basket.find(l => l.id === p.id && l.extra === extra);
+    if (same) same.qty = Math.min(9, same.qty + 1); else basket.push({ id: p.id, extra, qty: 1 });
+    keep();
+    location.hash = '#/basket';
+  };
+}
+
+function showBasket() {
+  document.body.style.background = '';
+  if (!basket.length) {
+    view.innerHTML = '<section class="basket"><h1>Your basket is empty</h1><p><a href="#/">Choose an instrument</a> and it will be waiting here.</p></section>';
+    return;
+  }
+  view.innerHTML = `<section class="basket"><h1>Your basket</h1>${basket.map((l, i) => {
+    const p = find(l.id);
+    return `<div class="row"><a class="pic" href="#/${p.id}" aria-label="${p.name}" style="background:${p.bg}">${draw(p.id)}</a>
+      <div><strong>${p.name}</strong><small>${p.extras[l.extra][0]}</small></div>
+      <div class="qty"><select aria-label="Quantity of ${p.name}" data-i="${i}">${[1,2,3,4,5,6,7,8,9].map(n => `<option ${n === l.qty ? 'selected' : ''}>${n}</option>`).join('')}</select> <button class="drop" data-i="${i}">Remove</button></div>
+      <span class="cost">${gbp(lineCost(l))}</span></div>`;
+  }).join('')}
+    <div class="sum"><span>Total, postage included</span><span>${gbp(total())}</span></div>
+    <div class="act"><button class="solid" id="order">Place order</button><a class="back" href="#/">Keep looking</a></div></section>`;
+  view.querySelectorAll('select').forEach(s => s.onchange = () => { basket[s.dataset.i].qty = Number(s.value); keep(); showBasket(); });
+  view.querySelectorAll('.drop').forEach(b => b.onclick = () => { basket.splice(b.dataset.i, 1); keep(); showBasket(); });
+  view.querySelector('#order').onclick = () => {
+    basket = []; keep();
+    view.innerHTML = '<section class="basket"><h1>Thank you, it is yours</h1><p>We will play it once more, wrap it and post it tomorrow. <a href="#/">Back to the instruments</a></p></section>';
+    view.focus();
+  };
+}
+
+function route(e) {
+  const where = location.hash.replace('#/', '');
+  if (where === 'basket') showBasket();
+  else if (find(where)) showPiece(find(where));
+  else showIndex();
+  window.scrollTo(0, 0);
+  if (e) view.focus({ preventScroll: true });
+}
+window.addEventListener('hashchange', route);
+keep();
+route();
+</script>
+</body>
+</html>
