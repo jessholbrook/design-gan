@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lull: skincare in four small decisions</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Optima,Candara,"Gill Sans","Segoe UI",sans-serif;font-size:17px;line-height:1.5;color:#23203d;background:var(--air);transition:background .5s;--air:#dcd9f5}
+body[data-at="0"]{--air:#dcd9f5}body[data-at="1"]{--air:#c9e8ea}body[data-at="2"]{--air:#f9d9dc}body[data-at="3"]{--air:#d5ecd0}body[data-at="4"]{--air:#fbe7a8}body[data-at="5"]{--air:#dcd9f5}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #23203d;outline-offset:3px}
+#app{min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 32px}
+.logo{background:none;border:0;padding:0;font-size:30px;letter-spacing:-.02em}
+.bagbtn{background:#23203d;color:#fff;border:0;border-radius:99px;padding:10px 20px}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:12px 32px 170px}
+h1{font-weight:400;font-size:clamp(34px,5vw,60px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;max-width:17ch;text-wrap:balance}
+.stage>p{margin:0 0 30px;max-width:46ch}
+.feels{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.feels button{border:0;border-radius:50%;width:158px;height:158px;background:#ffffffb8;padding:14px;transition:transform .25s}
+.feels button:hover{transform:scale(1.06)}
+.picks{display:flex;gap:26px;justify-content:center;width:100%}
+.pick{border:0;background:none;width:250px;padding:0 6px 10px;display:flex;flex-direction:column;align-items:center}
+.pick .plinth{width:100%;height:200px;display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid #23203d;margin-bottom:12px}
+.pick strong{font-size:20px;font-weight:600;line-height:1.2}
+.pick em{font-style:normal;background:#fff;border-radius:99px;padding:1px 12px;font-size:14px;margin-bottom:6px}
+.pick .vessel{transition:transform .3s}
+.pick:hover .vessel{transform:translateY(-10px)}
+.pick span.pr{margin-top:4px;font-weight:600}
+.vessel{position:relative;display:block;width:var(--w);height:var(--h);background:linear-gradient(90deg,#ffffff80,transparent 35%,#0000001c),var(--c);border-radius:var(--r)}
+.vessel::before{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:100%;width:var(--cw);height:var(--ch);background:#23203d;border-radius:5px 5px 0 0}
+.vessel::after{content:"lull";position:absolute;left:0;right:0;top:42%;text-align:center;font-size:15px}
+.textlink{background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding:12px}
+.ledge{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:center;gap:12px;padding:0 32px 14px;background:linear-gradient(transparent,var(--air) 40%);pointer-events:none}
+.ledge button{pointer-events:auto;border:0;background:#ffffffb8;border-radius:99px;padding:9px 18px;font-size:15px}
+.ledge button[aria-current]{background:#23203d;color:#fff}
+.ledge button:disabled{opacity:1;color:#605c80;background:transparent;border:1px dashed #605c80;cursor:default}
+.trio{display:flex;align-items:flex-end;gap:22px;justify-content:center;border-bottom:2px solid #23203d;padding:20px 30px 0;margin-bottom:20px}
+.sumup{list-style:none;padding:0;margin:0 0 20px;width:min(440px,100%);text-align:left}
+.sumup li{display:flex;justify-content:space-between;gap:16px;padding:6px 0}
+.rhythm{display:flex;background:#ffffffb8;border-radius:99px;padding:5px;margin-bottom:18px}
+.rhythm button{border:0;background:none;border-radius:99px;padding:9px 18px}
+.rhythm button[aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #23203d33}
+.go{border:0;background:#23203d;color:#fff;border-radius:99px;padding:16px 32px;font-size:18px}
+.bag{width:min(680px,100%);text-align:left}
+.bag section{background:#ffffffb8;border-radius:26px;padding:22px 26px;margin-bottom:14px}
+.bag h2{margin:0;font-size:21px;font-weight:600}
+.bag ul{list-style:none;margin:8px 0;padding:0}
+.bag li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:4px 0}
+.bag li .textlink{padding:8px 4px;font-size:14px}
+.bag li span:nth-child(2){margin-left:auto}
+.bag footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding:10px 26px;font-size:21px}
+@media(max-width:700px){
+ .top{padding:14px 18px}.stage{padding:8px 18px 100px;justify-content:flex-start}
+ .stage>p{margin-bottom:20px}
+ .feels{display:grid;grid-template-columns:1fr 1fr}
+ .picks{flex-direction:column;gap:12px}
+ .pick{width:100%;display:grid;grid-template-columns:96px 1fr;text-align:left;column-gap:16px;justify-items:start;align-content:center;background:#ffffff80;border-radius:22px;padding:12px}
+ .pick .plinth{height:112px;margin:0;grid-row:1/6;overflow:hidden}
+ .pick .vessel{zoom:.56}
+ .ledge{gap:6px;padding:20px 10px 12px}.ledge button{padding:10px 12px;font-size:14px}
+ .trio{gap:10px;padding:16px 8px 0}.trio .vessel{zoom:.62}
+ .rhythm button{padding:9px 12px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  var feels = {
+    tight: 'Tight by noon', shiny: 'Shiny by noon', cross: 'Red and cross', fine: 'Mostly fine'
+  };
+  // w, h, radius, cap width, cap height, colour
+  var steps = [
+    { word: 'Wash', ask: 'How do you like to wash?', aside: 'Evenings only is plenty for most faces.', items: [
+      { id: 'milk', name: 'Slow Milk', text: 'A cream cleanser. No foam, no squeak.', price: 18, good: 'tight cross', look: [74, 140, '14px', 30, 22, '#fff6ea'] },
+      { id: 'gel', name: 'Clear Gel', text: 'Light lather that rinses fast.', price: 16, good: 'shiny fine', look: [62, 150, '10px', 24, 24, '#86cfd2'] },
+      { id: 'bar', name: 'Oat Bar', text: 'Unscented, and lasts two months.', price: 11, good: 'cross', look: [116, 58, '26px', 0, 0, '#e6cfa5'] } ] },
+    { word: 'Treat', ask: 'What would you change?', aside: 'One treatment at a time. Your skin can only listen to so much.', items: [
+      { id: 'dew', name: 'Dew Drops', text: 'Hyaluronic serum for skin that drinks everything.', price: 27, good: 'tight fine', look: [58, 104, '12px', 22, 48, '#ee9aa5'] },
+      { id: 'even', name: 'Even Out', text: 'Niacinamide, for oil and the marks it leaves.', price: 24, good: 'shiny', look: [58, 104, '12px', 22, 48, '#f7b267'] },
+      { id: 'hush', name: 'Hush', text: 'Centella and nothing clever. For flare-ups.', price: 26, good: 'cross', look: [70, 92, '30px 30px 12px 12px', 22, 44, '#a9c796'] } ] },
+    { word: 'Soften', ask: 'How heavy should it feel?', aside: 'Think of blankets.', items: [
+      { id: 'sheet', name: 'Cotton Sheet', text: 'A gel cream that disappears.', price: 22, good: 'shiny', look: [112, 66, '10px 10px 20px 20px', 116, 24, '#cfe9c9'] },
+      { id: 'quilt', name: 'Quilt', text: 'Everyday ceramide cream.', price: 25, good: 'fine cross', look: [120, 74, '10px 10px 24px 24px', 124, 26, '#8fc089'] },
+      { id: 'wool', name: 'Wool Blanket', text: 'A thick balm for wind and radiators.', price: 29, good: 'tight', look: [126, 82, '10px 10px 26px 26px', 130, 28, '#4f8a5b'] } ] },
+    { word: 'Shade', ask: 'And for daylight?', aside: 'Two finger-lengths, every morning, even in February.', items: [
+      { id: 'veil', name: 'Veil SPF 50', text: 'Watery and invisible on every skin tone.', price: 21, good: 'shiny fine', look: [54, 138, '10px', 40, 20, '#ffcf3f'] },
+      { id: 'awning', name: 'Awning SPF 30', text: 'A mineral cream, kind to sore skin.', price: 23, good: 'cross', look: [70, 128, '30px 30px 8px 8px', 0, 0, '#fff8e2'] },
+      { id: 'porch', name: 'Porch SPF 50', text: 'Richer, with squalane.', price: 24, good: 'tight', look: [62, 134, '14px', 34, 22, '#f0a03c'] } ] }
+  ];
+
+  var state = { at: 0, feel: null, chosen: {}, repeat: false, bag: [], ordered: false };
+  var app = document.getElementById('app');
+
+  function lookup(id) {
+    for (var i = 0; i < steps.length; i++)
+      for (var j = 0; j < steps[i].items.length; j++)
+        if (steps[i].items[j].id === id) return steps[i].items[j];
+  }
+  function gbp(n) { return '£' + n.toFixed(2); }
+  function priceOf(ids, repeat) {
+    var t = ids.reduce(function (s, id) { return s + lookup(id).price; }, 0);
+    return repeat ? t * 0.9 : t;
+  }
+  function vessel(it) {
+    var l = it.look;
+    return '<span class="vessel" style="--w:' + l[0] + 'px;--h:' + l[1] + 'px;--r:' + l[2] + ';--cw:' + l[3] + 'px;--ch:' + l[4] + 'px;--c:' + l[5] + '"></span>';
+  }
+  function chosenIds() {
+    return [0, 1, 2, 3].map(function (i) { return state.chosen[i]; }).filter(Boolean);
+  }
+
+  var views = {
+    start: function () {
+      return '<h1 tabindex="-1">How does your face feel today?</h1><p>Answer that, make four small decisions, and you have a routine. Skip whatever you already own.</p><div class="feels">' +
+        Object.keys(feels).map(function (k) { return '<button data-do="feel" data-v="' + k + '">' + feels[k] + '</button>'; }).join('') + '</div>';
+    },
+    step: function (n) {
+      var s = steps[n];
+      return '<h1 tabindex="-1">' + s.ask + '</h1><p>' + s.aside + '</p><div class="picks">' + s.items.map(function (it) {
+        var suits = it.good.split(' ').indexOf(state.feel) > -1;
+        return '<button class="pick" data-do="pick" data-v="' + it.id + '"><span class="plinth">' + vessel(it) + '</span>' +
+          (suits ? '<em>Suits “' + feels[state.feel].toLowerCase() + '”</em>' : '') +
+          '<strong>' + it.name + '</strong><span>' + it.text + '</span><span class="pr">' + gbp(it.price) + '</span></button>';
+      }).join('') + '</div><button class="textlink" data-do="skip">I have this one covered</button>';
+    },
+    review: function () {
+      var ids = chosenIds();
+      if (!ids.length) return '<h1 tabindex="-1">You own it all already.</h1><p>You skipped every step, so there is nothing to buy. Good for you.</p><button class="go" data-do="restart">Go through it again</button>';
+      return '<h1 tabindex="-1">This is your routine.</h1><div class="trio">' + ids.map(function (id) { return vessel(lookup(id)); }).join('') + '</div><ul class="sumup">' +
+        ids.map(function (id) { var p = lookup(id); return '<li><span>' + p.name + '</span><span>' + gbp(p.price) + '</span></li>'; }).join('') +
+        '</ul><div class="rhythm"><button data-do="rhythm" data-v="" aria-pressed="' + !state.repeat + '">Just once</button><button data-do="rhythm" data-v="1" aria-pressed="' + state.repeat + '">Every 2 months, 10% less</button></div>' +
+        '<button class="go" data-do="bag">Put routine in bag, ' + gbp(priceOf(ids, state.repeat)) + '</button>';
+    },
+    bag: function () {
+      if (state.ordered) return '<h1 tabindex="-1">Thank you. Now rest.</h1><p>Your parcel leaves tomorrow, wrapped in paper you can compost.</p><button class="go" data-do="restart">Start another routine</button>';
+      if (!state.bag.length) return '<h1 tabindex="-1">Your bag is empty.</h1><p>Build a routine and it will be waiting for you here.</p><button class="go" data-do="restart">Build a routine</button>';
+      var total = 0;
+      return '<h1 tabindex="-1">In your bag</h1><div class="bag">' + state.bag.map(function (r, i) {
+        var cost = priceOf(r.ids, r.repeat); total += cost;
+        return '<section><h2>Routine for “' + feels[r.feel].toLowerCase() + '”</h2><span>' + (r.repeat ? 'Sent every 2 months' : 'Sent once') + ', ' + gbp(cost) + '</span><ul>' +
+          r.ids.map(function (id) { var p = lookup(id); return '<li><span>' + p.name + '</span><span>' + gbp(p.price) + '</span><button class="textlink" data-do="drop" data-v="' + i + ':' + id + '" aria-label="Take out ' + p.name + '">Take out</button></li>'; }).join('') + '</ul></section>';
+      }).join('') + '<footer><span>Total ' + gbp(total) + '</span><button class="go" data-do="order">Place order</button></footer><button class="textlink" data-do="restart">Build one for someone else</button></div>';
+    }
+  };
+
+  function ledge() {
+    if (state.at === 'bag' || !state.feel) return '';
+    return '<nav class="ledge" aria-label="Your decisions">' + steps.map(function (s, i) {
+      var id = state.chosen[i], reached = i + 1 <= state.at || id !== undefined;
+      return '<button data-do="jump" data-v="' + (i + 1) + '"' + (state.at === i + 1 ? ' aria-current="step"' : '') + (reached ? '' : ' disabled') + '>' + (id ? lookup(id).name : s.word) + '</button>';
+    }).join('') + '</nav>';
+  }
+
+  function paint(quiet) {
+    var a = state.at;
+    var html = a === 'bag' ? views.bag() : a === 0 ? views.start() : a <= 4 ? views.step(a - 1) : views.review();
+    var n = state.bag.reduce(function (s, r) { return s + r.ids.length; }, 0);
+    document.body.dataset.at = a === 'bag' ? 0 : a;
+    app.innerHTML = '<header class="top"><button class="logo" data-do="restart" aria-label="Lull, start again">lull</button><button class="bagbtn" data-do="openbag">Bag: ' + n + '</button></header><main class="stage">' + html + '</main>' + ledge();
+    if (!quiet) { scrollTo(0, 0); app.querySelector('h1').focus({ preventScroll: true }); }
+  }
+
+  function forward() {
+    // coming back to change one answer returns you to the summary
+    state.at = Object.keys(state.chosen).length === 4 ? 5 : state.at + 1;
+  }
+
+  var actions = {
+    feel: function (v) { state.feel = v; state.at = 1; },
+    pick: function (v) { state.chosen[state.at - 1] = v; forward(); },
+    skip: function () { state.chosen[state.at - 1] = null; forward(); },
+    jump: function (v) { state.at = +v; },
+    rhythm: function (v) { state.repeat = !!v; return true; },
+    bag: function () {
+      state.bag.push({ feel: state.feel, ids: chosenIds(), repeat: state.repeat });
+      state.chosen = {}; state.repeat = false; state.ordered = false; state.at = 'bag';
+    },
+    openbag: function () { state.ordered = false; state.at = 'bag'; },
+    drop: function (v) {
+      var p = v.split(':'), r = state.bag[p[0]];
+      r.ids = r.ids.filter(function (id) { return id !== p[1]; });
+      state.bag = state.bag.filter(function (x) { return x.ids.length; });
+      return true;
+    },
+    order: function () { state.bag = []; state.ordered = true; },
+    restart: function () { state.at = 0; state.feel = null; state.chosen = {}; state.ordered = false; }
+  };
+
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-do]');
+    if (b) paint(actions[b.dataset.do](b.dataset.v));
+  });
+  paint(true);
+})();
+</script>
+</body>
+</html>

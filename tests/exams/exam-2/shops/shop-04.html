@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selvedge Yard: rugs cut to your floor</title>
+<style>
+:root{--wall:#b9cdd0;--ink:#17333a;--paper:#fff;--rust:#b3401f;--line:#c9d6d7;--soft:#eaf0f0}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 "Trebuchet MS","Gill Sans",Verdana,sans-serif;color:var(--ink);background:var(--paper)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 440px;height:100vh;min-height:700px}
+.room{position:relative;background:var(--wall);overflow:hidden}
+.room svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.brand{position:absolute;z-index:2;left:28px;top:22px;margin:0;font-size:30px;line-height:1;letter-spacing:-.02em}
+.caption{position:absolute;z-index:2;left:28px;top:62px;margin:0;max-width:30ch}
+.panel{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;flex:none}
+.tabs button{border:0;border-bottom:4px solid var(--line);background:none;padding:16px 10px 12px;font-weight:700}
+.tabs button[aria-selected=true]{border-color:var(--rust)}
+.pane{padding:20px 26px 24px;overflow:auto;flex:1}
+.pane[hidden]{display:none}
+fieldset{border:0;margin:0 0 18px;padding:0;min-width:0}
+legend{font-weight:700;padding:0;margin-bottom:8px}
+.weaves{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.weaves button{border:2px solid transparent;background:var(--soft);padding:4px 4px 6px;font-size:13px;line-height:1.2;border-radius:3px}
+.weaves button[aria-pressed=true]{border-color:var(--ink);background:#fff}
+.weaves svg{display:block;width:100%;height:48px;margin-bottom:5px}
+.about{margin:10px 0 0;font-size:15px}
+.dim{display:grid;grid-template-columns:62px 1fr 74px;gap:12px;align-items:center;min-height:42px}
+.dim output{text-align:right;font-weight:700}
+input[type=range]{accent-color:var(--rust);width:100%;height:30px}
+.edges{display:flex;gap:8px;flex-wrap:wrap}
+.edges label{position:relative}
+.edges input{position:absolute;opacity:0;inset:0;pointer-events:none}
+.edges span{display:block;border:1px solid #7b9094;padding:9px 13px;border-radius:30px;font-size:15px}
+.edges input:checked+span{background:var(--ink);color:#fff}
+.edges input:focus-visible+span{outline:3px solid var(--rust);outline-offset:2px}
+.sum{display:flex;justify-content:space-between;align-items:end;border-top:1px solid var(--line);padding-top:14px;margin-bottom:12px}
+.sum strong{font-size:32px;line-height:1}
+.sum small{font-size:14px}
+.go{width:100%;border:0;background:var(--rust);color:#fff;font-weight:700;font-size:18px;padding:15px;border-radius:3px}
+.go:hover{background:#8f3217}
+.piece{display:grid;grid-template-columns:84px 1fr auto;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}
+.piece svg{display:block;max-width:84px;max-height:84px;margin:auto}
+.piece b,.piece small{display:block}
+.piece .undo{background:none;border:0;padding:8px 0;text-decoration:underline;font-size:14px}
+.empty{padding:30px 0}
+.pane h2{margin:0 0 4px;font-size:22px}
+.total{display:flex;justify-content:space-between;font-size:20px;font-weight:700;padding:18px 0}
+.note{font-size:14px;margin:12px 0 0}
+@media(max-width:820px){
+ .studio{display:block;height:auto;min-height:0}
+ .room{height:330px}
+ .brand{left:0;right:0;top:0;padding:13px 18px;background:#fff;font-size:25px}.caption{display:none}
+ .panel{border:0}
+ .tabs{position:sticky;top:0;background:#fff;z-index:3}
+ .pane{padding:18px 18px 30px;overflow:visible}
+ .weaves svg{height:44px}
+}
+</style>
+</head>
+<body>
+<main class="studio">
+  <section class="room" aria-label="Room preview">
+    <h1 class="brand">Selvedge Yard</h1>
+    <p class="caption">Woven on 4 metre looms, cut to the centimetre you ask for.</p>
+    <svg class="scene" viewBox="0 0 840 800" preserveAspectRatio="xMidYMax slice" id="scene" role="img" aria-label="Your rug drawn to scale beside a sofa"></svg>
+  </section>
+  <section class="panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-measure" aria-controls="measure" aria-selected="true">Measure a rug</button>
+      <button role="tab" id="tab-list" aria-controls="list" aria-selected="false">Cutting list (<span id="count">0</span>)</button>
+    </div>
+    <div class="pane" id="measure" role="tabpanel" aria-labelledby="tab-measure">
+      <fieldset><legend>Weave</legend><div class="weaves" id="weaves"></div><p class="about" id="about"></p></fieldset>
+      <fieldset><legend>Size</legend>
+        <div class="dim"><label for="w">Width</label><input type="range" id="w" min="60" max="400" step="5"><output id="wo" for="w"></output></div>
+        <div class="dim"><label for="l">Length</label><input type="range" id="l" min="60" max="300" step="5"><output id="lo" for="l"></output></div>
+      </fieldset>
+      <fieldset><legend>Edge finish</legend><div class="edges" id="edges"></div></fieldset>
+      <div class="sum"><small id="working"></small><strong id="price"></strong></div>
+      <button class="go" id="cut">Add to cutting list</button>
+    </div>
+    <div class="pane" id="list" role="tabpanel" aria-labelledby="tab-list" hidden></div>
+  </section>
+</main>
+<script>
+class Weave {
+  constructor(id, name, rate, colours, kind, blurb) { Object.assign(this, { id, name, rate, colours, kind, blurb }); }
+  pattern(pid, scale = 1) {
+    const [a, b, c] = this.colours;
+    const tiles = {
+      stripe: `<rect width="40" height="40" fill="${a}"/><rect width="40" height="9" y="6" fill="${b}"/><rect width="40" height="3" y="25" fill="${c}"/>`,
+      check: `<rect width="40" height="40" fill="${a}"/><path d="M0 0h20v20H0zM20 20h20v20H20z" fill="${b}"/><path d="M0 10h40M10 0v40" stroke="${c}" stroke-width="2"/>`,
+      kilim: `<rect width="40" height="40" fill="${a}"/><path d="M20 2 38 20 20 38 2 20z" fill="${b}"/><path d="M20 12l8 8-8 8-8-8z" fill="${c}"/>`,
+      fleck: `<rect width="40" height="40" fill="${a}"/><path d="M4 6h7M22 3h5M31 14h6M12 18h6M3 28h5M24 27h8M14 36h7" stroke="${b}" stroke-width="3"/><path d="M15 9h4M34 33h4M6 20h3" stroke="${c}" stroke-width="3"/>`,
+      chevron: `<rect width="40" height="40" fill="${a}"/><path d="M0 14 20 0l20 14v9L20 9 0 23z" fill="${b}"/><path d="M0 34 20 20l20 14v4L20 24 0 38z" fill="${c}"/>`,
+      rib: `<rect width="40" height="40" fill="${a}"/><path d="M4 0v40M14 0v40M24 0v40M34 0v40" stroke="${b}" stroke-width="4"/><path d="M0 20h40" stroke="${c}" stroke-width="1"/>`
+    };
+    return `<pattern id="${pid}" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="scale(${scale})">${tiles[this.kind]}</pattern>`;
+  }
+}
+class Piece {
+  constructor(weave, width, length, edge) { Object.assign(this, { weave, width, length, edge }); }
+  get area() { return this.width * this.length / 1e4; }
+  get perimeter() { return (this.width + this.length) / 50; }
+  get cost() { return Math.round(this.area * this.weave.rate + this.perimeter * EDGES[this.edge].rate); }
+  thumb(key) {
+    const k = 80 / Math.max(this.width, this.length), w = this.width * k, h = this.length * k;
+    return `<svg width="${w}" height="${h}" aria-hidden="true"><defs>${this.weave.pattern(key, .4)}</defs><rect width="100%" height="100%" fill="url(#${key})"/></svg>`;
+  }
+}
+const WEAVES = [
+  new Weave('dune', 'Harbour stripe', 74, ['#e7e2d2', '#28506b', '#c65a34'], 'stripe', 'Flat cotton dhurrie. Reversible, and small enough cuts go in the washing machine.'),
+  new Weave('orchard', 'Orchard kilim', 138, ['#9c3524', '#e2b04a', '#1f4a45'], 'kilim', 'Hand-knotted slit weave in highland wool. Firm underfoot and hard to wear out.'),
+  new Weave('pebble', 'Pebble fleck', 92, ['#a9aca5', '#5e6664', '#f1eee4'], 'fleck', 'Looped wool made from mill ends, so every batch flecks a little differently.'),
+  new Weave('mill', 'Mill check', 86, ['#dfd7c0', '#6d7f4d', '#35432b'], 'check', 'A blanket pattern scaled up. Wool on a jute warp, good in hallways.'),
+  new Weave('crest', 'Crest', 119, ['#24394f', '#d9dfe0', '#d98b3a'], 'chevron', 'Dense wool pile, 11 mm deep. The warmest of the six.'),
+  new Weave('reed', 'Reed rib', 58, ['#c9a878', '#a98350', '#7a5a31'], 'rib', 'Undyed sisal with a clean rib. Keep it dry and it will outlast the sofa.'),
+  new Weave('plum', 'Plum fleck', 92, ['#6c3049', '#a7617c', '#e9c3a7'], 'fleck', 'The same looped mill-end wool, overdyed in one deep bath.'),
+  new Weave('lido', 'Lido stripe', 74, ['#f2efe6', '#e0a321', '#2a7a78'], 'stripe', 'Our brightest cotton dhurrie. Made for kitchens and verandas.')
+];
+const EDGES = { bound: { label: 'Cotton bound', rate: 6 }, whip: { label: 'Whip-stitched', rate: 11 }, fringe: { label: 'Fringed', rate: 9 } };
+const $ = id => document.getElementById(id);
+const pounds = n => '£' + n.toLocaleString('en-GB');
+
+class Studio {
+  constructor() {
+    this.draft = new Piece(WEAVES[1], 240, 170, 'bound');
+    this.pieces = [];
+    $('w').value = this.draft.width; $('l').value = this.draft.length;
+    $('weaves').innerHTML = WEAVES.map(w => `<button type="button" data-weave="${w.id}"><svg aria-hidden="true"><defs>${w.pattern('sw-' + w.id, .6)}</defs><rect width="100%" height="100%" fill="url(#sw-${w.id})"/></svg>${w.name}</button>`).join('');
+    $('edges').innerHTML = Object.entries(EDGES).map(([k, e]) => `<label><input type="radio" name="edge" value="${k}" ${k === 'bound' ? 'checked' : ''}><span>${e.label}</span></label>`).join('');
+    $('weaves').onclick = e => { const b = e.target.closest('[data-weave]'); if (b) this.change({ weave: WEAVES.find(w => w.id === b.dataset.weave) }); };
+    $('edges').onchange = e => this.change({ edge: e.target.value });
+    $('w').oninput = e => this.change({ width: +e.target.value });
+    $('l').oninput = e => this.change({ length: +e.target.value });
+    $('cut').onclick = () => { const d = this.draft; this.pieces.push(new Piece(d.weave, d.width, d.length, d.edge)); this.drawList(); this.show('list'); };
+    $('tab-measure').onclick = () => this.show('measure');
+    $('tab-list').onclick = () => this.show('list');
+    $('list').onclick = e => {
+      if (e.target.dataset.drop) { this.pieces.splice(+e.target.dataset.drop, 1); this.drawList(); }
+      if (e.target.id === 'another') this.show('measure');
+      if (e.target.id === 'book') $('booked').textContent = 'This is a demonstration shop, so no order has been placed.';
+    };
+    this.change({}); this.drawList();
+  }
+  change(part) {
+    Object.assign(this.draft, part);
+    const d = this.draft;
+    document.querySelectorAll('[data-weave]').forEach(b => b.setAttribute('aria-pressed', b.dataset.weave === d.weave.id));
+    $('about').textContent = `${d.weave.blurb} £${d.weave.rate} per m².`;
+    $('wo').textContent = d.width + ' cm'; $('lo').textContent = d.length + ' cm';
+    $('working').textContent = `${d.area.toFixed(2)} m² plus ${d.perimeter.toFixed(1)} m of edging`;
+    $('price').textContent = pounds(d.cost);
+    this.drawRoom();
+  }
+  drawRoom() {
+    const d = this.draft, k = 1.75, w = d.width * k, h = d.length * k * .62, x = 420 - w / 2, y = 775 - h, skew = 26;
+    const fringe = d.edge === 'fringe' ? `<path d="M${x - 5} ${y}V${y + h}M${x + w + 5} ${y}V${y + h}" stroke="#f3ead6" stroke-width="12" stroke-dasharray="3 3"/>` : '';
+    const stroke = { bound: 'stroke="#17333a" stroke-width="5"', whip: 'stroke="#f3ead6" stroke-width="6" stroke-dasharray="5 4"', fringe: '' }[d.edge];
+    const boards = Array.from({ length: 9 }, (_, i) => `<path d="M0 ${470 + i * 42}H840" stroke="#a87b4c" stroke-width="2"/>`).join('');
+    $('scene').innerHTML = `<defs>${d.weave.pattern('floor', 1.3)}</defs>
+      <rect y="460" width="840" height="340" fill="#c39560"/>${boards}<rect y="446" width="840" height="16" fill="#f4f7f6"/>
+      <rect x="600" y="140" width="130" height="170" fill="#f4f7f6"/><circle cx="665" cy="212" r="38" fill="#b3401f"/><path d="M610 300l45-48 30 26 20-16 15 38z" fill="#17333a"/>
+      <path d="M100 250v270M70 522h60" stroke="#17333a" stroke-width="6"/><path d="M66 254l16-58h36l16 58z" fill="#e2b04a"/>
+      <g fill="#2f6168"><rect x="200" y="330" width="440" height="120" rx="22"/><rect x="170" y="380" width="60" height="120" rx="20"/><rect x="610" y="380" width="60" height="120" rx="20"/></g>
+      <rect x="226" y="425" width="194" height="50" rx="10" fill="#417982"/><rect x="422" y="425" width="194" height="50" rx="10" fill="#417982"/><path d="M195 500v22M645 500v22" stroke="#17333a" stroke-width="10"/>
+      ${fringe}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#floor)" ${stroke}/>`;
+  }
+  drawList() {
+    $('count').textContent = this.pieces.length;
+    if (!this.pieces.length) { $('list').innerHTML = `<div class="empty"><h2>Nothing to cut yet</h2><p>Set a weave and size, and each rug you add will be listed here to scale.</p><button class="go" id="another">Measure a rug</button></div>`; return; }
+    $('list').innerHTML = `<h2>Your cutting list</h2>` + this.pieces.map((p, i) => `<div class="piece">${p.thumb('pc' + i)}<div><b>${p.weave.name}</b><small>${p.width} × ${p.length} cm</small><small>${EDGES[p.edge].label}</small><button class="undo" data-drop="${i}">Take off list</button></div><b>${pounds(p.cost)}</b></div>`).join('') +
+      `<div class="total"><span>Total</span><span>${pounds(this.pieces.reduce((s, p) => s + p.cost, 0))}</span></div><button class="go" id="book">Send to the cutting room</button><p class="note" id="booked" role="status">Rolled and delivered free in about ten days.</p><button class="undo" id="another" style="background:none;border:0;padding:10px 0;text-decoration:underline">Measure another rug</button>`;
+  }
+  show(name) {
+    for (const p of ['measure', 'list']) { $(p).hidden = p !== name; $('tab-' + p).setAttribute('aria-selected', p === name); }
+    $(name).scrollTop = 0;
+  }
+}
+new Studio();
+</script>
+</body>
+</html>

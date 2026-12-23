@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarn Watch Company</title>
+<style>
+:root{--bg:#e4e6e3;--ink:#20251f;--moss:#3f5a34;--mid:#5b6259;--rule:#b4bab1}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color:var(--ink);font:17px/1.55 Optima,Candara,"Noto Sans",sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--moss);outline-offset:4px}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:26px 5vw 18px}
+.top a{text-decoration:none}
+.top .mark{font-size:26px;letter-spacing:.02em}
+.top nav{display:flex;gap:28px}
+.top nav a{border-bottom:1px solid transparent;padding:4px 0}
+.top nav a:hover{border-color:currentColor}
+#view{flex:1;display:flex;flex-direction:column}
+.lineup{padding:3vh 5vw 60px}
+.lineup h1{font-weight:400;font-size:clamp(34px,4.6vw,62px);line-height:1.08;max-width:17ch;margin-bottom:5vh}
+.shelf{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--rule)}
+.shelf a{text-decoration:none;padding:20px 12px 0 0}
+.shelf svg{width:100%;height:auto;display:block;transition:transform .35s}
+.shelf a:hover svg{transform:translateY(-8px)}
+.shelf b{display:block;font-weight:400;font-size:21px;margin-top:14px}
+.shelf span{color:var(--mid);font-size:15px;display:block}
+.watch{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:3vw;padding:2vh 5vw 50px;align-items:center}
+.watch .face svg{display:block;margin:auto;width:100%;max-height:600px}
+.watch h1{font-weight:400;font-size:50px;line-height:1.05;margin:10px 0 18px}
+.back{font-size:15px}
+.spec{margin-top:26px;border-collapse:collapse;width:100%;font-size:15px}
+.spec th,.spec td{font-weight:400;text-align:left;border-top:1px solid var(--rule);padding:8px 0}
+.spec th{color:var(--mid);width:42%}
+.choose h2{font-weight:400;font-size:18px;margin-bottom:8px}
+.straps{border:0;padding:0;margin-bottom:26px}
+.straps label{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.straps input,.choose select{accent-color:var(--moss)}
+.straps input{width:18px;height:18px}
+.straps i{width:32px;height:16px;border-radius:2px}
+.straps em{margin-left:auto;font-style:normal;color:var(--mid);font-size:15px}
+.choose select{width:100%;font:inherit;padding:11px 8px;background:transparent;border:1px solid var(--mid);border-radius:0;color:inherit;margin-bottom:26px}
+.cost{font-size:30px;margin-bottom:14px}
+.solid{display:inline-block;width:100%;text-align:center;font:inherit;font-size:18px;background:var(--moss);color:#fff;border:0;padding:15px 24px;cursor:pointer;text-decoration:none}
+.solid:hover{background:#2c4124}
+.fine{font-size:14px;color:var(--mid);margin-top:12px}
+.tray{padding:3vh 5vw 60px;max-width:900px}
+.tray h1{font-weight:400;font-size:46px;margin-bottom:20px}
+.tray ul{list-style:none;padding:0;margin-bottom:24px}
+.tray li{display:grid;grid-template-columns:80px 1fr auto;gap:20px;align-items:center;border-top:1px solid var(--rule);padding:14px 0}
+.tray li svg{width:80px;height:110px}
+.tray li button{font:inherit;font-size:15px;background:none;border:0;padding:6px 0;text-decoration:underline;color:inherit;cursor:pointer}
+.tray p{margin-bottom:22px}
+.tray .solid{width:auto}
+@media(max-width:800px){
+ .top{padding:18px 20px 12px}.top .mark{font-size:22px}.top nav{gap:18px}
+ .lineup{padding:16px 20px 40px}.lineup h1{margin-bottom:24px}
+ .shelf{grid-template-columns:1fr 1fr;column-gap:20px;row-gap:22px}
+ .shelf a{padding-right:0}.shelf svg{height:210px}
+ .watch{display:flex;flex-direction:column;align-items:stretch;gap:22px;padding:6px 20px 40px}
+ .watch h1{font-size:38px;margin:6px 0 10px}
+ .watch .face{order:-1}.watch .face svg{height:300px}
+ .tray{padding:16px 20px 40px}.tray h1{font-size:36px}
+ .tray li{grid-template-columns:60px 1fr auto;gap:12px}.tray li svg{width:60px}
+}
+@media(prefers-reduced-motion:reduce){.shelf svg{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="#/">Tarn</a>
+  <nav><a href="#/">Watches</a><a href="#/tray">Tray <span id="tray-count">0</span></a></nav>
+</header>
+<main id="view"></main>
+<script>
+const watches = {
+  fell:    { name: 'Fell',    price: 465, dial: '#2f4a3a', hand: '#f1efe4', marks: 'baton',  strap: 'tan',   size: '38 mm', move: 'Automatic, 41 h reserve', depth: '100 m', text: 'A walking watch. The green dial goes nearly black in shade and comes back when you step into the sun.' },
+  mere:    { name: 'Mere',    price: 390, dial: '#f3f1e9', hand: '#26313d', marks: 'dot',    strap: 'black', size: '36 mm', move: 'Hand-wound, 48 h reserve', depth: '30 m', text: 'The quiet one. Eleven dots, two hands, and a crown you turn with your morning coffee.' },
+  scree:   { name: 'Scree',   price: 540, dial: '#6f7478', hand: '#f08a2c', marks: 'arabic', strap: 'olive', size: '40 mm', move: 'Automatic, 60 h reserve', depth: '200 m', text: 'Built for rough handling, with a sapphire crystal sunk below the bezel so it rarely takes the knock.' },
+  gill:    { name: 'Gill',    price: 610, dial: '#1c3a5c', hand: '#f1efe4', marks: 'dot',    strap: 'steel', size: '39 mm', move: 'Automatic, 60 h reserve', depth: '300 m', text: 'Our diver. Large lume plots, a crown that screws down, and a bracelet that sizes without tools.' },
+  lowther: { name: 'Lowther', price: 725, dial: '#7c2b2a', hand: '#f0d9a8', marks: 'baton',  strap: 'black', size: '37 mm', move: 'Hand-wound, 72 h reserve', depth: '50 m', text: 'Oxblood enamel fired four times. No two dials cool to quite the same red.' },
+  kirk:    { name: 'Kirk',    price: 345, dial: '#d8c9a3', hand: '#2a2622', marks: 'arabic', strap: 'olive', size: '38 mm', move: 'Quartz, 5 year cell', depth: '50 m', text: 'Numerals borrowed from a village church clock. Pick it up after a month in a drawer and it is still right.' }
+};
+const straps = {
+  tan:   { name: 'Tan bridle leather', colour: '#a5683a', extra: 0 },
+  black: { name: 'Black calf leather', colour: '#262625', extra: 0 },
+  olive: { name: 'Olive canvas',       colour: '#676b43', extra: 0 },
+  steel: { name: 'Steel bracelet',     colour: '#9da3a6', extra: 85 }
+};
+const wrists = ['Small, 14 to 16 cm', 'Regular, 16 to 19 cm', 'Large, 19 to 22 cm'];
+const view = document.getElementById('view');
+const tray = [];
+const gbp = n => `£${n.toLocaleString('en-GB')}`;
+
+function picture(watch, strapKey = watch.strap) {
+  const s = straps[strapKey].colour;
+  const hours = [...Array(12).keys()].map(h => {
+    const a = h * Math.PI / 6, at = r => [100 + r * Math.sin(a), 150 - r * Math.cos(a)].map(v => v.toFixed(1));
+    if (watch.marks === 'dot') return `<circle cx="${at(46)[0]}" cy="${at(46)[1]}" r="${h % 3 ? 2.4 : 4}" fill="${watch.hand}"/>`;
+    if (watch.marks === 'arabic') return `<text x="${at(43)[0]}" y="${+at(43)[1] + 4.5}" font-size="13" text-anchor="middle" fill="${watch.hand}">${h || 12}</text>`;
+    return `<path d="M${at(50)}L${at(h % 3 ? 43 : 38)}" stroke="${watch.hand}" stroke-width="${h % 3 ? 2 : 4}"/>`;
+  }).join('');
+  const links = strapKey === 'steel' ? [...Array(7).keys()].map(i => `<path d="M68 ${12 + i * 11}h64M68 ${222 + i * 11}h64" stroke="#767c80" stroke-width="2"/>`).join('') : `<path d="M74 8v80M126 8v80M74 212v80M126 212v80" stroke="#fff" stroke-opacity=".45" stroke-dasharray="4 3"/>`;
+  return `<svg viewBox="20 0 160 300" role="img" aria-label="${watch.name} on ${straps[strapKey].name.toLowerCase()}">
+    <path d="M68 4q32-6 64 0v96H68zM68 200h64v96q-32 6-64 0z" fill="${s}"/>${links}
+    <rect x="164" y="143" width="10" height="14" rx="2" fill="#8d9396"/><path d="M62 82h12l-4 30H56zM138 82h-12l4 30h14zM62 218h12l-4-30H56zM138 218h-12l4-30h14z" fill="#a9afb1"/>
+    <circle cx="100" cy="150" r="66" fill="#c3c8c9"/><circle cx="100" cy="150" r="60" fill="#878e91"/><circle cx="100" cy="150" r="57" fill="${watch.dial}"/>${hours}
+    <g stroke="${watch.hand}" stroke-linecap="round"><path d="M100 150 78 134" stroke-width="5"/><path d="M100 150 128 118" stroke-width="3.4"/><path d="M100 162V104" stroke-width="1"/></g><circle cx="100" cy="150" r="3.5" fill="${watch.hand}"/></svg>`;
+}
+
+const pages = {
+  lineup: () => `<section class="lineup"><h1>Six watches, assembled beside a cold lake.</h1><div class="shelf">${Object.entries(watches).map(([id, w]) =>
+    `<a href="#/watch/${id}">${picture(w)}<b>${w.name}</b><span>${w.size}</span><span>${gbp(w.price)}</span></a>`).join('')}</div></section>`,
+
+  watch: id => {
+    const w = watches[id];
+    return `<article class="watch" data-id="${id}">
+      <div><a class="back" href="#/">All watches</a><h1>${w.name}</h1><p>${w.text}</p>
+        <table class="spec"><tr><th>Case</th><td>${w.size} steel</td></tr><tr><th>Movement</th><td>${w.move}</td></tr><tr><th>Water</th><td>${w.depth}</td></tr></table></div>
+      <div class="face">${picture(w)}</div>
+      <div class="choose"><h2 id="strap-label">Strap</h2>
+        <fieldset class="straps" aria-labelledby="strap-label">${Object.entries(straps).map(([k, s]) => `<label><input type="radio" name="strap" value="${k}" ${k === w.strap ? 'checked' : ''}><i style="background:${s.colour}"></i>${s.name}${s.extra ? `<em>+${gbp(s.extra)}</em>` : ''}</label>`).join('')}</fieldset>
+        <h2><label for="wrist">Wrist</label></h2>
+        <select id="wrist">${wrists.map((t, i) => `<option ${i === 1 ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <p class="cost">${gbp(w.price + straps[w.strap].extra)}</p>
+        <button type="button" class="solid place">Place in tray</button>
+        <p class="fine">Ships within three days. Sixty days to change your mind.</p></div>
+    </article>`;
+  },
+
+  tray: () => tray.length
+    ? `<section class="tray"><h1>Your tray</h1><ul>${tray.map((t, i) => `<li>${picture(watches[t.id], t.strap)}<div>${watches[t.id].name}<br><small>${straps[t.strap].name}. ${t.wrist}</small><br><button type="button" data-remove="${i}">Put back</button></div><span>${gbp(t.price)}</span></li>`).join('')}</ul>
+       <p>Total ${gbp(tray.reduce((sum, t) => sum + t.price, 0))}, insured delivery included.</p><button type="button" class="solid" data-pay>Continue to payment</button><p class="fine" role="status"></p></section>`
+    : `<section class="tray"><h1>Your tray</h1><p>The tray is empty. Choose a watch, fit a strap, and it will wait for you here.</p><a class="solid" href="#/">See the watches</a></section>`
+};
+
+function render() {
+  const [, page, id] = location.hash.split('/');
+  view.innerHTML = page === 'watch' && watches[id] ? pages.watch(id) : page === 'tray' ? pages.tray() : pages.lineup();
+  document.getElementById('tray-count').textContent = tray.length;
+  scrollTo(0, 0);
+}
+
+function placeInTray(event) {
+  const card = event.currentTarget.closest('.watch');
+  const id = card.dataset.id;
+  const strap = card.querySelector('[name=strap]:checked').value;
+  tray.push({ id, strap, wrist: card.querySelector('#wrist').value, price: watches[id].price + straps[strap].extra });
+  location.hash = '#/tray';
+}
+
+function setup() {
+  view.addEventListener('change', e => {
+    if (e.target.name !== 'strap') return;
+    const w = watches[view.querySelector('.watch').dataset.id];
+    view.querySelector('.face').innerHTML = picture(w, e.target.value);
+    view.querySelector('.cost').textContent = gbp(w.price + straps[e.target.value].extra);
+  });
+  view.addEventListener('click', e => {
+    if (e.target.dataset.remove) { tray.splice(+e.target.dataset.remove, 1); render(); }
+    if ('pay' in e.target.dataset) view.querySelector('[role=status]').textContent = 'This is a demonstration shop, so no payment is taken.';
+  });
+  document.querySelectorAll('.place').forEach(btn => btn.addEventListener('click', placeInTray));
+  window.addEventListener('hashchange', render);
+  render();
+}
+
+setup();
+</script>
+</body>
+</html>

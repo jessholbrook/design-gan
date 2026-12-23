@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Osei &amp; Daughter, bakers on Tern Street</title>
+<style>
+  body { margin:0; background:#ffe27a; color:#17308f; font-family: Rockwell, "Rockwell Nova", "Roboto Slab", "Courier Prime", Georgia, serif; font-size:17px; line-height:1.45 }
+  * { box-sizing:border-box }
+  .awning { height:46px; background:repeating-linear-gradient(90deg,#17308f 0 44px,#fff 44px 88px); border-radius:0 0 14px 14px }
+  .wrap { max-width:1140px; margin:auto; padding:0 28px 60px; display:grid; grid-template-columns:1fr 350px; gap:0 56px }
+  .hello { grid-column:1/-1; padding:34px 0 26px }
+  .hello h1 { font-size:46px; line-height:1.05; margin:0 0 10px; font-weight:700 }
+  .hello p { margin:0; max-width:56ch }
+  h2 { font-size:25px; margin:34px 0 4px }
+  fieldset { border:0; padding:0; margin:0; min-width:0 }
+  legend { font-size:25px; font-weight:700; padding:0; margin-bottom:12px }
+  .days { display:flex; gap:8px }
+  .days label { flex:1; position:relative; text-align:center; border:2px solid #17308f; border-radius:10px; padding:9px 4px; cursor:pointer; line-height:1.25 }
+  .days input { position:absolute; opacity:0 }
+  .days label:has(:checked) { background:#17308f; color:#fff }
+  .days label:has(:focus-visible) { outline:3px solid #d1361f; outline-offset:2px }
+  .days b { display:block }
+  .days span { font-size:15px }
+  .item { display:grid; grid-template-columns:70px 1fr 62px 138px; gap:16px; align-items:center; padding:13px 0; border-bottom:2px dotted #17308f }
+  .item svg { width:70px; height:54px; display:block }
+  .item h3 { margin:0; font-size:19px }
+  .item p { margin:0; font-size:15px }
+  .item .p { text-align:right; font-weight:700 }
+  .qty { display:flex; border:2px solid #17308f; border-radius:10px; background:#fff; overflow:hidden }
+  .qty button { width:44px; height:44px; border:0; background:#fff; color:#17308f; font:700 22px/1 inherit; font-size:22px; cursor:pointer }
+  .qty button:hover { background:#dbe3ff }
+  .qty input { width:46px; border:0; text-align:center; font:inherit; font-weight:700; color:#17308f; appearance:textfield; -moz-appearance:textfield; background:none }
+  .qty input::-webkit-inner-spin-button { appearance:none }
+  .off { color:#5f5a35 }
+  .off svg { opacity:.35 }
+  .off .qty { visibility:hidden }
+  .docket { position:sticky; top:20px; align-self:start; background:#fff; color:#1c1c1c; padding:26px 24px 34px; font:16px/1.5 ui-monospace, Menlo, Consolas, "Courier New", monospace;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),95% 100%,90% calc(100% - 10px),85% 100%,80% calc(100% - 10px),75% 100%,70% calc(100% - 10px),65% 100%,60% calc(100% - 10px),55% 100%,50% calc(100% - 10px),45% 100%,40% calc(100% - 10px),35% 100%,30% calc(100% - 10px),25% 100%,20% calc(100% - 10px),15% 100%,10% calc(100% - 10px),5% 100%,0 calc(100% - 10px)) }
+  .docket h2 { margin:0; font-size:20px }
+  .docket table { width:100%; border-collapse:collapse; margin:14px 0 }
+  .docket td { padding:4px 0; vertical-align:top }
+  .docket td:first-child { width:3.2ch }
+  .docket td:last-child { text-align:right }
+  .docket .tot { display:flex; justify-content:space-between; border-top:2px dashed #1c1c1c; padding-top:10px; font-weight:700; font-size:19px }
+  .docket label { display:block; margin:16px 0 4px }
+  .docket input { width:100%; font:inherit; padding:11px; border:2px solid #1c1c1c; border-radius:0 }
+  .docket .send { width:100%; margin-top:14px; font:inherit; font-weight:700; padding:14px; border:0; background:#d1361f; background:#bd2d18; color:#fff; cursor:pointer }
+  .send:disabled { background:#dcdcdc; color:#555; cursor:default }
+  #note:empty { display:none }
+  #note { margin:12px 0 0; font-weight:700 }
+  .peek { display:none }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline:3px solid #d1361f; outline-offset:-3px }
+  @media (max-width:860px) {
+    .wrap { display:block; padding:0 18px 100px }
+    .hello h1 { font-size:35px }
+    .days { flex-wrap:wrap }
+    .days label { flex:1 1 30% }
+    .item { grid-template-columns:52px 1fr auto; gap:6px 12px }
+    .item svg { width:52px; height:42px }
+    .item .p { grid-column:3; grid-row:1; align-self:start }
+    .item .qty { grid-column:2/4; justify-self:end }
+    .item.off .qty { display:none }
+    .docket { position:static; margin-top:36px }
+    .peek { display:flex; justify-content:space-between; position:fixed; inset:auto 0 0; background:#17308f; color:#fff; padding:17px 20px; font-weight:700 }
+  }
+</style>
+</head>
+<body>
+<div class="awning"></div>
+<form class="wrap" id="order">
+  <header class="hello">
+    <h1>Tell us tonight,<br>collect it warm.</h1>
+    <p>Osei &amp; Daughter bake at 14 Tern Street. Fill in the list, leave your name, and pay when you pick up. Nothing is charged here.</p>
+  </header>
+
+  <div class="list">
+    <fieldset>
+      <legend>Which morning are you coming?</legend>
+      <div class="days">
+        <label><input type="radio" name="day" value="wed" checked><b>Wed</b><span>7 to 1</span></label>
+        <label><input type="radio" name="day" value="thu"><b>Thu</b><span>7 to 1</span></label>
+        <label><input type="radio" name="day" value="fri"><b>Fri</b><span>7 to 3</span></label>
+        <label><input type="radio" name="day" value="sat"><b>Sat</b><span>8 to 2</span></label>
+        <label><input type="radio" name="day" value="sun"><b>Sun</b><span>9 to 12</span></label>
+      </div>
+    </fieldset>
+
+    <h2>Loaves</h2>
+    <div class="item" data-name="Tern Street sour" data-pence="440" data-days="wed thu fri sat sun">
+      <svg viewBox="0 0 70 54"><ellipse cx="35" cy="30" rx="31" ry="20" fill="#a8581f"/><path d="M18 22q17 12 34 0M16 32q19 12 38 0" stroke="#ffe9c2" stroke-width="4" fill="none"/></svg>
+      <div><h3>Tern Street sour</h3><p>800g, dark crust, two days in the making</p></div></div>
+    <div class="item" data-name="Tin loaf" data-pence="310" data-days="wed thu fri sat">
+      <svg viewBox="0 0 70 54"><path d="M8 48V26C2 10 20 6 35 6s33 4 27 20v22z" fill="#c67a2e"/><path d="M14 43V27q-3-14 21-14t21 14v16z" fill="#ffe9c2"/></svg>
+      <div><h3>Tin loaf</h3><p>White, square, the one for toast. Sliced if you ask</p></div></div>
+    <div class="item" data-name="Rye and caraway" data-pence="480" data-days="thu sat">
+      <svg viewBox="0 0 70 54"><rect x="4" y="13" width="62" height="32" rx="16" fill="#5a3219"/><path d="M18 20l6 18M32 20l6 18M46 20l6 18" stroke="#d8b48a" stroke-width="3"/></svg>
+      <div><h3>Rye and caraway</h3><p>Close and sour, keeps all week</p></div></div>
+
+    <h2>Buns and pastry</h2>
+    <div class="item" data-name="Cardamom knot" data-pence="280" data-days="wed fri sat sun">
+      <svg viewBox="0 0 70 54"><circle cx="35" cy="28" r="22" fill="#c67a2e"/><path d="M20 20q16-10 28 4t-14 18-10-16 24-2" stroke="#7a3c12" stroke-width="5" fill="none"/></svg>
+      <div><h3>Cardamom knot</h3><p>Sticky underneath</p></div></div>
+    <div class="item" data-name="Butter croissant" data-pence="260" data-days="fri sat sun">
+      <svg viewBox="0 0 70 54"><path d="M4 42Q6 8 35 8t31 34q-10-2-15-14-16-8-32 0Q14 40 4 42z" fill="#d98a35"/><path d="M22 13l5 13M35 9v15M48 13l-5 13" stroke="#8f4c17" stroke-width="3"/></svg>
+      <div><h3>Butter croissant</h3><p>Friday to Sunday, and they do run out</p></div></div>
+    <div class="item" data-name="Ghanaian sugar bread" data-pence="350" data-days="wed thu fri sat sun">
+      <svg viewBox="0 0 70 54"><path d="M5 46V30a10 10 0 0 1 20-6 10 10 0 0 1 20 0 10 10 0 0 1 20 6v16z" fill="#d98a35"/><path d="M25 24v22M45 24v22" stroke="#8f4c17" stroke-width="3"/></svg>
+      <div><h3>Ghanaian sugar bread</h3><p>Grandad Osei's recipe, soft, a little nutmeg</p></div></div>
+
+    <h2>For a table</h2>
+    <div class="item" data-name="Plum slab, serves 8" data-pence="1900" data-days="fri sat">
+      <svg viewBox="0 0 70 54"><rect x="4" y="14" width="62" height="30" rx="3" fill="#e2a95a"/><g fill="#7b2350"><circle cx="17" cy="23" r="6"/><circle cx="35" cy="23" r="6"/><circle cx="53" cy="23" r="6"/><circle cx="17" cy="36" r="5"/><circle cx="35" cy="36" r="5"/><circle cx="53" cy="36" r="5"/></g></svg>
+      <div><h3>Plum slab, serves 8</h3><p>Yeasted base, tart fruit, cut or whole</p></div></div>
+    <div class="item" data-name="Dozen soft rolls" data-pence="620" data-days="wed thu fri sat sun">
+      <svg viewBox="0 0 70 54"><g fill="#c67a2e" stroke="#8f4c17" stroke-width="2"><circle cx="16" cy="18" r="11"/><circle cx="35" cy="18" r="11"/><circle cx="54" cy="18" r="11"/><circle cx="16" cy="37" r="11"/><circle cx="35" cy="37" r="11"/><circle cx="54" cy="37" r="11"/></g></svg>
+      <div><h3>Dozen soft rolls</h3><p>Floury tops, for barbecues and funerals</p></div></div>
+  </div>
+
+  <aside class="docket" id="docket">
+    <h2>Your order</h2>
+    <div>Pick up <span id="when"></span></div>
+    <table><tbody id="lines"></tbody></table>
+    <div class="tot"><span>To pay in shop</span><span id="total"></span></div>
+    <label for="who">Name for the bag</label>
+    <input id="who" name="who" autocomplete="name" required>
+    <button class="send" id="send">Send to the bakery</button>
+    <p id="note" role="status"></p>
+  </aside>
+</form>
+<a class="peek" href="#docket"><span id="peekCount"></span><span id="peekTotal"></span></a>
+
+<script>
+(function () {
+  var form = document.getElementById('order');
+  var rows = [].slice.call(document.querySelectorAll('.item'));
+  var note = document.getElementById('note');
+  var dayNames = { wed:'Wednesday', thu:'Thursday', fri:'Friday', sat:'Saturday', sun:'Sunday' };
+
+  function el(tag, attrs, text) {
+    var node = document.createElement(tag);
+    for (var a in attrs) node.setAttribute(a, attrs[a]);
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function money(pence) { return '£' + (pence / 100).toFixed(2); }
+
+  rows.forEach(function (row) {
+    var name = row.dataset.name;
+    row.appendChild(el('div', { 'class':'p' }, money(row.dataset.pence)));
+    var box = el('div', { 'class':'qty' });
+    box.appendChild(el('button', { type:'button', 'data-step':'-1', 'aria-label':'One fewer ' + name }, '−'));
+    box.appendChild(el('input', { type:'number', min:'0', max:'20', value:'0', inputmode:'numeric', 'aria-label':'How many: ' + name }));
+    box.appendChild(el('button', { type:'button', 'data-step':'1', 'aria-label':'One more ' + name }, '+'));
+    row.appendChild(box);
+    row.blurb = row.querySelector('p').textContent;
+  });
+
+  function amount(row) {
+    var n = parseInt(row.querySelector('input').value, 10);
+    return n > 0 ? Math.min(n, 20) : 0;
+  }
+
+  function changeDay() {
+    var day = form.elements.day.value, lost = [];
+    rows.forEach(function (row) {
+      var baked = row.dataset.days.split(' ').indexOf(day) > -1;
+      row.classList.toggle('off', !baked);
+      row.querySelector('p').textContent = baked ? row.blurb :
+        'Not baked ' + dayNames[day] + '. Try ' + row.dataset.days.split(' ').map(function (d) { return dayNames[d]; }).join(' or ');
+      if (!baked && amount(row)) { lost.push(row.dataset.name); row.querySelector('input').value = 0; }
+    });
+    note.textContent = lost.length ? 'Taken off, not baked that day: ' + lost.join(', ') + '.' : '';
+    tally();
+  }
+
+  function tally() {
+    var body = document.getElementById('lines'), sum = 0, count = 0;
+    body.textContent = '';
+    rows.forEach(function (row) {
+      var n = amount(row);
+      if (!n) return;
+      var tr = el('tr');
+      tr.appendChild(el('td', {}, n));
+      tr.appendChild(el('td', {}, row.dataset.name));
+      tr.appendChild(el('td', {}, money(n * row.dataset.pence)));
+      body.appendChild(tr);
+      sum += n * row.dataset.pence; count += n;
+    });
+    if (!count) {
+      var blank = el('tr');
+      blank.appendChild(el('td', { colspan:'3', style:'text-align:left' }, 'Nothing yet. Use the + beside anything on the list.'));
+      body.appendChild(blank);
+    }
+    document.getElementById('when').textContent = dayNames[form.elements.day.value];
+    document.getElementById('total').textContent = money(sum);
+    document.getElementById('peekTotal').textContent = money(sum);
+    document.getElementById('peekCount').textContent = count ? 'See your order (' + count + ')' : 'Nothing ordered yet';
+    document.getElementById('send').disabled = !count;
+  }
+
+  form.addEventListener('click', function (e) {
+    var step = e.target.getAttribute('data-step');
+    if (!step) return;
+    var input = e.target.parentNode.querySelector('input');
+    input.value = Math.max(0, Math.min(20, (parseInt(input.value, 10) || 0) + Number(step)));
+    note.textContent = '';
+    tally();
+  });
+  form.addEventListener('input', function (e) {
+    if (e.target.name === 'day') changeDay();
+    else if (e.target.type === 'number') { note.textContent = ''; tally(); }
+  });
+  form.addEventListener('focusout', function (e) {
+    if (e.target.type === 'number') e.target.value = amount(e.target.closest('.item'));
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var who = form.elements.who.value.trim(), day = dayNames[form.elements.day.value];
+    rows.forEach(function (row) { row.querySelector('input').value = 0; });
+    form.elements.who.value = '';
+    tally();
+    note.textContent = 'Thank you, ' + who + '. We will have it bagged for ' + day + '.';
+  });
+  changeDay();
+})();
+</script>
+</body>
+</html>

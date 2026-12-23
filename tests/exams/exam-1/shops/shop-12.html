@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Long Table | Board games</title>
+<style>
+:root { --wall:#cfdcd9; --ink:#1d2b33; --wood:#7a4f35; --paper:#fbfcfa; --plum:#5b2348; }
+* { box-sizing:border-box; margin:0; }
+html { background:var(--wall); }
+body { color:var(--ink); font:16px/1.5 Verdana, "DejaVu Sans", Geneva, sans-serif; min-height:100vh; }
+button, input, select { font:inherit; color:inherit; }
+button { cursor:pointer; }
+:focus-visible { outline:3px solid var(--plum); outline-offset:3px; }
+
+.top { display:grid; grid-template-columns:1fr auto; align-items:center; padding:22px 40px; }
+.top h1 { font:700 30px/1 "Gill Sans", "Gill Sans MT", "Trebuchet MS", sans-serif; }
+.top button { background:none; border:2px solid var(--ink); padding:10px 18px; min-height:46px; }
+.ask { padding:18px 40px 30px; font:400 27px/1.7 "Gill Sans", "Gill Sans MT", "Trebuchet MS", sans-serif; }
+.ask select { border:0; border-bottom:3px solid var(--plum); background:none; color:var(--plum); font-weight:700; padding:2px 4px; min-height:44px; }
+.ask output { display:block; font-size:17px; }
+
+.shelf { display:flex; align-items:flex-end; gap:5px; height:430px; padding:0 40px; border-bottom:22px solid var(--wood); box-shadow:0 14px 20px -10px #1d2b3366; }
+.spine { flex:1 1 0; height:var(--tall); max-width:150px; border:0; background:var(--box); color:var(--type); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:18px 0; transition:transform .2s; box-shadow:inset -7px 0 #0000001f; }
+.spine:hover { transform:translateY(-14px); }
+.spine b { writing-mode:vertical-rl; transform:rotate(180deg); font:700 28px/1 var(--face); white-space:nowrap; }
+.spine[hidden] { display:none; }
+.spine svg { width:44px; height:44px; }
+.spine i { font-style:normal; font-size:15px; }
+.below { display:grid; grid-template-columns:repeat(3,1fr); gap:40px; padding:46px 40px; max-width:1100px; }
+.below h2 { font-size:17px; margin-bottom:4px; }
+
+dialog { border:0; padding:0; background:var(--paper); color:var(--ink); }
+dialog::backdrop { background:#1d2b33b0; }
+#box { width:min(880px, 94vw); margin:auto; max-height:94vh; }
+.open { display:grid; grid-template-columns:340px 1fr; }
+.lid { background:var(--box); color:var(--type); padding:30px; display:flex; flex-direction:column; justify-content:space-between; min-height:470px; }
+.lid h2 { font:700 44px/1.02 var(--face); }
+.lid svg { width:170px; align-self:center; }
+.inside { padding:30px; }
+.inside > p { margin-bottom:16px; }
+.edition { display:flex; gap:12px; align-items:center; padding:11px 0; border-top:1px solid #aab8b6; min-height:48px; }
+.edition input { width:20px; height:20px; accent-color:var(--plum); }
+.edition span:last-child { margin-left:auto; font-weight:700; }
+.buy { display:flex; gap:12px; margin-top:20px; }
+.buy select { width:76px; padding:0 8px; border:2px solid var(--ink); background:#fff; }
+.solid { background:var(--plum); color:#fff; border:0; padding:14px 22px; font-weight:700; flex:1; }
+.solid:disabled { background:#d5dad8; color:#59666a; cursor:default; }
+.plain { background:none; border:0; text-decoration:underline; min-height:44px; padding:0; }
+
+#trolley { width:min(410px, 100vw); height:100vh; max-height:none; margin:0 0 0 auto; }
+#trolley[open] { display:flex; flex-direction:column; padding:26px; }
+#trolley header { display:flex; justify-content:space-between; align-items:center; }
+#trolley ul { list-style:none; padding:0; flex:1; overflow:auto; margin:14px 0; }
+#trolley li { display:grid; grid-template-columns:14px 1fr auto; gap:0 14px; padding:14px 0; border-bottom:1px solid #aab8b6; }
+#trolley li::before { content:""; background:var(--box); grid-row:1/4; }
+#trolley li button { justify-self:start; grid-column:2; }
+.due { display:flex; justify-content:space-between; font-weight:700; margin-bottom:14px; }
+#trolley .solid { flex:none; }
+
+@media (max-width:760px) {
+  .top { padding:16px 18px; } .top h1 { font-size:23px; }
+  .ask { padding:8px 18px 20px; font-size:21px; }
+  .shelf { flex-direction:column; align-items:center; height:auto; padding:0 18px; gap:3px; }
+  .spine { flex:none; flex-direction:row; width:var(--tall); max-width:100%; height:62px; padding:0 14px; box-shadow:inset 0 -6px #0000001f; }
+  .spine:hover { transform:none; }
+  .spine b { writing-mode:horizontal-tb; transform:none; font-size:22px; }
+  .spine svg { width:34px; }
+  .below { grid-template-columns:1fr; gap:20px; padding:34px 18px; }
+  .open { grid-template-columns:1fr; }
+  .lid { min-height:0; flex-direction:row; align-items:center; padding:20px; }
+  .lid h2 { font-size:31px; } .lid svg { width:84px; }
+  .inside { padding:20px; }
+}
+@media (prefers-reduced-motion:reduce) { .spine { transition:none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>The Long Table</h1>
+  <button type="button" id="openTrolley">Trolley: <span id="count">0</span></button>
+</header>
+
+<form class="ask" id="ask">
+  There are <label><select name="players" aria-label="Number of players">
+    <option value="0">any number</option><option value="1">one</option><option value="2">two</option><option value="4">four</option><option value="6">six</option></select></label>
+  of us and we have <label><select name="minutes" aria-label="Time available">
+    <option value="999">all night</option><option value="30">half an hour</option><option value="60">an hour</option><option value="120">two hours</option></select></label>.
+  <output id="found"></output>
+</form>
+
+<main>
+  <div class="shelf" id="shelf"></div>
+  <section class="below">
+    <div><h2>Played before it's shelved</h2><p>Every game here has been to at least five of our Thursday nights.</p></div>
+    <div><h2>Missing a piece?</h2><p>Write to us and we'll post you a new one, even years later.</p></div>
+    <div><h2>Postage</h2><p>£4 for any number of games. Free over £60.</p></div>
+  </section>
+</main>
+
+<dialog id="box" aria-label="Game details"></dialog>
+
+<dialog id="trolley" aria-labelledby="tt">
+  <header><h2 id="tt">Trolley</h2><button type="button" class="plain" data-close>Close</button></header>
+  <ul id="lines"></ul>
+  <div class="due"><span>With postage</span><span id="due"></span></div>
+  <button type="button" class="solid" id="checkout">Go to checkout</button>
+</dialog>
+
+<script>
+const SERIF = 'Didot, "Bodoni MT", Georgia, serif';
+const FAT = 'Impact, "Arial Black", "DejaVu Sans Condensed", sans-serif';
+const ROUND = '"Trebuchet MS", "Gill Sans", sans-serif';
+
+const GAMES = [
+  { id: 101, title: 'Lighthouse Tax', price: 38, players: [2, 4], minutes: 75, tall: 390, box: '#12466b', type: '#fff3c9', face: SERIF,
+    art: '<path d="M40 90l6-60h8l6 60zM42 18h16v10H42z"/><path d="M60 20l34-12v26zM40 20L6 8v26z" opacity=".5"/>',
+    blurb: 'You run the lamps along a bad stretch of coast. Ships pay you to stay lit, and rivals pay you more to go dark.', extra: ['With the Fog expansion', 14] },
+  { id: 102, title: 'Goose!', price: 14, players: [2, 6], minutes: 20, tall: 270, box: '#f2b632', type: '#3b1f0d', face: FAT,
+    art: '<path d="M30 20a12 12 0 1 1 22 8v22q30-6 40 6-8 30-38 30T32 62V30L14 28z"/>',
+    blurb: 'Cards fly, somebody shouts, and the slowest hand takes the goose. Works with children and works better without.', extra: ['With a wooden goose', 6] },
+  { id: 103, title: 'Orchard of Clocks', price: 52, players: [1, 4], minutes: 120, tall: 415, box: '#33582f', type: '#f7d9d0', face: SERIF,
+    art: '<circle cx="50" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="7"/><path d="M47 18h6v20l14 9-4 5-16-10zM46 72h8v24h-8z"/>',
+    blurb: 'Plant trees that fruit in different seasons, then bend time so they all ripen at once. Slow, pretty and quite mean.', extra: ['With metal seed coins', 18] },
+  { id: 104, title: 'Night Bus', price: 24, players: [2, 6], minutes: 45, tall: 320, box: '#c93a4a', type: '#ffffff', face: ROUND,
+    art: '<path fill-rule="evenodd" d="M10 20h80v56H10zM18 28v18h18V28zm23 0v18h18V28zm23 0v18h18V28z"/><circle cx="28" cy="80" r="9"/><circle cx="72" cy="80" r="9"/>',
+    blurb: 'Everyone is trying to get home, and only one of you knows the route. A bluffing game for people who like each other.', extra: ['With the Last Stop cards', 8] },
+  { id: 105, title: 'Salt & Copper', price: 61, players: [3, 5], minutes: 150, tall: 400, box: '#d9d2c0', type: '#7c3114', face: SERIF,
+    art: '<circle cx="34" cy="40" r="24"/><path d="M50 88l22-44 22 44z" opacity=".6"/>',
+    blurb: 'Trade along six rivers in a market that never sits still. The rules take ten minutes and the grudges last longer.', extra: ['With a cloth map', 22] },
+  { id: 106, title: 'Two Moles', price: 18, players: [2, 2], minutes: 25, tall: 285, box: '#4a3a63', type: '#ffd1e1', face: ROUND,
+    art: '<path d="M6 84a20 30 0 0 1 40 0zM54 84a20 30 0 0 1 40 0z"/><path d="M0 86h100v8H0z" opacity=".5"/>',
+    blurb: 'Dig towards each other in the dark. A duel for two with hidden tunnels and one very good moment in every game.', extra: ['With the Badger deck', 7] },
+  { id: 107, title: 'Marmalade War', price: 29, players: [1, 5], minutes: 60, tall: 345, box: '#e4702a', type: '#2a1206', face: FAT,
+    art: '<path d="M28 10h44v12H28zM22 28h56v62H22z"/><circle cx="50" cy="59" r="17" fill="#e4702a"/>',
+    blurb: 'Village fête, one trophy, no rules about sabotage. Draft fruit, boil it down and ruin the jar next to yours.', extra: ['With real jar tokens', 9] }
+];
+
+const pounds = n => `£${n.toFixed(2)}`;
+const picture = game => `<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">${game.art}</svg>`;
+const paint = game => `--box:${game.box};--type:${game.type};--face:${game.face.replace(/"/g, "'")};--tall:${game.tall}px`;
+const seats = ([a, b]) => a === b ? `${a} players` : `${a} to ${b} players`;
+
+class Trolley extends EventTarget {
+  #key = 'longtable-trolley';
+  lines = [];
+
+  constructor() {
+    super();
+    try { this.lines = this.#known(JSON.parse(localStorage.getItem(this.#key)) || []); } catch { this.lines = []; }
+  }
+  #known(lines) {
+    return lines.filter(line => GAMES.some(game => game.id === line.id));
+  }
+  #commit(lines) {
+    this.lines = this.#known(lines);
+    try { localStorage.setItem(this.#key, JSON.stringify(this.lines)); } catch {}
+    this.dispatchEvent(new Event('change'));
+  }
+  add({ id, edition, qty }) {
+    const match = line => line.id === id && line.edition === edition;
+    const lines = this.lines.some(match)
+      ? this.lines.map(line => match(line) ? { ...line, qty: line.qty + Number(qty) } : line)
+      : [...this.lines, { id, edition, qty: Number(qty) }];
+    this.#commit(lines);
+  }
+  remove(index) { this.#commit(this.lines.filter((_, i) => i !== index)); }
+  priceOf(line) {
+    const game = GAMES.find(g => g.id === line.id);
+    return (game.price + (line.edition === 'extra' ? game.extra[1] : 0)) * line.qty;
+  }
+  get count() { return this.lines.reduce((n, line) => n + line.qty, 0); }
+  get goods() { return this.lines.reduce((n, line) => n + this.priceOf(line), 0); }
+  get postage() { return !this.count || this.goods > 60 ? 0 : 4; }
+}
+
+const $ = id => document.getElementById(id);
+const trolley = new Trolley();
+
+function stockShelf() {
+  $('shelf').innerHTML = GAMES.map(game => `
+    <button type="button" class="spine" data-id="${game.id}" style="${paint(game)}" aria-label="${game.title}, ${pounds(game.price)}">
+      ${picture(game)}<b>${game.title}</b><i>£${game.price}</i></button>`).join('');
+}
+
+function narrow() {
+  const { players, minutes } = $('ask').elements;
+  let shown = 0;
+  for (const spine of $('shelf').children) {
+    const game = GAMES.find(g => g.id === Number(spine.dataset.id));
+    const n = Number(players.value);
+    const fits = (!n || (n >= game.players[0] && n <= game.players[1])) && game.minutes <= Number(minutes.value);
+    spine.hidden = !fits;
+    shown += fits;
+  }
+  $('found').textContent = shown ? `${shown} on the shelf. Take one down to look inside.` : 'Nothing fits that. Try a little more time.';
+}
+
+function takeDown(game) {
+  $('box').innerHTML = `<div class="open" style="${paint(game)}">
+    <div class="lid"><h2>${game.title}</h2>${picture(game)}</div>
+    <form class="inside" id="choose">
+      <p>${game.blurb}</p><p>${seats(game.players)}, about ${game.minutes} minutes.</p>
+      <input type="hidden" name="id" value="${game.id}">
+      <label class="edition"><input type="radio" name="edition" value="base" checked><span>The game</span><span>${pounds(game.price)}</span></label>
+      <label class="edition"><input type="radio" name="edition" value="extra"><span>${game.extra[0]}</span><span>${pounds(game.price + game.extra[1])}</span></label>
+      <div class="buy"><select name="qty" aria-label="Copies"><option>1</option><option>2</option><option>3</option></select>
+      <button class="solid">Add to trolley</button></div>
+      <button type="button" class="plain" data-close>Put it back</button>
+    </form></div>`;
+  $('box').showModal();
+}
+
+function drawTrolley() {
+  $('count').textContent = trolley.count;
+  $('lines').innerHTML = trolley.lines.map((line, i) => {
+    const game = GAMES.find(g => g.id === line.id);
+    return `<li style="${paint(game)}"><b>${game.title}</b><b>${pounds(trolley.priceOf(line))}</b>
+      <span>${line.edition === 'extra' ? game.extra[0] : 'The game'}, ${line.qty === 1 ? '1 copy' : line.qty + ' copies'}</span>
+      <button type="button" class="plain" data-remove="${i}">Take out</button></li>`;
+  }).join('') || '<p>Your trolley is empty. Have a look along the shelf.</p>';
+  $('due').textContent = pounds(trolley.goods + trolley.postage);
+  $('checkout').disabled = !trolley.count;
+}
+
+$('shelf').addEventListener('click', e => {
+  const spine = e.target.closest('.spine');
+  if (spine) takeDown(GAMES.find(g => g.id === Number(spine.dataset.id)));
+});
+$('box').addEventListener('submit', e => {
+  e.preventDefault();
+  trolley.add(Object.fromEntries(new FormData(e.target)));
+  $('box').close();
+  $('trolley').showModal();
+});
+$('lines').addEventListener('click', e => {
+  const out = e.target.closest('[data-remove]');
+  if (out) trolley.remove(Number(out.dataset.remove));
+});
+document.addEventListener('click', e => {
+  if (e.target.matches('dialog, [data-close]')) e.target.closest('dialog').close();
+});
+$('openTrolley').addEventListener('click', () => $('trolley').showModal());
+$('checkout').addEventListener('click', () => {
+  $('checkout').textContent = 'Taking you to checkout…';
+});
+$('ask').addEventListener('change', narrow);
+trolley.addEventListener('change', drawTrolley);
+
+stockShelf();
+narrow();
+drawTrolley();
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Odd Bridge — frames for faces</title>
+<style>
+:root{--wall:#ffb938;--ink:#1b1030;--pop:#ff4f6d}
+*{box-sizing:border-box;margin:0}
+body{font:500 16px/1.4 "Avenir Next","Century Gothic",Futura,"Trebuchet MS",sans-serif;color:var(--ink);background:var(--wall);transition:background .45s;min-height:100vh;display:grid;grid-template:auto 1fr auto/minmax(0,1fr) 420px;grid-template-areas:"top top" "mirror panel" "rail rail"}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+header{grid-area:top;display:flex;justify-content:space-between;align-items:center;padding:20px 32px}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.04em}
+.logo i{display:inline-block;width:.72em;height:.72em;border:.16em solid;border-radius:50%;margin:0 .02em;vertical-align:-.04em}
+.case-btn{background:var(--ink);color:#fff;border-radius:99px 99px 99px 14px;padding:11px 20px;font-weight:700}
+.mirror{grid-area:mirror;position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
+.mirror svg{height:min(60vh,520px);max-width:100%;overflow:visible}
+.flip{position:absolute;top:50%;translate:0 -50%;width:60px;height:60px;border-radius:50%;background:#fff;font-size:26px;line-height:1}
+.flip.prev{left:32px}.flip.next{right:32px}
+.flip:hover{background:var(--ink);color:#fff}
+.panel{grid-area:panel;align-self:center;padding:0 40px 0 12px}
+h1{font-size:68px;line-height:.92;letter-spacing:-.06em;font-weight:800;margin-bottom:14px}
+.price{font-size:26px;font-weight:700;margin:16px 0}
+.dots{display:flex;gap:10px;margin:18px 0 26px}
+.dots button{width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 0 var(--ink)}
+.dots [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.take{background:var(--ink);color:#fff;font-weight:700;font-size:19px;padding:18px 30px;border-radius:18px;width:100%}
+.take:hover{background:#3a2560}
+.lens{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;text-align:left;background:#fff;border-radius:18px;padding:15px 18px;margin-top:10px}
+.lens:hover{background:var(--ink);color:#fff}
+.lens b{display:block;font-size:18px}.lens small{font-size:14px}
+.lens span:last-child{font-weight:700;white-space:nowrap}
+.back{padding:10px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+h2{font-size:34px;letter-spacing:-.04em;line-height:1.05}
+.rail{grid-area:rail;display:flex;gap:10px;padding:20px 32px 26px;overflow-x:auto;scrollbar-width:none}
+.rail button{flex:1 0 128px;background:#ffffff59;border-radius:16px;padding:10px 8px;font-size:14px;font-weight:700}
+.rail button[aria-current=true]{background:#fff}
+.rail svg{display:block;width:92px;height:40px;margin:0 auto 4px}
+.scrim{position:fixed;inset:0;background:#1b103099;opacity:0;visibility:hidden;transition:.25s;z-index:4}
+.case{position:fixed;z-index:5;right:0;top:0;bottom:0;width:min(440px,100%);background:#fff;padding:26px 28px;display:flex;flex-direction:column;translate:100% 0;visibility:hidden;transition:.3s}
+.open .scrim{opacity:1;visibility:visible}.open .case{translate:0;visibility:visible}
+.case ul{list-style:none;padding:0;margin:18px 0;flex:1;overflow:auto}
+.case li{display:grid;grid-template-columns:92px 1fr auto;gap:4px 14px;align-items:center;padding:16px 0;border-top:2px solid #eee8f4}
+.case li svg{width:92px;height:44px;border-radius:12px}
+.case li button{font-size:14px;text-decoration:underline;padding:6px 0;justify-self:start}
+.case .sum{display:flex;justify-content:space-between;font-size:24px;font-weight:800;padding:14px 0}
+.close{align-self:flex-end;font-weight:700;padding:8px 0}
+@media(max-width:820px){
+body{grid-template:auto auto auto 1fr/minmax(0,1fr);grid-template-areas:"top" "mirror" "rail" "panel"}
+header{padding:14px 18px}.mirror svg{height:300px}
+.flip{width:48px;height:48px}.flip.prev{left:16px}.flip.next{right:16px}
+.rail{padding:12px 18px}.rail button{flex-basis:108px}
+.panel{padding:10px 18px 28px;align-self:start;width:100%}
+h1{font-size:44px;margin-bottom:6px}.price{margin:8px 0}.dots{margin:10px 0 16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="logo" aria-label="Odd Bridge"><i></i>dd bridge</div><button class="case-btn" id="openCase">My case · <span id="count">0</span></button></header>
+<section class="mirror" aria-label="Mirror">
+<button class="flip prev" aria-label="Previous frame">←</button>
+<svg viewBox="0 0 400 460" role="img" aria-label="A face wearing the selected frame">
+<path d="M62 210C40 60 120 8 208 10c98 2 150 74 132 206l-20 120H84z" fill="#3b1d3f"/>
+<path d="M150 350h100v70c0 24-100 24-100 0z" fill="#c9785a"/>
+<path d="M40 460c10-46 60-58 110-64 20 30 80 30 100 0 50 6 100 18 110 64z" fill="#fff"/>
+<ellipse cx="86" cy="232" rx="17" ry="28" fill="#d98a68"/><ellipse cx="314" cy="232" rx="17" ry="28" fill="#d98a68"/>
+<path d="M90 190c0-80 50-108 110-108s110 28 110 108c0 120-44 196-110 196S90 310 90 190z" fill="#e79c78"/>
+<path d="M86 200c6-70 40-96 96-104 50 26 100 20 126 24 6 20 8 50 6 80 10-90-30-142-114-142S70 110 86 200z" fill="#3b1d3f"/>
+<g fill="#1b1030"><circle cx="146" cy="216" r="7"/><circle cx="254" cy="216" r="7"/></g>
+<path d="M200 226c-4 26-14 38-10 46 6 6 14 6 20 2" fill="none" stroke="#b96547" stroke-width="5" stroke-linecap="round"/>
+<path d="M166 318c20 20 48 20 68 0" fill="none" stroke="#a2333f" stroke-width="9" stroke-linecap="round"/>
+<g id="worn" transform="translate(200 214)"></g>
+</svg>
+<button class="flip next" aria-label="Next frame">→</button>
+</section>
+<section class="panel" id="panel" aria-live="polite"></section>
+<nav class="rail" id="rail" aria-label="All frames"></nav>
+<div class="scrim" id="scrim"></div>
+<aside class="case" aria-label="My case"><button class="close" id="closeCase">Close ✕</button><h2>In your case</h2><ul id="list"></ul><div class="sum"><span>Total</span><span id="sum"></span></div><button class="take" id="pay">Send them to me</button></aside>
+<script>
+// Right-hand lens outlines, drawn around the bridge at 0,0. The left lens is a mirror image.
+const SHAPES={
+ round:'M16 0a38 38 0 1 0 76 0a38 38 0 1 0-76 0z',
+ brick:'M16-26q0-6 6-6h70q8 0 7 8l-5 46q-1 10-11 10H30q-9 0-11-10z',
+ pilot:'M14-22q4-10 38-10t42 12q4 46-28 56-44 8-52-58z',
+ cat:'M16-14q14-14 44-18l46-16q0 74-46 76-42 0-44-42z',
+ hex:'M34-34h40l22 34-22 34H34L14 0z',
+ slim:'M14 0q0-18 40-18t42 18-42 18-40-18z'
+};
+const FRAMES=[
+ {n:'Dorothy',s:'round',p:118,wall:'#ffb938',t:'A big friendly circle in thick acetate. Makes everyone look like they own a gallery.',c:{Cherry:'#d4213d',Midnight:'#1b1030',Moss:'#2f6b3f'},tint:0},
+ {n:'Foreman',s:'brick',p:104,wall:'#8fc9ff',t:'Square shoulders, wide temples. For heads that find other frames pinchy.',c:{Tar:'#17171c',Rust:'#a8431b',Cobalt:'#1f3fd1'},tint:0},
+ {n:'Low Pass',s:'pilot',p:146,wall:'#ff8f6b',t:'Sunglasses in bent steel with a dark, polarised drop lens.',c:{Steel:'#5b6472',Gold:'#a9741a'},tint:1},
+ {n:'Mrs. Finch',s:'cat',p:132,wall:'#c8b2ff',t:'A sharp upward flick. Sunglasses for being recognised in.',c:{Plum:'#6b1550',Teal:'#066a6e',Black:'#17171c'},tint:1},
+ {n:'Beeline',s:'hex',p:125,wall:'#9fe0b0',t:'Six sides of thin titanium. Eleven grams, so you forget them on your head.',c:{Ink:'#1b1030',Copper:'#a04d22'},tint:0},
+ {n:'Fax',s:'slim',p:96,wall:'#ff9ecb',t:'The narrow nineties sunglasses you gave away and have missed since.',c:{Black:'#17171c',Red:'#c81e2f',Bottle:'#17523a'},tint:1}
+];
+const LENSES=[{n:'Just as they are',d:'No prescription',p:0},{n:'Single vision',d:'We email you for your prescription',p:45},{n:'Varifocal',d:'Near, far and the bit between',p:120}];
+const $=id=>document.getElementById(id), pounds=n=>'£'+n;
+
+class Shop{
+ at=0; tone=0; picking=false; kept=[];
+ constructor(){
+  document.querySelector('.prev').onclick=()=>this.go(this.at-1);
+  document.querySelector('.next').onclick=()=>this.go(this.at+1);
+  $('openCase').onclick=()=>this.show(true);
+  $('closeCase').onclick=$('scrim').onclick=()=>this.show(false);
+  $('pay').onclick=()=>{ if(!this.kept.length)return; this.kept=[]; this.drawCase('On their way. Look out for a small, rattly parcel.'); };
+  addEventListener('keydown',e=>{ if(e.key==='Escape')this.show(false); });
+  FRAMES.forEach((f,i)=>{ const b=document.createElement('button'); b.innerHTML=this.small(f,Object.values(f.c)[0])+f.n; b.onclick=()=>this.go(i); $('rail').append(b); });
+  this.draw(); this.drawCase();
+ }
+ glasses(f,colour,arms){
+  const lens=`<path d="${SHAPES[f.s]}" fill="${f.tint?colour+'d9':'#ffffff4d'}" stroke="${colour}" stroke-width="9" stroke-linejoin="round"/>`;
+  const arm=arms?`<path d="M94-12l20 2" stroke="${colour}" stroke-width="9"/>`:'';
+  return `<g>${arm}${lens}</g><g transform="scale(-1 1)">${arm}${lens}</g><path d="M-17-8q17-12 34 0" fill="none" stroke="${colour}" stroke-width="8"/>`;
+ }
+ small(f,colour,bg){ return `<svg viewBox="-125 -56 250 112" aria-hidden="true"${bg?` style="background:${bg}"`:''}>${this.glasses(f,colour)}</svg>`; }
+ go(i){ this.at=(i+FRAMES.length)%FRAMES.length; this.tone=0; this.picking=false; this.draw(); const b=$('rail').children[this.at]; $('rail').scrollTo({left:b.offsetLeft-120}); }
+ show(on){ document.body.classList.toggle('open',on); (on?$('closeCase'):$('openCase')).focus(); }
+ draw(){
+  const f=FRAMES[this.at], [tone,colour]=Object.entries(f.c)[this.tone];
+  document.body.style.setProperty('--wall',f.wall);
+  $('worn').innerHTML=this.glasses(f,colour,true);
+  [...$('rail').children].forEach((b,i)=>b.setAttribute('aria-current',i===this.at));
+  const p=$('panel');
+  if(this.picking){
+   p.innerHTML=`<button class="back">← Back to ${f.n}</button><h2>Which lenses go in?</h2><p>Pick one and the pair goes in your case.</p>`+LENSES.map(l=>`<button class="lens"><span><b>${l.n}</b><small>${l.d}</small></span><span>${pounds(f.p+l.p)}</span></button>`).join('');
+   p.querySelector('.back').onclick=()=>{this.picking=false;this.draw()};
+   p.querySelectorAll('.lens').forEach((b,i)=>b.onclick=()=>this.keep(f,tone,colour,LENSES[i]));
+   return;
+  }
+  p.innerHTML=`<h1>${f.n}</h1><p>${f.t}</p><p class="price">${pounds(f.p)}</p><div>Colour: ${tone}</div><div class="dots">${Object.entries(f.c).map(([n,c],i)=>`<button style="background:${c}" aria-label="${n}" aria-pressed="${i===this.tone}"></button>`).join('')}</div><button class="take">I'll take these</button>`;
+  p.querySelectorAll('.dots button').forEach((b,i)=>b.onclick=()=>{this.tone=i;this.draw()});
+  p.querySelector('.take').onclick=()=>{this.picking=true;this.draw()};
+ }
+ keep(f,tone,colour,lens){ this.kept.push({f,tone,colour,lens}); this.picking=false; this.draw(); this.drawCase(); this.show(true); }
+ drawCase(note='Nothing in here yet. Go and pull a few faces in the mirror.'){
+  $('count').textContent=this.kept.length;
+  $('list').innerHTML=this.kept.map(k=>`<li>${this.small(k.f,k.colour,k.f.wall)}<div><b>${k.f.n}</b>, ${k.tone.toLowerCase()}<br><small>${k.lens.n}</small><br><button>Put back</button></div><b>${pounds(k.f.p+k.lens.p)}</b></li>`).join('')||`<p>${note}</p>`;
+  $('list').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{this.kept.splice(i,1);this.drawCase()});
+  $('sum').textContent=pounds(this.kept.reduce((t,k)=>t+k.f.p+k.lens.p,0));
+  $('pay').hidden=!this.kept.length;
+ }
+}
+new Shop();
+</script>
+</body>
+</html>

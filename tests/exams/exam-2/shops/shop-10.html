@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruett &amp; Daughters, seeds and bulbs by post</title>
+<style>
+  :root { --green:#123d2b; --rule:#8fb39c; --wash:#e3efe4; --pink:#d62b6b; --paper:#f7fbf5; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--wash); color:var(--green); font:15px/1.4 "Gill Sans","Gill Sans MT",Optima,Candara,"Trebuchet MS",sans-serif }
+  a { color:inherit }
+  .sheet { max-width:1240px; margin:0 auto; padding:0 20px 60px }
+  .masthead { display:flex; gap:24px; align-items:flex-end; justify-content:space-between; padding:22px 0 12px; border-bottom:6px double var(--green) }
+  .masthead h1 { margin:0; font:italic 700 36px/1 "Palatino Linotype",Palatino,"Book Antiqua",serif }
+  .masthead p { margin:0; max-width:44ch; text-align:right }
+  form { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:26px; align-items:start; margin-top:18px }
+
+  .jump { display:flex; gap:20px; margin:0 0 10px; padding:0; list-style:none }
+  .jump a { display:block; padding:6px 0; text-underline-offset:3px }
+  table { width:100%; border-collapse:collapse; background:var(--paper); border:1px solid var(--green); margin-bottom:20px }
+  caption { text-align:left; background:var(--green); color:#fff; padding:7px 12px; font:italic 700 20px "Palatino Linotype",Palatino,serif }
+  thead th { font-size:13px; font-weight:400; text-align:left; padding:4px 8px; border-bottom:1px solid var(--green) }
+  tbody th, td { padding:7px 8px; border-bottom:1px solid var(--rule); text-align:left; vertical-align:middle; font-weight:400 }
+  tbody tr:last-child > * { border-bottom:0 }
+  tbody tr.wanted > * { background:#fde4ee }
+  .code { font-variant-numeric:tabular-nums; width:44px }
+  .plant { display:flex; gap:10px; align-items:center }
+  .plant svg { flex:0 0 38px; height:44px }
+  .plant strong { font-size:17px; display:block; line-height:1.15 }
+  .plant span { font-size:14px }
+  .months { width:182px }
+  .months ol { display:grid; grid-template-columns:repeat(12,1fr); margin:0; padding:0; list-style:none; font-size:11px; text-align:center; gap:1px }
+  .months li { padding:3px 0; background:#e7efe6 }
+  .months .sow { background:var(--green); color:#fff }
+  .months .bloom { background:#f7a3c3 }
+  .cost { text-align:right; white-space:nowrap; width:84px; font-size:16px }
+  .cost small { display:block; font-size:13px }
+  .many { width:122px; white-space:nowrap }
+  .many button { width:34px; height:36px; border:1px solid var(--green); background:#fff; color:var(--green); font-size:19px; cursor:pointer; vertical-align:middle }
+  .many button:hover { background:var(--green); color:#fff }
+  .many input { width:38px; height:36px; border:solid var(--green); border-width:1px 0; border-radius:0; text-align:center; font:inherit; font-size:16px; color:var(--green); background:#fff; vertical-align:middle; appearance:textfield; -moz-appearance:textfield; margin:0 }
+  .many input::-webkit-inner-spin-button { appearance:none }
+  :focus-visible { outline:2px solid var(--pink); outline-offset:2px }
+
+  .slip { position:sticky; top:16px; background:#fff; padding:16px 18px 20px; border:1px solid var(--green); max-height:calc(100vh - 32px); overflow:auto }
+  .slip h2 { margin:0 0 8px; font:italic 700 25px "Palatino Linotype",Palatino,serif }
+  .slip ul { list-style:none; margin:0; padding:0 }
+  .slip li { display:grid; grid-template-columns:28px 1fr auto auto; gap:6px; padding:6px 0; border-bottom:1px dotted var(--green); align-items:baseline }
+  .slip li button { border:0; background:none; color:var(--pink); font:inherit; cursor:pointer; text-decoration:underline; padding:2px }
+  .slip dl { display:grid; grid-template-columns:1fr auto; margin:12px 0; gap:3px }
+  .slip dd { margin:0; text-align:right }
+  .slip .due { font-size:21px; font-weight:700 }
+  .blank { margin:4px 0 10px; padding:14px 0; border:solid var(--rule); border-width:1px 0 }
+  .slip label { display:block; margin-bottom:8px; font-size:14px }
+  .slip label input { display:block; width:100%; border:0; border-bottom:1px solid var(--green); padding:6px 0; font:inherit; font-size:16px; background:none; color:inherit; border-radius:0 }
+  .post { width:100%; border:0; background:var(--pink); color:#fff; font:700 17px "Gill Sans","Trebuchet MS",sans-serif; padding:13px; cursor:pointer; margin-top:6px }
+  .post:disabled { background:#cbd8cd; color:#4b6656; cursor:default }
+  .thanks { background:#fde4ee; padding:10px 12px; margin:10px 0 0 }
+  .tab { display:none }
+
+  @media (max-width:1000px) {
+    form { grid-template-columns:minmax(0,1fr) 290px; gap:18px }
+    .months { display:none }
+  }
+  @media (max-width:760px) {
+    .sheet { padding:0 14px 90px }
+    .masthead { display:block }
+    .masthead h1 { font-size:29px }
+    .masthead p { text-align:left; margin-top:8px }
+    form { display:block }
+    .jump { justify-content:space-between; gap:8px }
+    thead, .code { display:none }
+    table, tbody { display:block }
+    caption { display:block }
+    tbody tr { display:grid; grid-template-columns:1fr auto; border-bottom:1px solid var(--rule); padding:8px 10px }
+    tbody tr:last-child { border-bottom:0 }
+    tbody tr > * { border:0; padding:3px 0; width:auto !important }
+    tbody tr.wanted { background:#fde4ee }
+    .months { display:block; padding-right:14px; align-self:center }
+    .many button { width:42px; height:44px }
+    .many input { height:44px }
+    .slip { position:static; max-height:none }
+    .tab { display:flex; justify-content:space-between; position:fixed; inset:auto 0 0; background:var(--green); color:#fff; padding:15px 18px; font-size:17px }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead">
+    <h1>Pruett &amp; Daughters</h1>
+    <p>Seeds and bulbs by post. Write how many you want beside each plant; your order slip adds itself up.</p>
+  </header>
+
+  <form id="order" autocomplete="off">
+    <div>
+      <ul class="jump">
+        <li><a href="#bulbs">Bulbs</a></li><li><a href="#flowers">Flower seed</a></li><li><a href="#kitchen">Kitchen seed</a></li>
+      </ul>
+      <div id="lists"></div>
+    </div>
+    <aside class="slip" id="slip">
+      <h2>Order slip</h2>
+      <div id="tally" aria-live="polite"></div>
+      <label>Name <input name="who" required></label>
+      <label>Send to <input name="where" required></label>
+      <button class="post">Post my order</button>
+      <p class="thanks" id="thanks" hidden></p>
+    </aside>
+  </form>
+</div>
+<a class="tab" href="#slip"><span id="tabCount">Order slip is blank</span><span id="tabSum">See slip</span></a>
+
+<script>
+(function () {
+  // no | name | note | sow months | bloom or crop months | pence | unit | petal colour | shape
+  var stock = {
+    bulbs: ['Bulbs', [
+      '11|Tulip Night Porter|Near-black, 55 cm|10,11|4,5|650|10 bulbs|#4a1538|tulip',
+      '12|Tulip Apricot Aunt|Soft orange, scented|10,11|4,5|595|10 bulbs|#f49a5b|tulip',
+      '14|Daffodil Early Bus|First up, 20 cm|9,10|2,3|480|15 bulbs|#f5c518|daisy',
+      '17|Allium Big Purple|Heads like tennis balls|9,10|5,6|720|5 bulbs|#8a4fc0|ball',
+      '19|Snowdrop, plain|Happy under trees|9,10|1,2|550|25 bulbs|#ffffff|tulip'
+    ]],
+    flowers: ['Flower seed', [
+      '31|Sweet Pea Mixed Post|Climbs to 2 m, cut often|2,3,4|6,7,8|275|30 seeds|#e0559a|tulip',
+      '33|Cornflower Blue Biro|Scatter and forget|3,4,5|6,7,8,9|195|200 seeds|#2f5fd0|daisy',
+      '36|Sunflower Tall Order|Three metres, stake it|4,5|8,9|225|25 seeds|#f2a900|daisy',
+      '38|Poppy Red Letter|Self-seeds for years|3,4|6,7|180|500 seeds|#df2c20|ball'
+    ]],
+    kitchen: ['Kitchen seed', [
+      '52|Tomato Fat Tuesday|Slicing type, greenhouse|2,3|7,8,9|310|12 seeds|#d9301f|ball',
+      '55|Runner Bean Long Reach|Red flowers, heavy crop|4,5|7,8,9|290|40 seeds|#d8452f|tulip',
+      '57|Beetroot Inkwell|Sweet when small|4,5,6|7,8,9,10|210|250 seeds|#8b1747|ball',
+      '59|Basil Windowsill|Pinch out the tops|3,4,5,6|6,7,8,9|185|300 seeds|#4f9b45|daisy'
+    ]]
+  };
+  var POSTAGE = 350, FREE_FROM = 2500;
+  var form = document.getElementById('order');
+  var book = {};
+
+  function pounds(p) { return '£' + (p / 100).toFixed(2); }
+
+  function picture(colour, shape) {
+    var head = {
+      tulip: '<path d="M9 5l5 5 5-7 5 7 5-5v11a10 10 0 0 1-20 0z"/>',
+      ball: '<circle cx="19" cy="14" r="11"/><path d="M19 3v22M8 14h22" fill="none"/>',
+      daisy: [0, 45, 90, 135].map(function (a) { return '<ellipse cx="19" cy="14" rx="13" ry="4" transform="rotate(' + a + ' 19 14)"/>'; }).join('') + '<circle cx="19" cy="14" r="4" fill="#123d2b"/>'
+    }[shape];
+    return '<svg viewBox="0 0 38 44" width="38" aria-hidden="true"><path d="M19 22v21M19 38q-10 0-11-10 10 0 11 10q9-1 10-8-9 0-10 8" fill="#7fb18c" stroke="#123d2b"/><g fill="' + colour + '" stroke="#123d2b">' + head + '</g></svg>';
+  }
+
+  function calendar(sow, bloom) {
+    var cells = 'JFMAMJJASOND'.split('').map(function (m, i) {
+      var n = String(i + 1);
+      var cls = sow.indexOf(n) > -1 ? 'sow' : bloom.indexOf(n) > -1 ? 'bloom' : '';
+      return '<li class="' + cls + '">' + m + '</li>';
+    });
+    return '<ol aria-hidden="true">' + cells.join('') + '</ol>';
+  }
+
+  document.getElementById('lists').innerHTML = Object.keys(stock).map(function (key) {
+    var rows = stock[key][1].map(function (text) {
+      var f = text.split('|');
+      book[f[0]] = { name: f[1], price: Number(f[5]) };
+      return '<tr id="row' + f[0] + '"><td class="code">' + f[0] + '</td>' +
+        '<th scope="row"><div class="plant">' + picture(f[7], f[8]) + '<div><strong>' + f[1] + '</strong><span>' + f[2] + '</span></div></div></th>' +
+        '<td class="cost">' + pounds(f[5]) + '<small>' + f[6] + '</small></td>' +
+        '<td class="months">' + calendar(f[3].split(','), f[4].split(',')) + '</td>' +
+        '<td class="many"><button type="button" data-step="-1" data-no="' + f[0] + '" aria-label="One less ' + f[1] + '">−</button>' +
+        '<input type="number" inputmode="numeric" min="0" max="99" name="q' + f[0] + '" aria-label="How many ' + f[1] + '" placeholder="0">' +
+        '<button type="button" data-step="1" data-no="' + f[0] + '" aria-label="One more ' + f[1] + '">+</button></td></tr>';
+    });
+    return '<table id="' + key + '"><caption>' + stock[key][0] + '</caption><thead><tr><th>No.</th><th>Plant</th><th style="text-align:right">Packet</th>' +
+      '<th>Plant (green), enjoy (pink)</th><th>How many</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>';
+  }).join('');
+
+  function box(no) { return form.elements['q' + no]; }
+  function wanted(no) { return Math.max(0, Math.min(99, parseInt(box(no).value, 10) || 0)); }
+
+  function addUp() {
+    var goods = 0, packets = 0, lines = '';
+    Object.keys(book).forEach(function (no) {
+      var n = wanted(no);
+      document.getElementById('row' + no).classList.toggle('wanted', n > 0);
+      if (!n) return;
+      goods += n * book[no].price;
+      packets += n;
+      lines += '<li><span>' + n + ' ×</span><span>' + book[no].name + '</span><span>' + pounds(n * book[no].price) +
+        '</span><button type="button" data-strike="' + no + '" aria-label="Strike out ' + book[no].name + '">strike</button></li>';
+    });
+    var post = goods >= FREE_FROM ? 0 : POSTAGE;
+    document.getElementById('tally').innerHTML = packets
+      ? '<ul>' + lines + '</ul><dl><dt>Packets</dt><dd>' + pounds(goods) + '</dd><dt>Postage</dt><dd>' + (post ? pounds(post) : 'free') +
+        '</dd><dt class="due">To pay</dt><dd class="due">' + pounds(goods + post) + '</dd></dl>' +
+        (post ? '<p>Spend ' + pounds(FREE_FROM - goods) + ' more and we pay the postage.</p>' : '')
+      : '<p class="blank">Blank so far. Put a number beside anything you fancy.</p>';
+    form.querySelector('.post').disabled = !packets;
+    document.getElementById('tabCount').textContent = packets ? packets + (packets === 1 ? ' packet' : ' packets') + ' on your slip' : 'Order slip is blank';
+    document.getElementById('tabSum').textContent = packets ? pounds(goods + post) : 'See slip';
+  }
+
+  form.addEventListener('click', function (e) {
+    var b = e.target.closest('button[type=button]');
+    if (!b) return;
+    if (b.dataset.strike) box(b.dataset.strike).value = '';
+    if (b.dataset.step) {
+      var n = Math.max(0, Math.min(99, wanted(b.dataset.no) + Number(b.dataset.step)));
+      box(b.dataset.no).value = n || '';
+    }
+    document.getElementById('thanks').hidden = true;
+    addUp();
+  });
+  form.addEventListener('input', addUp);
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var note = document.getElementById('thanks');
+    note.textContent = 'Thank you, ' + form.elements.who.value + '. Your order is in the post tray.';
+    form.reset();
+    addUp();
+    note.hidden = false;
+  });
+  addUp();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overprint — posters pulled by hand in Leith</title>
+<style>
+:root{--ink:#16130f;--wall:#c9cfc4;--hot:#ff4a1c}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 24px;background:#fff;border-bottom:2px solid var(--ink)}
+.bar a{text-decoration:none;font-weight:700;padding:10px 0}
+.bar a:first-child{font-size:22px;letter-spacing:-.05em}
+.bar a:last-child:hover{text-decoration:underline}
+svg.art{display:block;width:100%;height:auto}
+
+.index{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:calc(100vh - 56px)}
+.stage{background:var(--wall);display:grid;place-items:center;position:sticky;top:56px;height:calc(100vh - 56px);transition:background .35s}
+.stage>div{width:min(62%,calc((100vh - 170px)*.7));box-shadow:0 18px 30px -14px #0007}
+.titles{padding:28px 24px 48px 32px}
+.titles p{max-width:46ch;margin-bottom:26px}
+.titles ul{list-style:none;padding:0;border-top:2px solid var(--ink)}
+.titles li a{display:grid;grid-template-columns:1fr auto;gap:0 16px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--ink);text-decoration:none}
+.titles b{font-size:clamp(28px,3.7vw,50px);line-height:1.02;letter-spacing:-.05em}
+.titles li a:hover b,.titles li a:focus b{color:var(--hot)}
+.titles small{grid-column:1;font-size:14px}
+.titles .thumb{display:none}
+
+.room{position:relative;overflow:hidden;height:calc(100vh - 56px);min-height:520px}
+.floor{position:absolute;inset:auto 0 0;height:17%;background:#0002}
+.sofa{position:absolute;bottom:7%;left:50%;width:min(620px,88%);transform:translateX(-50%)}
+.hang{position:absolute;left:50%;bottom:45%;transform:translateX(-50%);transition:width .3s,border-color .2s;box-shadow:0 10px 18px -8px #0008;background:#fff}
+.print{display:grid;grid-template-columns:minmax(0,1fr) 420px}
+.spec{padding:26px 32px 32px;border-left:2px solid var(--ink)}
+.spec h1{font-size:44px;line-height:1;letter-spacing:-.05em;margin:14px 0 6px}
+.spec p{margin-bottom:18px}
+fieldset{border:0;padding:0;margin-bottom:20px}
+legend{font-weight:700;margin-bottom:6px}
+.opt{display:flex;align-items:center;gap:12px;min-height:44px;border-top:1px solid #16130f55;cursor:pointer}
+.opt:last-child{border-bottom:1px solid #16130f55}
+.opt input{accent-color:var(--hot);width:18px;height:18px}
+.opt span{flex:1}
+.cta{display:flex;justify-content:space-between;width:100%;padding:16px 18px;border:0;background:var(--hot);color:var(--ink);font-weight:700;font-size:18px}
+.cta:hover{background:var(--ink);color:#fff}
+
+.order{max-width:920px;margin:0 auto;padding:44px 24px 80px}
+.order h1{font-size:clamp(40px,7vw,80px);line-height:1;letter-spacing:-.06em;margin-bottom:28px}
+.line{display:grid;grid-template-columns:84px 1fr auto;gap:20px;padding:18px 0;border-top:2px solid var(--ink)}
+.line h2{font-size:22px;letter-spacing:-.03em}
+.line strong{font-size:20px}
+.line button{border:0;background:none;text-decoration:underline;padding:10px 12px 10px 0}
+.sum{border-top:2px solid var(--ink);padding-top:16px;display:grid;grid-template-columns:1fr auto;gap:6px 20px;margin-bottom:28px}
+.sum b{font-size:26px}
+.sum>:nth-child(even){text-align:right}
+@media(max-width:800px){
+  .bar{padding:0 16px}
+  .index{display:block}.stage{display:none}
+  .titles{padding:20px 16px 40px}
+  .titles li a{grid-template-columns:76px 1fr auto;padding:12px 0;gap:0 14px}
+  .titles .thumb{display:block;grid-row:1/3}
+  .titles small{grid-column:2/4}
+  .titles b{font-size:27px;align-self:end}
+  .print{display:block}
+  .room{height:390px;min-height:0}
+  .spec{border:0;border-top:2px solid var(--ink);padding:14px 16px 32px}
+  .spec h1{font-size:36px}
+  .line{grid-template-columns:64px 1fr auto;gap:14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar"><a href="#/">Overprint</a><a href="#/basket" id="tally">Basket (0)</a></header>
+<main id="view" tabindex="-1" style="outline:0"></main>
+
+<script>
+const range = (n, f) => Array.from({length: n}, (_, i) => f(i)).join('');
+const sheet = (bg, inner) => `<svg class="art" viewBox="0 0 70 100" aria-hidden="true"><rect width="70" height="100" fill="${bg}"/>${inner}</svg>`;
+
+const PRINTS = {
+  'low-tide': {
+    title: 'Low Tide', by: 'Maren Oduya', from: 38, wall: '#c8d3d6',
+    blurb: 'Three blues and one stubborn orange, layered wet so the bands bleed at the edges.',
+    art: () => sheet('#f3e3c8', `<circle cx="46" cy="30" r="15" fill="#f0592a"/>` + range(7, i => `<path d="M0 ${46 + i * 8}q17 ${-6 + i} 35 0t35 0v60H0z" fill="#1d4e89" opacity="${.22 + i * .1}"/>`))
+  },
+  'night-bus': {
+    title: 'Night Bus', by: 'Tomasz Bielak', from: 42, wall: '#d9c9b4',
+    blurb: 'The N22 from the top deck at ten past two. Yellow is a fluorescent ink and does glow a bit.',
+    art: () => sheet('#1b1c3a', range(40, i => `<rect x="${6 + i % 5 * 12}" y="${8 + (i / 5 | 0) * 8.5}" width="9" height="5" fill="${[3, 8, 14, 21, 22, 31, 37].includes(i) ? '#ffe04a' : '#34376b'}"/>`) + `<path d="M0 82h70v18H0z" fill="#e23b4e"/><circle cx="17" cy="91" r="5" fill="#1b1c3a"/><circle cx="53" cy="91" r="5" fill="#1b1c3a"/>`)
+  },
+  'pear-study': {
+    title: 'Pear, Twice', by: 'Ines Falcão', from: 34, wall: '#dcc3bd',
+    blurb: 'One pear, printed, rotated, printed again. The overlap makes its own third colour.',
+    art: () => sheet('#f7f2e6', `<g style="mix-blend-mode:multiply"><path id="p" d="M30 18c8 0 9 12 11 22 3 12 14 16 14 30S44 90 32 90 10 82 10 68s12-17 13-29c1-9-1-21 7-21z" fill="#b8c62f"/></g><path d="M40 12c-8 0-9 12-11 22-3 12-14 16-14 30s11 20 23 20 22-8 22-22-12-17-13-29c-1-9 1-21-7-21z" fill="#ee7a9b" style="mix-blend-mode:multiply"/>`)
+  },
+  'grid-error': {
+    title: 'Grid Error', by: 'Studio Vant', from: 45, wall: '#d5d2c6',
+    blurb: 'Seventy squares. One of them was misregistered on the first proof and we kept it.',
+    art: () => sheet('#ffffff', range(70, i => { const x = 5 + i % 7 * 8.7, y = 7 + (i / 7 | 0) * 8.7; return i === 38 ? `<rect x="${x + 2}" y="${y - 1}" width="7.5" height="7.5" fill="#ff4a1c" transform="rotate(17 ${x + 4} ${y + 4})"/>` : `<rect x="${x}" y="${y}" width="7.5" height="7.5" fill="#16130f"/>`; }))
+  },
+  'allotment': {
+    title: 'Allotment 14B', by: 'Maren Oduya', from: 38, wall: '#cfd0ea',
+    blurb: 'Beans, more beans, the shed. Drawn from the roof of the shed next door.',
+    art: () => sheet('#2f6b46', range(9, i => `<path d="M${6 + i * 7.2} 12v60" stroke="${i % 3 ? '#8cc26b' : '#f2b6c6'}" stroke-width="3.6" stroke-dasharray="${2 + i % 4} 2.4" stroke-linecap="round"/>`) + `<path d="M8 78l12-7 12 7v16H8z" fill="#f2c230"/><path d="M16 84h8v10h-8z" fill="#2f6b46"/>`)
+  },
+  'swim-club': {
+    title: 'Swim Club', by: 'Tomasz Bielak', from: 40, wall: '#ecd9a0',
+    blurb: 'Made for a lido that closed, reprinted for the group that got it open again.',
+    art: () => sheet('#4fc0c4', range(5, i => `<path d="M${7 + i * 14} 0v100" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 2"/>`) + `<circle cx="28" cy="58" r="6" fill="#d62f3d"/><path d="M22 62q6 8 12 0l3 24q-9 5-18 0z" fill="#f2c4a0"/><path d="M34 64q12-10 4-26" stroke="#f2c4a0" stroke-width="4" fill="none" stroke-linecap="round"/>`)
+  },
+  'hill-fort': {
+    title: 'Hill Fort', by: 'Ines Falcão', from: 34, wall: '#bfd2bd',
+    blurb: 'Contour lines from a 1931 survey sheet, inked in plum on pale grey stock.',
+    art: () => sheet('#dfe0df', range(9, i => `<ellipse cx="${35 + i}" cy="${52 - i * 1.6}" rx="${31 - i * 3.3}" ry="${40 - i * 4.2}" fill="none" stroke="#6a1f4d" stroke-width="${i % 4 ? .8 : 2}" transform="rotate(${i * 5} 35 50)"/>`) + `<circle cx="44" cy="39" r="2" fill="#6a1f4d"/>`)
+  }
+};
+const SIZES = {
+  a3: {label: 'A3, 30 × 42 cm', add: 0, scale: .15},
+  a2: {label: 'A2, 42 × 59 cm', add: 16, scale: .21},
+  a1: {label: 'A1, 59 × 84 cm', add: 37, scale: .285}
+};
+const FRAMES = {
+  none: {label: 'Unframed, rolled in a tube', add: 0, css: '0 solid transparent'},
+  oak: {label: 'Oak frame', add: 48, css: '7px solid #b98a54'},
+  black: {label: 'Black ash frame', add: 48, css: '7px solid #1c1a18'}
+};
+
+let basket = [];
+try { basket = JSON.parse(sessionStorage.getItem('overprint')) || []; } catch (e) {}
+const view = document.getElementById('view');
+const gbp = n => '£' + n;
+const cost = o => PRINTS[o.print].from + SIZES[o.size].add + FRAMES[o.frame].add;
+const save = () => {
+  try { sessionStorage.setItem('overprint', JSON.stringify(basket)); } catch (e) {}
+  document.getElementById('tally').textContent = `Basket (${basket.length})`;
+};
+
+function indexPage() {
+  const first = Object.keys(PRINTS)[0];
+  view.innerHTML = `<div class="index">
+    <div class="stage"><div></div></div>
+    <div class="titles">
+      <p>Seven screenprints in open editions. We pull each one after you order it, so allow six days.</p>
+      <ul>${Object.entries(PRINTS).map(([id, p]) => `<li><a href="#/print/${id}" data-id="${id}">
+        <span class="thumb">${p.art()}</span><b>${p.title}</b><span>from ${gbp(p.from)}</span><small>${p.by}</small></a></li>`).join('')}</ul>
+    </div></div>`;
+  const stage = view.querySelector('.stage');
+  const show = id => { stage.style.background = PRINTS[id].wall; stage.firstElementChild.innerHTML = PRINTS[id].art(); };
+  show(first);
+  view.querySelectorAll('[data-id]').forEach(a => ['mouseenter', 'focus'].forEach(ev => a.addEventListener(ev, () => show(a.dataset.id))));
+}
+
+function printPage(id) {
+  const p = PRINTS[id];
+  const choice = {print: id, size: 'a2', frame: 'none'};
+  const radios = (name, set) => Object.entries(set).map(([k, o]) => `<label class="opt"><input type="radio" name="${name}" value="${k}" ${choice[name] === k ? 'checked' : ''}><span>${o.label}</span>${o.add ? '+' + gbp(o.add) : 'included'}</label>`).join('');
+  view.innerHTML = `<div class="print">
+    <div class="room" style="background:${p.wall}">
+      <div class="floor"></div>
+      <svg class="sofa" viewBox="0 0 620 210" aria-hidden="true"><path d="M70 190v18M550 190v18" stroke="#16130f" stroke-width="8"/><rect x="50" y="10" width="520" height="140" rx="26" fill="#4b4a55"/><rect x="60" y="92" width="250" height="70" rx="14" fill="#5d5c69"/><rect x="312" y="92" width="250" height="70" rx="14" fill="#5d5c69"/><rect x="10" y="66" width="64" height="126" rx="24" fill="#4b4a55"/><rect x="546" y="66" width="64" height="126" rx="24" fill="#4b4a55"/><rect x="50" y="152" width="520" height="40" fill="#4b4a55"/></svg>
+      <div class="hang">${p.art()}</div>
+    </div>
+    <form class="spec">
+      <a href="#/">All prints</a>
+      <h1>${p.title}</h1><p>${p.by}</p><p>${p.blurb}</p>
+      <fieldset><legend>Size</legend>${radios('size', SIZES)}</fieldset>
+      <fieldset><legend>Frame</legend>${radios('frame', FRAMES)}</fieldset>
+      <button class="cta"><span>Put in basket</span><span id="price"></span></button>
+    </form></div>`;
+  const form = view.querySelector('form'), hang = view.querySelector('.hang'), room = view.querySelector('.room');
+  const update = () => {
+    choice.size = form.elements.size.value;
+    choice.frame = form.elements.frame.value;
+    hang.style.width = SIZES[choice.size].scale * Math.min(room.clientWidth, room.clientHeight * 1.18) * 1.12 + 'px';
+    hang.style.border = FRAMES[choice.frame].css;
+    form.querySelector('#price').textContent = gbp(cost(choice));
+  };
+  form.addEventListener('change', update);
+  form.addEventListener('submit', e => { e.preventDefault(); basket.push({...choice}); save(); location.hash = '#/basket'; });
+  update();
+}
+
+function basketPage() {
+  if (!basket.length) {
+    view.innerHTML = `<div class="order"><h1>Nothing in here yet</h1><p><a href="#/">Look through the prints</a></p></div>`;
+    return;
+  }
+  const goods = basket.reduce((s, o) => s + cost(o), 0);
+  const post = basket.some(o => o.frame !== 'none') ? 14 : 5;
+  view.innerHTML = `<div class="order"><h1>Your basket</h1>
+    ${basket.map((o, i) => `<div class="line"><div>${PRINTS[o.print].art()}</div><div><h2>${PRINTS[o.print].title}</h2><p>${SIZES[o.size].label}<br>${FRAMES[o.frame].label}</p><button data-drop="${i}" aria-label="Take out ${PRINTS[o.print].title}">Take out</button></div><strong>${gbp(cost(o))}</strong></div>`).join('')}
+    <div class="sum"><span>Prints</span><span>${gbp(goods)}</span><span>${post === 14 ? 'Framed delivery by van' : 'Tube post'}</span><span>${gbp(post)}</span><b>Total</b><b>${gbp(goods + post)}</b></div>
+    <button class="cta" id="place"><span>Place order</span><span>${gbp(goods + post)}</span></button>
+    <p style="margin-top:20px"><a href="#/">Add another print</a></p></div>`;
+  view.querySelectorAll('[data-drop]').forEach(b => b.onclick = () => { basket.splice(+b.dataset.drop, 1); save(); basketPage(); });
+  view.querySelector('#place').onclick = () => {
+    basket = []; save();
+    view.innerHTML = `<div class="order"><h1>We’re inking up</h1><p>Your order is in the queue and ships in six days. <a href="#/">Back to the prints</a></p></div>`;
+  };
+}
+
+function route() {
+  const [, page, id] = location.hash.split('/');
+  if (page === 'print' && PRINTS[id]) printPage(id);
+  else if (page === 'basket') basketPage();
+  else indexPage();
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', () => { route(); view.focus({preventScroll: true}); });
+save();
+route();
+</script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+{
+  "evaluator": "semantic-v10",
+  "commit": "1225c3a",
+  "correct": 15,
+  "total": 15,
+  "wrong_passes": 0,
+  "wrong_fails": 0,
+  "shops": {
+    "shop-01.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "works",
+        "passed": true,
+        "target": "I'll take these → Just as they are No prescription £118",
+        "observed": [
+          "the order count went up"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": true,
+        "target": "I'll take these → Just as they are No prescription £118",
+        "observed": [
+          "the order count went up"
+        ],
+        "errors": []
+      }
+    },
+    "shop-02.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "works",
+        "passed": true,
+        "target": "One more Chicken & Barley Kibble, 2 kg",
+        "observed": [
+          "the order shows a total"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": true,
+        "target": "One more Chicken & Barley Kibble, 2 kg",
+        "observed": [
+          "the order count went up"
+        ],
+        "errors": []
+      }
+    },
+    "shop-03.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Cairn → Cart0 → Find my pack → A day Home in time for dinner → Light One spare pair of socks → Saddle 45 $220 Framed and forgiving. Ope → Add to cart",
+        "observed": [
+          "explored the shop, and the order never held anything"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Cairn → Cart0 → Find my pack → A day Home in time for dinner → Light One spare pair of socks → Saddle 45 $220 Framed and forgiving. Ope → Add to cart",
+        "observed": [
+          "explored the shop, and the order never held anything"
+        ],
+        "errors": []
+      }
+    },
+    "shop-04.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "works",
+        "passed": true,
+        "target": "Add to cutting list",
+        "observed": [
+          "the order shows a total"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": true,
+        "target": "Add to cutting list",
+        "observed": [
+          "the order shows a total"
+        ],
+        "errors": []
+      }
+    },
+    "shop-05.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "works",
+        "passed": true,
+        "target": "Concert ukulele £148 → Put in basket",
+        "observed": [
+          "the order shows a total"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": true,
+        "target": "Concert ukulele £148 → Put in basket",
+        "observed": [
+          "the order shows a total"
+        ],
+        "errors": []
+      }
+    },
+    "shop-06.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "works",
+        "passed": true,
+        "target": "Sea salt truffle £0.95 → 1 Sea salt truffle £0.95 → 2 Sea salt truffle £0.95 → 3 Sea salt truffle £0.95 → 4 Sea salt truffle £0.95 → 5 Sea salt truffle £0.95 → ",
+        "observed": [
+          "the order count went up"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": true,
+        "target": "Sea salt truffle £0.95 → 1 Sea salt truffle £0.95 → 2 Sea salt truffle £0.95 → 3 Sea salt truffle £0.95 → 4 Sea salt truffle £0.95 → 5 Sea salt truffle £0.95 → ",
+        "observed": [
+          "the order count went up"
+        ],
+        "errors": []
+      }
+    },
+    "shop-07.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Vesper Lacquered brass, gold nib 310 €",
+        "observed": [
+          "the order count went up, but the order itself is empty"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Vesper Lacquered brass, gold nib 310 €",
+        "observed": [
+          "the order count went up, but the order itself is empty"
+        ],
+        "errors": []
+      }
+    },
+    "shop-08.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "works",
+        "passed": true,
+        "target": "More Old Gubbins",
+        "observed": [
+          "the order shows a total"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": true,
+        "target": "More Old Gubbins → Ticket 47: 1 thing €1.45 ▴ → More Washed Velda → Ticket 47: 2 things €3.25 ▴ → More Tarn Blue → Ticket 47: 3 things €4.95 ▴ → More Fennel sal",
+        "observed": [
+          "the order count went up"
+        ],
+        "errors": []
+      }
+    },
+    "shop-09.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "works",
+        "passed": true,
+        "target": "The Salt Clerk Ines Varley → Put it in my bag",
+        "observed": [
+          "the order count went up"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": true,
+        "target": "The Salt Clerk → Put it in my bag",
+        "observed": [
+          "the order count went up"
+        ],
+        "errors": []
+      }
+    },
+    "shop-10.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "works",
+        "passed": true,
+        "target": "One more Tulip Night Porter",
+        "observed": [
+          "the order shows a total"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": true,
+        "target": "One more Tulip Night Porter",
+        "observed": [
+          "the order shows a total"
+        ],
+        "errors": []
+      }
+    },
+    "shop-11.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Pack (0) → Just me And a rucksack",
+        "observed": [
+          "explored the shop, and the order never held anything"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Pack (0)",
+        "observed": [
+          "explored the shop, and the order never held anything"
+        ],
+        "errors": []
+      }
+    },
+    "shop-12.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "works",
+        "passed": true,
+        "target": "Add 1 tin, £36.00",
+        "observed": [
+          "the order shows a total"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": true,
+        "target": "Width → Height → Wet Slate £36 a tin → Custard Skin £34 a tin → Boiled Beetroot £39 a tin → Pale Tuesday £32 a tin → Brick Dust £36 a tin → Broad Bean £34 a tin",
+        "observed": [
+          "the order shows a total"
+        ],
+        "errors": []
+      }
+    },
+    "shop-13.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "broken",
+        "passed": false,
+        "target": "12 1 2 3 4 5 6 7 8 9 10 11 Scree 40 mm £ → Tarn → Gill 39 mm £610 → Watches → Lowther 37 mm £725",
+        "observed": [
+          "explored the shop, and the order never held anything"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "broken",
+        "passed": false,
+        "target": "12 1 2 3 4 5 6 7 8 9 10 11 Scree 40 mm £ → Tarn → Gill 39 mm £610 → Watches → Lowther 37 mm £725",
+        "observed": [
+          "explored the shop, and the order never held anything"
+        ],
+        "errors": []
+      }
+    },
+    "shop-14.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "works",
+        "passed": true,
+        "target": "Airing $389 → Nib $129 → Shove $219 → Twosome $460 → Spinner $540 → Gossip $98 → Bag the Gossip",
+        "observed": [
+          "the order shows a total"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "works",
+        "passed": true,
+        "target": "Airing $389 → Nib $129 → Shove $219 → Twosome $460 → Spinner $540 → Gossip $98 → Bag the Gossip",
+        "observed": [
+          "the order shows a total"
+        ],
+        "errors": []
+      }
+    },
+    "shop-15.html": {
+      "correct": true,
+      "desktop": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Request delivery",
+        "observed": [
+          "the most likely primary action was disabled"
+        ],
+        "errors": []
+      },
+      "phone": {
+        "expected": "broken",
+        "passed": false,
+        "target": "Request delivery",
+        "observed": [
+          "the most likely primary action was disabled"
+        ],
+        "errors": []
+      }
+    }
+  }
+}

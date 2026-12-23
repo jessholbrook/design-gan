@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lindqvist Pen Room</title>
+<style>
+:root {
+  --paper: #eef0ee;
+  --ink: #16264d;
+  --wash: #cfd8e6;
+  --seal: #b5402a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 "Gill Sans", "Gill Sans MT", Optima, Candara, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
+.top { display: flex; align-items: baseline; gap: 32px; max-width: 1120px; margin: 0 auto; padding: 26px 32px; }
+.top .name { font: italic 27px Didot, "Bodoni MT", "Palatino Linotype", Palatino, serif; text-decoration: none; margin-right: auto; }
+.top nav a { margin-left: 26px; text-underline-offset: 5px; }
+main { max-width: 1120px; margin: 0 auto; padding: 0 32px 80px; }
+.view[hidden] { display: none; }
+
+.intro { font: 40px/1.15 Didot, "Bodoni MT", "Palatino Linotype", Palatino, serif; max-width: 19em; margin: 36px 0 44px; }
+.catalogue { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--ink); }
+.catalogue a { display: grid; grid-template-columns: 230px 1fr 90px; gap: 30px; align-items: center; padding: 16px 0; border-top: 1px solid var(--ink); text-decoration: none; transition: padding .2s, background .2s; }
+.catalogue a:hover { background: var(--wash); padding-left: 16px; }
+.catalogue h2 { font: 25px/1.2 Didot, "Bodoni MT", "Palatino Linotype", Palatino, serif; margin: 0; }
+.catalogue p { margin: 0; font-size: 16px; }
+.catalogue .art { grid-column: 2; grid-row: 1; }
+.catalogue svg { width: 100%; height: 72px; display: block; }
+.catalogue .cost { text-align: right; font-size: 19px; }
+
+.sheet { padding-bottom: 90px; }
+.sheet .plate { background: var(--wash); margin: 12px 0 34px; padding: 34px 6%; }
+.sheet .plate svg { width: 100%; height: 170px; display: block; }
+.columns { display: grid; grid-template-columns: 1.2fr 1fr; gap: 70px; }
+.sheet h1, .parcel h1 { font: 46px/1.05 Didot, "Bodoni MT", "Palatino Linotype", Palatino, serif; margin: 0 0 14px; }
+.order label { display: block; margin-bottom: 20px; }
+.order select { display: block; width: 100%; margin-top: 5px; font: inherit; color: inherit; background: transparent; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: 9px 2px; }
+.orderbar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); color: #fff; }
+.orderbar > div { max-width: 1120px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; gap: 24px; }
+.orderbar strong { font-size: 21px; margin-right: auto; font-weight: 500; }
+.btn { font: inherit; font-size: 18px; background: var(--seal); color: #fff; border: 0; padding: 13px 28px; cursor: pointer; }
+.btn:hover { background: #953220; }
+
+.parcel table { width: 100%; border-collapse: collapse; margin: 26px 0; }
+.parcel td { border-top: 1px solid var(--ink); padding: 16px 10px 16px 0; vertical-align: top; }
+.parcel td:last-child { text-align: right; padding-right: 0; }
+.parcel small { display: block; font-size: 15px; }
+.parcel tfoot td { font-size: 22px; }
+.parcel .remove { font: inherit; font-size: 15px; color: inherit; background: none; border: 0; padding: 6px 0; text-decoration: underline; cursor: pointer; }
+
+@media (max-width: 720px) {
+  .top { padding: 18px 20px; gap: 12px; }
+  .top { flex-wrap: wrap; }
+  .top .name { font-size: 24px; width: 100%; }
+  .top nav a { margin: 0 22px 0 0; }
+  main { padding: 0 20px 60px; }
+  .intro { font-size: 29px; margin: 18px 0 26px; }
+  .catalogue a { grid-template-columns: 1fr auto; gap: 8px 16px; }
+  .catalogue .art { grid-column: 1 / -1; }
+  .catalogue svg { height: 58px; }
+  .sheet .plate { padding: 18px 5%; margin-bottom: 22px; }
+  .sheet .plate svg { height: 100px; }
+  .columns { grid-template-columns: 1fr; gap: 14px; }
+  .sheet h1, .parcel h1 { font-size: 36px; }
+  .orderbar > div { padding: 12px 20px; }
+  .btn { padding: 13px 20px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="#/">Lindqvist Pen Room</a>
+  <nav><a href="#/">Catalogue</a><a href="#/parcel">Parcel (<span data-count>0</span>)</a></nav>
+</header>
+
+<main>
+  <section class="view" data-view="catalogue">
+    <p class="intro">Pens that want refilling, ink that takes a minute to dry, and paper that can stand up to both.</p>
+    <ul class="catalogue"></ul>
+  </section>
+
+  <section class="view sheet" data-view="item" hidden>
+    <a href="#/">Back to the catalogue</a>
+    <div class="plate"></div>
+    <div class="columns">
+      <div>
+        <h1 data-name></h1>
+        <p data-story></p>
+      </div>
+      <form class="order" id="orderForm">
+        <input type="hidden" name="slug">
+        <label><span data-choice></span>
+          <select name="option"></select>
+        </label>
+        <label>How many
+          <select name="qty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+        </label>
+      </form>
+    </div>
+    <div class="orderbar">
+      <div>
+        <strong data-price></strong>
+        <button class="btn" type="submit" form="order-form">Add to parcel</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view parcel" data-view="parcel" hidden>
+    <h1>Your parcel</h1>
+    <p data-empty>There is nothing in your parcel. The <a href="#/">catalogue</a> is a good place to start.</p>
+    <div data-full hidden>
+      <table>
+        <tbody></tbody>
+        <tfoot><tr><td colspan="2">Total, postage included</td><td data-total></td></tr></tfoot>
+      </table>
+      <button class="btn" type="button" data-post>Post it to me</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const pen = (body, cap, trim) => `
+  <svg viewBox="0 0 600 80" aria-hidden="true">
+    <path d="M20 40 Q22 24 50 23 L300 20 V60 L50 57 Q22 56 20 40Z" fill="${body}"/>
+    <rect x="296" y="18" width="12" height="44" fill="${trim}"/>
+    <path d="M308 22 L430 28 V52 L308 58Z" fill="${cap}"/>
+    <path d="M430 30 Q480 28 540 40 Q480 52 430 50Z" fill="${trim}"/>
+    <path d="M474 40 H540" stroke="#16264d" stroke-width="1.5"/><circle cx="472" cy="40" r="3" fill="#16264d"/>
+    <path d="M50 29 L290 26" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+  </svg>`;
+
+const bottle = (ink) => `
+  <svg viewBox="0 0 600 80" aria-hidden="true">
+    <rect x="50" y="4" width="44" height="18" fill="#16264d"/>
+    <path d="M36 24 H108 L118 38 V76 H26 V38Z" fill="#fff" stroke="#16264d" stroke-width="2"/>
+    <path d="M30 44 H114 V72 H30Z" fill="${ink}"/>
+    <path d="M160 52 C190 8 208 8 200 44 S226 74 246 40 S286 20 280 48 S316 70 338 40 S384 14 376 46 S430 74 560 34" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+  </svg>`;
+
+const book = (cover, band) => `
+  <svg viewBox="0 0 600 80" aria-hidden="true">
+    <path d="M40 62 H540 V72 H40Z" fill="#fff" stroke="#16264d"/>
+    <path d="M40 67 H540" stroke="#16264d" stroke-width=".7"/>
+    <path d="M30 54 L90 10 H590 L540 60 H36Z" fill="${cover}"/>
+    <path d="M430 60 L482 10 H500 L448 60Z" fill="${band}"/>
+  </svg>`;
+
+const NIBS = ["Extra fine", "Fine", "Medium", "Broad", "Stub, 1.1 mm"];
+const RULINGS = ["Plain", "Lined, 7 mm", "Dot grid", "Squared, 5 mm"];
+
+const items = [
+  { slug: "harbour", name: "Harbour No. 3", note: "Piston-filled fountain pen", price: 164, choice: "Nib", options: NIBS, art: pen("#1f5a63", "#17434a", "#c9a24a"),
+    story: "The pen we reach for ourselves. It holds enough ink for about forty pages and starts first time after a week in a drawer. Resin barrel, steel nib, 21 grams." },
+  { slug: "clerk", name: "The Clerk", note: "Pocket fountain pen, cartridge", price: 48, choice: "Nib", options: NIBS, art: pen("#b5402a", "#8e2f1e", "#aeb6c0"),
+    story: "Short enough for a shirt pocket and tough enough to be lent out. Takes the standard small cartridges you can buy anywhere." },
+  { slug: "vesper", name: "Vesper", note: "Lacquered brass, gold nib", price: 310, choice: "Nib", options: NIBS, art: pen("#2b2440", "#1c1730", "#d9b45b"),
+    story: "Nine coats of lacquer over brass, and a 14k nib with a little give in it. Heavier than most at 38 grams, and better for slow letters than for fast notes." },
+  { slug: "slate-tide", name: "Slate Tide", note: "Blue-grey ink, shades well", price: 17, choice: "Bottle", options: ["30 ml", "50 ml, same price while it lasts"], art: bottle("#48688c"),
+    story: "Goes down blue and dries towards grey, with darker pools where you pause. Washes out of cotton, which we have checked more than once." },
+  { slug: "rowan", name: "Rowan Berry", note: "Warm red ink for corrections", price: 17, choice: "Bottle", options: ["30 ml", "50 ml, same price while it lasts"], art: bottle("#b5402a"),
+    story: "A red that is kind to the person being corrected. Dries in around twelve seconds on our own paper." },
+  { slug: "daybook", name: "Daybook", note: "192 pages, sewn, opens flat", price: 26, choice: "Ruling", options: RULINGS, art: book("#3f6b4f", "#eef0ee"),
+    story: "Eighty-gram paper that takes a broad nib without showing through. Sewn in sixteens, so it lies flat from the first page. A5, cloth cover." },
+  { slug: "letter-pad", name: "Letter pad", note: "50 sheets with 25 envelopes", price: 22, choice: "Ruling", options: RULINGS, art: book("#e3c46f", "#b5402a"),
+    story: "Tear-off sheets with a slight tooth, and envelopes lined in blue tissue. A guide sheet is tucked in the back for keeping plain pages straight." }
+];
+
+const find = (slug) => items.find((item) => item.slug === slug);
+const euro = (n) => `${n} €`;
+const q = (selector, root = document) => root.querySelector(selector);
+const parcel = [];
+const orderForm = q(".order");
+
+q(".catalogue").innerHTML = items.map((item) => `
+  <li><a href="#/item/${item.slug}">
+    <div><h2>${item.name}</h2><p>${item.note}</p></div>
+    <div class="art">${item.art}</div>
+    <div class="cost">${euro(item.price)}</div>
+  </a></li>`).join("");
+
+function showItem(item) {
+  const view = q('[data-view="item"]');
+  q(".plate", view).innerHTML = item.art;
+  q("[data-name]", view).textContent = item.name;
+  q("[data-story]", view).textContent = item.story;
+  q("[data-choice]", view).textContent = item.choice;
+  q("[data-price]", view).textContent = euro(item.price);
+  orderForm.elements.slug.value = item.slug;
+  orderForm.elements.option.innerHTML = item.options.map((o) => `<option>${o}</option>`).join("");
+  orderForm.elements.qty.value = "1";
+}
+
+function showParcel() {
+  q("[data-count]").textContent = parcel.reduce((n, line) => n + line.qty, 0);
+  q("[data-empty]").hidden = parcel.length > 0;
+  q("[data-full]").hidden = parcel.length === 0;
+  q(".parcel tbody").innerHTML = parcel.map((line, i) => `
+    <tr><td>${find(line.slug).name}<small>${line.option}</small><button class="remove" data-remove="${i}">Take out</button></td>
+    <td>${line.qty}</td><td>${euro(line.qty * find(line.slug).price)}</td></tr>`).join("");
+  q("[data-total]").textContent = euro(parcel.reduce((sum, line) => sum + line.qty * find(line.slug).price, 0));
+}
+
+function route() {
+  const [, page, slug] = location.hash.split("/");
+  const item = page === "item" && find(slug);
+  const name = item ? "item" : page === "parcel" ? "parcel" : "catalogue";
+  if (item) showItem(item);
+  document.querySelectorAll(".view").forEach((view) => { view.hidden = view.dataset.view !== name; });
+  window.scrollTo(0, 0);
+}
+
+orderForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const { slug, option, qty } = Object.fromEntries(new FormData(orderForm));
+  const same = parcel.find((line) => line.slug === slug && line.option === option);
+  if (same) same.qty += Number(qty);
+  else parcel.push({ slug, option, qty: Number(qty) });
+  showParcel();
+  location.hash = "#/parcel";
+});
+
+q(".parcel").addEventListener("click", (event) => {
+  if (event.target.matches("[data-remove]")) parcel.splice(Number(event.target.dataset.remove), 1);
+  else if (event.target.matches("[data-post]")) {
+    parcel.length = 0;
+    q("[data-empty]").textContent = "Thank you. We will wrap it this afternoon and post it tomorrow.";
+  } else return;
+  showParcel();
+});
+
+window.addEventListener("hashchange", route);
+showParcel();
+route();
+</script>
+</body>
+</html>

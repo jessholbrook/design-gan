@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cog Lane Cycles | Bikes and parts counter</title>
+<style>
+:root{--y:#ffd400;--k:#111;--g:#5a5f63;--l:#d5d8da;--b:#0050b5}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 Arial,Helvetica,sans-serif;color:var(--k);background:#fff}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--b);outline-offset:1px}
+.mast{background:var(--y);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:32px;padding:12px 24px}
+.mast h1{font:900 italic 30px/1 "Arial Black",Arial,sans-serif;margin:0;letter-spacing:-.04em}
+.mast p{margin:0}
+.quick{display:flex;align-items:center;gap:6px}
+.quick input{width:120px;padding:9px;border:2px solid var(--k);background:#fff;border-radius:0}
+.btn{background:var(--k);color:#fff;border:2px solid var(--k);padding:9px 16px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--b);border-color:var(--b)}
+.floor{display:grid;grid-template-columns:170px minmax(0,1fr) 300px;align-items:start}
+nav{position:sticky;top:0;padding:20px 12px 20px 24px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;border-left:5px solid transparent;padding:9px 10px;cursor:pointer}
+nav button[aria-current=true]{border-color:var(--k);font-weight:700;background:#f1f2f3}
+.list{border-left:1px solid var(--l);border-right:1px solid var(--l);min-height:80vh}
+.list h2{font-size:15px;margin:0;padding:12px 20px;background:var(--k);color:#fff}
+.bikes{display:grid;grid-template-columns:repeat(3,1fr)}
+.bike{padding:16px 20px 20px;border-right:1px solid var(--l);display:flex;flex-direction:column;gap:8px}
+.bike:last-child{border:0}
+.bike svg{width:100%;height:120px}
+.bike h3,.part h3{margin:0;font-size:17px}
+.bike p,.part p{margin:0;color:var(--g);font-size:14px}
+.bike p{flex:1}
+.cost{font-weight:700;font-size:18px;white-space:nowrap}
+.pick{display:flex;gap:6px}
+.pick select{flex:1;min-width:0;padding:8px 4px;border:1px solid var(--g);background:#fff;border-radius:0}
+.part{display:grid;grid-template-columns:52px minmax(0,1fr) 72px 226px;gap:14px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--l)}
+.part:hover{background:#fffbe0}
+.part svg{width:52px;height:52px}
+.part .cost{text-align:right;font-size:16px}
+.docket{position:sticky;top:0;padding:20px}
+.docket h2{margin:0 0 4px;font-size:20px;display:flex;justify-content:space-between}
+.docket ol{list-style:none;margin:12px 0;padding:0;border-top:3px solid var(--k)}
+.docket li{padding:10px 0;border-bottom:1px solid var(--l);display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.docket li small{display:block;color:var(--g)}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:32px;height:32px;border:1px solid var(--g);background:#fff;cursor:pointer}
+.docket .none{color:var(--g);border-top:3px solid var(--k);padding-top:12px;margin:12px 0}
+.sum{display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin:12px 0}
+.docket .btn{width:100%;padding:13px}
+.docket .btn:disabled{background:#8b9094;border-color:#8b9094;cursor:default}
+.docket .info{font-size:14px;color:var(--g)}
+.handle{display:none}
+.msg{font-size:14px;font-weight:700}
+@media(max-width:1000px){
+ .mast{grid-template-columns:1fr;gap:10px;padding:12px 16px}
+ .quick label{flex:1}.quick input{width:100px}
+ .floor{display:block;padding-bottom:64px}
+ nav{display:flex;overflow-x:auto;padding:0;background:#fff;border-bottom:1px solid var(--l);z-index:2}
+ nav button{width:auto;white-space:nowrap;border-left:0;border-bottom:4px solid transparent;padding:13px 14px}
+ .list{border:0}
+ .list h2{padding:12px 16px}
+ .bikes{grid-template-columns:1fr}
+ .bike{border-right:0;border-bottom:1px solid var(--l);padding:16px}
+ .part{grid-template-columns:44px minmax(0,1fr) auto;padding:14px 16px;gap:10px}
+ .part svg{width:44px;height:44px}
+ .part .pick{grid-column:1/-1}
+ .pick select,.pick .btn{min-height:44px}
+ .docket{position:fixed;inset:auto 0 0;background:#fff;padding:0;z-index:5;border-top:3px solid var(--k);max-height:80vh;overflow:auto}
+ .handle{display:flex;justify-content:space-between;width:100%;border:0;background:var(--y);padding:16px;font-weight:700;cursor:pointer}
+ .inner{display:none;padding:16px}
+ .docket.open .inner{display:block}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <h1>COG LANE</h1>
+  <p>Bikes built in the back, parts sold at the front. Collect from the counter or have it sent.</p>
+  <form class="quick" id="quick"><label for="code">Know the item number?</label><input id="code" inputmode="numeric" autocomplete="off" placeholder="e.g. 4203"><button class="btn">Add</button></form>
+</header>
+<div class="floor">
+  <nav id="nav" aria-label="Departments"></nav>
+  <main class="list" id="list"></main>
+  <aside class="docket" id="docket" aria-label="Cart">
+    <button class="handle" id="handle" aria-expanded="false"><span>Cart: <span data-count></span></span><span data-total></span></button>
+    <div class="inner">
+      <h2><span>Your cart</span><span data-count></span></h2>
+      <div id="lines"></div>
+      <div class="sum"><span>Total</span><span data-total></span></div>
+      <button class="btn" id="pay" disabled>Check out</button>
+      <p class="info">Parts ship for £3.95, free over £50. Bikes arrive built, with the pedals in the box.</p>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+  </aside>
+</div>
+
+<template id="t-bike"><article class="bike"><div class="art"></div><h3></h3><p></p><span class="cost"></span><div class="pick"><select></select><button class="btn" type="button">Add</button></div></article></template>
+<template id="t-part"><article class="part"><div class="art"></div><div><h3></h3><p></p></div><span class="cost"></span><div class="pick"><select></select><button class="btn" type="button">Add</button></div></article></template>
+
+<script type="module">
+const DEPARTMENTS = [
+  {key: 'bikes', title: 'Bikes', items: [
+    {name: 'Drover', text: 'Steel all-road bike. 1x11 gears, 42 mm tyres, mounts for everything.', art: '#c8321f', variants: [
+      {id: 4101, label: '52 cm', price: 1240}, {id: 4102, label: '54 cm', price: 1240}, {id: 4103, label: '56 cm', price: 1240}, {id: 4104, label: '58 cm', price: 1240}]},
+    {name: 'Milk Round', text: 'Three-speed town bike with guards, rack and a proper bell.', art: '#0050b5', variants: [
+      {id: 4111, label: 'Small', price: 685}, {id: 4112, label: 'Medium', price: 685}, {id: 4113, label: 'Large', price: 685}]},
+    {name: 'Half Pint', text: 'Light kids\' bike with short-reach brakes. Ages 5 to 9.', art: '#1f8a4c', variants: [
+      {id: 4121, label: '16 inch wheel', price: 295}, {id: 4122, label: '20 inch wheel', price: 325}]}]},
+  {key: 'drive', title: 'Drivetrain', items: [
+    {name: 'Chain', text: 'Nickel plated, 116 links, joining link included', art: 'chain', variants: [
+      {id: 4201, label: '9 speed', price: 18.5}, {id: 4202, label: '10 speed', price: 22}, {id: 4203, label: '11 speed', price: 27.5}]},
+    {name: 'Cassette', text: 'Steel sprockets, fits standard splined hubs', art: 'cog', variants: [
+      {id: 4211, label: '9 speed, 11-34', price: 29}, {id: 4212, label: '11 speed, 11-42', price: 54}]},
+    {name: 'Chainring', text: 'Narrow-wide, 110 mm four bolt', art: 'cog', variants: [
+      {id: 4221, label: '38 tooth', price: 32}, {id: 4222, label: '40 tooth', price: 32}, {id: 4223, label: '42 tooth', price: 34}]}]},
+  {key: 'wheels', title: 'Wheels and tyres', items: [
+    {name: 'Gravel tyre', text: 'Folding bead, tubeless ready, small-block tread', art: 'tyre', variants: [
+      {id: 4301, label: '700 x 38', price: 36}, {id: 4302, label: '700 x 42', price: 38}]},
+    {name: 'Inner tube', text: 'Butyl, 48 mm valve', art: 'tyre', variants: [
+      {id: 4311, label: '700 x 25-32', price: 5.5}, {id: 4312, label: '700 x 35-45', price: 6}, {id: 4313, label: '20 inch', price: 5}]}]},
+  {key: 'stop', title: 'Brakes', items: [
+    {name: 'Disc pads', text: 'One pair with spring and pin', art: 'pad', variants: [
+      {id: 4401, label: 'Resin, quiet', price: 12}, {id: 4402, label: 'Sintered, long life', price: 16.5}]},
+    {name: 'Brake cable kit', text: 'Inner, outer and ferrules for both ends', art: 'chain', variants: [
+      {id: 4411, label: 'Black', price: 14}, {id: 4412, label: 'Yellow', price: 14}]}]}
+];
+
+const stroke = 'fill="none" stroke="#111" stroke-width="3"';
+const ICONS = {
+  chain: `<rect x="4" y="20" width="24" height="12" rx="6" ${stroke}/><rect x="24" y="20" width="24" height="12" rx="6" ${stroke}/>`,
+  cog: `<circle cx="26" cy="26" r="19" fill="none" stroke="#111" stroke-width="7" stroke-dasharray="5 3"/><circle cx="26" cy="26" r="15" ${stroke}/><circle cx="26" cy="26" r="5" ${stroke}/>`,
+  tyre: `<circle cx="26" cy="26" r="20" fill="none" stroke="#111" stroke-width="7"/><circle cx="26" cy="26" r="13" fill="none" stroke="#5a5f63"/>`,
+  pad: `<path d="M8 14h15v26H12q-4 0-4-5zM44 14H29v26h11q4 0 4-5z" ${stroke}/>`
+};
+const bikeArt = c => `<svg viewBox="0 0 220 120" aria-hidden="true"><g ${stroke}><circle cx="48" cy="78" r="34"/><circle cx="172" cy="78" r="34"/><circle cx="100" cy="80" r="9"/></g><path d="M48 78 82 36h68L100 80zM100 80 78 24M172 78 146 22" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"/><path d="M64 22h28M140 22h20q8 6 0 13" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/></svg>`;
+const gbp = new Intl.NumberFormat('en-GB', {style: 'currency', currency: 'GBP'});
+const $ = sel => document.querySelector(sel);
+
+const variants = DEPARTMENTS.flatMap(d => d.items.flatMap(item => item.variants.map(v => ({...v, name: item.name}))));
+const findVariant = id => variants.find(v => v.id === id);
+
+class Cart extends EventTarget {
+  #lines = new Map();
+  add(id, qty = 1) {
+    const variant = findVariant(id);
+    if (!variant) return false;
+    const line = this.#lines.get(variant.id) ?? {variant, qty: 0};
+    line.qty += qty;
+    if (line.qty > 0) this.#lines.set(variant.id, line);
+    else this.#lines.delete(variant.id);
+    this.dispatchEvent(new Event('change'));
+    return true;
+  }
+  clear() { this.#lines.clear(); this.dispatchEvent(new Event('change')); }
+  get lines() { return [...this.#lines.values()]; }
+  get count() { return this.lines.reduce((n, l) => n + l.qty, 0); }
+  get total() { return this.lines.reduce((n, l) => n + l.qty * l.variant.price, 0); }
+}
+const cart = new Cart();
+
+function productRow(item, template) {
+  const row = $(template).content.firstElementChild.cloneNode(true);
+  const select = row.querySelector('select');
+  const cost = row.querySelector('.cost');
+  row.querySelector('.art').innerHTML = ICONS[item.art] ? `<svg viewBox="0 0 52 52" aria-hidden="true">${ICONS[item.art]}</svg>` : bikeArt(item.art);
+  row.querySelector('h3').textContent = item.name;
+  row.querySelector('p').textContent = item.text;
+  select.setAttribute('aria-label', `${item.name} size or type`);
+  select.append(...item.variants.map(v => new Option(v.label, v.id)));
+  const price = () => { cost.textContent = gbp.format(item.variants[select.selectedIndex].price); };
+  select.addEventListener('change', price);
+  price();
+  row.querySelector('.btn').addEventListener('click', () => cart.add(select.value));
+  return row;
+}
+
+function renderList(key) {
+  const shown = DEPARTMENTS.filter(d => key === 'all' || d.key === key);
+  $('#list').replaceChildren(...shown.flatMap(d => {
+    const head = document.createElement('h2');
+    head.textContent = d.title;
+    const wrap = document.createElement('div');
+    if (d.key === 'bikes') wrap.className = 'bikes';
+    wrap.append(...d.items.map(i => productRow(i, d.key === 'bikes' ? '#t-bike' : '#t-part')));
+    return [head, wrap];
+  }));
+  for (const b of $('#nav').children) b.setAttribute('aria-current', b.dataset.key === key);
+}
+
+function renderCart() {
+  const box = $('#lines');
+  if (!cart.count) {
+    box.innerHTML = '<p class="none">Nothing on the counter yet. Pick a size and press Add.</p>';
+  } else {
+    const ol = document.createElement('ol');
+    for (const {variant, qty} of cart.lines) {
+      const li = document.createElement('li');
+      li.innerHTML = `<div><b>${variant.name}</b><small>${variant.label}, no. ${variant.id}</small></div><b>${gbp.format(variant.price * qty)}</b>
+        <div class="step"><button aria-label="One fewer">−</button><span>${qty}</span><button aria-label="One more">+</button></div>`;
+      const [less, more] = li.querySelectorAll('button');
+      less.onclick = () => cart.add(variant.id, -1);
+      more.onclick = () => cart.add(variant.id, 1);
+      ol.append(li);
+    }
+    box.replaceChildren(ol);
+  }
+  document.querySelectorAll('[data-count]').forEach(n => n.textContent = `${cart.count} ${cart.count === 1 ? 'item' : 'items'}`);
+  document.querySelectorAll('[data-total]').forEach(n => n.textContent = gbp.format(cart.total));
+  $('#pay').disabled = !cart.count;
+}
+
+for (const d of [{key: 'all', title: 'Everything'}, ...DEPARTMENTS]) {
+  const b = document.createElement('button');
+  b.dataset.key = d.key;
+  b.textContent = d.title;
+  b.onclick = () => renderList(d.key);
+  $('#nav').append(b);
+}
+cart.addEventListener('change', renderCart);
+$('#quick').addEventListener('submit', e => {
+  e.preventDefault();
+  if (cart.add($('#code').value.trim())) e.target.reset();
+});
+$('#handle').addEventListener('click', () => {
+  $('#handle').setAttribute('aria-expanded', $('#docket').classList.toggle('open'));
+});
+$('#pay').addEventListener('click', () => {
+  cart.clear();
+  $('#msg').textContent = 'Order placed. We\'ll be in touch when it\'s on the stand.';
+});
+renderList('all');
+renderCart();
+</script>
+</body>
+</html>

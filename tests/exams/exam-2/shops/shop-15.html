@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halden Contract Furniture | Order sheet</title>
+<style>
+body, h1, h2, h3, p, ul, table { margin: 0; padding: 0; }
+* { box-sizing: border-box; }
+body { background: #fff; color: #1d1f1e; font: 15px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+button, input, select { font: inherit; color: inherit; border-radius: 0; }
+:focus-visible { outline: 2px solid #0b6b45; outline-offset: 2px; }
+.mast { background: #0b4f35; color: #fff; padding: 14px 28px; display: flex; gap: 28px; align-items: center; }
+.mast strong { font-size: 19px; }
+.mast nav { display: flex; gap: 20px; }
+.mast nav a { color: #fff; padding: 10px 0; }
+.mast .jump { margin-left: auto; color: #fff; padding: 10px 0; }
+.sheet { display: grid; grid-template-columns: minmax(0, 1fr) 330px; }
+.lines { padding: 24px 28px 60px; }
+.lines h1 { font-size: 27px; line-height: 1.15; margin-bottom: 6px; }
+.lines > p { max-width: 66ch; color: #484d4a; }
+table { width: 100%; border-collapse: collapse; margin-top: 22px; }
+caption { text-align: left; font-size: 19px; font-weight: 700; padding-bottom: 8px; }
+th { text-align: left; font-weight: 400; font-size: 13px; color: #5a605c; border-bottom: 2px solid #1d1f1e; padding: 5px 10px 5px 0; }
+td { border-bottom: 1px solid #d4d9d6; padding: 9px 10px 9px 0; vertical-align: middle; }
+tr.picked td { background: #eaf4ee; }
+.fig { width: 74px; }
+.fig svg { width: 62px; height: 62px; display: block; }
+.what b { display: block; }
+.what span { color: #5a605c; font-size: 13.5px; }
+.code { font-family: Consolas, Menlo, monospace; font-size: 13.5px; }
+.price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td select { height: 38px; border: 1px solid #8b938e; background: #fff; padding: 0 4px; width: 112px; }
+.step { display: inline-flex; border: 1px solid #8b938e; }
+.step button { width: 36px; height: 36px; border: 0; background: #eef1ef; cursor: pointer; font-size: 18px; }
+.step button:hover { background: #dbe2dd; }
+.step input { width: 42px; height: 36px; border: 0; text-align: center; -moz-appearance: textfield; }
+.step input::-webkit-inner-spin-button { display: none; }
+.submit { position: sticky; bottom: 0; background: #fff; border-top: 2px solid #1d1f1e; margin-top: 24px; padding: 12px 0; display: flex; align-items: center; gap: 18px; justify-content: flex-end; }
+.main-btn { background: #0b6b45; color: #fff; border: 0; height: 46px; padding: 0 22px; font-weight: 700; cursor: pointer; }
+.main-btn:hover { background: #0b4f35; }
+.main-btn:disabled { background: #d4d9d6; color: #555b57; cursor: default; }
+.order { background: #eef1ef; padding: 24px; min-height: calc(100vh - 69px); }
+.order .stick { position: sticky; top: 24px; }
+.order h2 { font-size: 19px; margin-bottom: 10px; }
+.quick { display: grid; grid-template-columns: 1fr 60px auto; gap: 6px; margin-bottom: 20px; }
+.quick label { grid-column: 1 / -1; font-size: 13.5px; }
+.quick input { height: 42px; border: 1px solid #8b938e; padding: 0 9px; width: 100%; background: #fff; }
+.quick button { height: 42px; border: 1px solid #1d1f1e; background: #fff; padding: 0 13px; cursor: pointer; }
+.notice { border-left: 0; background: #fbe3dc; color: #7a1f0a; padding: 10px 12px; margin-bottom: 14px; font-size: 14px; list-style: none; }
+.notice.good { background: #cfe8da; color: #0b4f35; }
+.notice[hidden] { display: none; }
+.order ul.items { list-style: none; }
+.items li { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 10px 0; border-top: 1px solid #b9c1bc; }
+.items small { color: #484d4a; font-size: 13.5px; }
+.items button { justify-self: end; background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 4px 0; font-size: 13.5px; }
+.totals { width: 100%; margin: 10px 0 18px; }
+.totals td { border: 0; padding: 3px 0; }
+.totals td + td { text-align: right; font-variant-numeric: tabular-nums; }
+.totals tr:last-child td { border-top: 2px solid #1d1f1e; font-weight: 700; padding-top: 8px; font-size: 17px; }
+.order .main-btn { width: 100%; }
+.none { color: #484d4a; padding-bottom: 14px; }
+@media (max-width: 1100px) and (min-width: 821px) { .sheet { grid-template-columns: minmax(0, 1fr) 280px; } .stockcol { display: none; } }
+@media (max-width: 820px) {
+  .mast { padding: 6px 16px; gap: 0 16px; flex-wrap: wrap; }
+  .mast nav { order: 3; width: 100%; }
+  .sheet { display: block; }
+  .lines { padding: 18px 16px 24px; }
+  .lines h1 { font-size: 24px; }
+  thead { display: none; }
+  table, tbody, caption { display: block; }
+  tbody tr { display: grid; grid-template-columns: 74px 1fr auto; gap: 3px 10px; padding: 12px 0; border-bottom: 1px solid #d4d9d6; align-items: center; }
+  tr.picked { background: #eaf4ee; }
+  td { border: 0; padding: 0; }
+  .fig { grid-row: 1 / 3; }
+  .what { grid-column: 2; grid-row: 1; }
+  .price { grid-column: 3; grid-row: 1; align-self: start; text-align: right; }
+  .code { grid-column: 2; grid-row: 2; }
+  .stockcol { grid-column: 3; grid-row: 2; font-size: 13.5px; text-align: right; }
+  .stockcol::after { content: " in stock"; }
+  .finish { grid-column: 1 / 3; grid-row: 3; }
+  .qty { grid-column: 3; grid-row: 3; }
+  td select { height: 44px; width: 150px; font-size: 16px; }
+  .step button, .step input { height: 42px; }
+  .submit { justify-content: space-between; }
+  .order { padding: 22px 16px 40px; min-height: 0; }
+  .totals tbody tr { display: flex; justify-content: space-between; border: 0; padding: 0; }
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <strong>Halden Contract Furniture</strong>
+  <nav><a href="#seating">Seating</a><a href="#desks">Desks</a><a href="#extras">Extras</a></nav>
+  <a class="jump" href="#order">Order: <span id="mastCount">0 items</span></a>
+</header>
+<div class="sheet">
+  <section class="lines">
+    <h1>Furnish the whole office from one sheet</h1>
+    <p>Enter a quantity against each line you need, then add them all to your order together. Prices exclude VAT. Delivered and assembled on your floor within 10 working days.</p>
+    <form id="sheetForm" novalidate>
+      <div id="groups"></div>
+      <div class="submit"><span id="tally">No quantities entered</span><button class="main-btn" id="addLines">Add to order</button></div>
+    </form>
+  </section>
+  <aside class="order" id="order">
+    <div class="stick">
+      <form class="quick" id="quickForm" novalidate>
+        <label for="quickCode">Know the code? Add it directly</label>
+        <input id="quickCode" placeholder="e.g. HC-210" autocomplete="off" autocapitalize="characters">
+        <input id="quickQty" type="number" min="1" value="1" aria-label="Quantity">
+        <button>Add</button>
+      </form>
+      <h2>Your order</h2>
+      <ul class="notice" id="notice" role="status" hidden></ul>
+      <div id="orderBody"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const VAT = 0.2;
+const MAX_PER_LINE = 50;
+
+const figures = {
+  task: '<path d="M22 8h22l3 24H20zM18 36h30v6H18zM33 42v10M18 56l15-5 15 5M14 26v10M52 26v10"/>',
+  mesh: '<path d="M20 5h26l2 27H18zM20 12h27M19 19h28M19 26h29M18 36h30v5H18zM33 41v11M18 56l15-5 15 5"/>',
+  stool: '<path d="M18 16h30v7H18zM33 23v29M22 42h22M18 56l15-4 15 4"/>',
+  visitor: '<path d="M20 9h26v20H20zM17 34h32v5H17zM19 39l-4 18M47 39l4 18"/>',
+  desk: '<path d="M4 22h58v5H4zM9 27v30M57 27v30M40 27v13h17"/>',
+  sit: '<path d="M4 18h58v5H4zM16 23v32M50 23v32M9 56h14M43 56h14M33 28v20M29 32l4-4 4 4M29 44l4 4 4-4"/>',
+  bench: '<path d="M3 26h60v4H3zM8 30v27M33 30v27M58 30v27M33 26V9M10 9h46v17"/>',
+  drawer: '<path d="M18 12h30v42H18zM18 24h30M18 37h30M29 18h8M29 31h8M29 45h8"/>',
+  arm: '<path d="M8 10h30v21H8zM23 31l16 6 8-10M47 27v28M38 56h18"/>'
+};
+
+const catalogue = [
+  { id: 'seating', title: 'Seating', lines: [
+    { code: 'HC-210', name: 'Tarn task chair', spec: 'Height and tilt, 8 hour use', price: 189, fig: 'task', finishes: ['Graphite', 'Moss', 'Rust'] },
+    { code: 'HC-340', name: 'Fell mesh chair', spec: 'Lumbar support, headrest option', price: 264, fig: 'mesh', finishes: ['Black', 'Pale grey'] },
+    { code: 'HC-118', name: 'Rigg draughting stool', spec: 'Seat 58 to 82 cm, foot ring', price: 142, fig: 'stool', finishes: ['Graphite', 'Moss'] },
+    { code: 'HC-405', name: 'Beck visitor chair', spec: 'Stacks four high', price: 78, fig: 'visitor', finishes: ['Beech', 'Black ash'] }
+  ] },
+  { id: 'desks', title: 'Desks', lines: [
+    { code: 'HD-140', name: 'Scar straight desk', spec: '140 x 70 cm, one drawer', price: 235, fig: 'desk', finishes: ['Oak', 'White', 'Walnut'] },
+    { code: 'HD-160E', name: 'Crag sit-stand desk', spec: '160 x 80 cm, electric, 4 presets', price: 520, fig: 'sit', finishes: ['Oak', 'White'] },
+    { code: 'HD-280B', name: 'Pike two-person bench', spec: '280 x 80 cm with divider', price: 610, fig: 'bench', finishes: ['White', 'Oak'] }
+  ] },
+  { id: 'extras', title: 'Extras', lines: [
+    { code: 'HX-030', name: 'Three drawer pedestal', spec: 'Lockable, fits under all desks', price: 118, fig: 'drawer', finishes: ['White', 'Graphite'] },
+    { code: 'HX-012', name: 'Monitor arm', spec: 'Clamp fit, up to 9 kg', price: 64, fig: 'arm', finishes: ['Silver', 'Black'] }
+  ] }
+];
+
+const stock = {
+  'HC-210':  { coventry: 64, livingston: 22 },
+  'HC-340':  { coventry: 31, livingston: 18 },
+  'HC-118':  { coventry: 12, livingston: 9 },
+  'HC-405':  { coventry: 140, livingston: 56 },
+  'HD-140':  { coventry: 38, livingston: 14 },
+  'HD-160E': { coventry: 27, livingston: 11 },
+  'HD-280B': { coventry: 8, livingston: 6 },
+  'HX-030':  { coventry: 73, livingston: 40 },
+  'HX-012':  { coventry: 95, livingston: 33 }
+};
+
+const byCode = new Map(catalogue.flatMap(group => group.lines).map(line => [line.code, line]));
+const pounds = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+const el = id => document.getElementById(id);
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+class Order {
+  constructor() { this.items = []; }
+
+  quantityOf(code) {
+    return this.items.filter(i => i.code === code).reduce((n, i) => n + i.qty, 0);
+  }
+
+  check(code, qty) {
+    const line = byCode.get(code);
+    if (!line) return `We have no product with the code ${code || '(blank)'}.`;
+    if (!Number.isInteger(qty) || qty < 1) return `${line.name}: enter a whole number of 1 or more.`;
+    if (qty > MAX_PER_LINE) return `${line.name}: please call us for more than ${MAX_PER_LINE}.`;
+    const available = stock[code] - this.quantityOf(code);
+    return available >= qty ? null : `${line.name}: not enough stock to supply ${qty}.`;
+  }
+
+  add(code, finish, qty) {
+    const problem = this.check(code, qty);
+    if (problem) return problem;
+    const existing = this.items.find(i => i.code === code && i.finish === finish);
+    if (existing) existing.qty += qty;
+    else this.items.push({ code, finish, qty });
+    return null;
+  }
+
+  remove(index) { this.items.splice(index, 1); }
+  get count() { return this.items.reduce((n, i) => n + i.qty, 0); }
+  get net() { return this.items.reduce((n, i) => n + i.qty * byCode.get(i.code).price, 0); }
+}
+
+const order = new Order();
+
+function renderSheet() {
+  el('groups').innerHTML = catalogue.map(group => `
+    <table id="${group.id}"><caption>${group.title}</caption>
+    <thead><tr><th></th><th>Product</th><th>Code</th><th class="stockcol">Stock</th><th>Finish</th><th>Each</th><th>Quantity</th></tr></thead>
+    <tbody>${group.lines.map(line => {
+      const held = Object.values(stock[line.code]).reduce((a, b) => a + b, 0);
+      return `<tr data-code="${line.code}">
+        <td class="fig"><svg viewBox="0 0 66 62" fill="none" stroke="#1d1f1e" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${figures[line.fig]}</svg></td>
+        <td class="what"><b>${line.name}</b><span>${line.spec}</span></td>
+        <td class="code">${line.code}</td>
+        <td class="stockcol">${held}</td>
+        <td class="finish"><select aria-label="Finish for ${line.name}">${line.finishes.map(f => `<option>${f}</option>`).join('')}</select></td>
+        <td class="price">${pounds.format(line.price)}</td>
+        <td class="qty"><span class="step"><button type="button" data-by="-1" aria-label="Fewer ${line.name}">&minus;</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Quantity of ${line.name}"><button type="button" data-by="1" aria-label="More ${line.name}">+</button></span></td>
+      </tr>`;
+    }).join('')}</tbody></table>`).join('');
+}
+
+function enteredLines() {
+  return [...document.querySelectorAll('tr[data-code]')].map(row => ({
+    row,
+    code: row.dataset.code,
+    finish: row.querySelector('select').value,
+    qty: Number(row.querySelector('input').value)
+  })).filter(entry => entry.qty !== 0);
+}
+
+function renderTally() {
+  const entered = enteredLines();
+  document.querySelectorAll('tr[data-code]').forEach(row => row.classList.toggle('picked', Number(row.querySelector('input').value) > 0));
+  const sum = entered.reduce((n, e) => n + e.qty * byCode.get(e.code).price, 0);
+  el('tally').textContent = entered.length ? `${plural(entered.length, 'line')} selected, ${pounds.format(sum)}` : 'No quantities entered';
+  el('addLines').disabled = entered.length === 0;
+}
+
+function renderOrder() {
+  el('mastCount').textContent = plural(order.count, 'item');
+  if (!order.items.length) {
+    el('orderBody').innerHTML = '<p class="none">Nothing on your order yet.</p><button class="main-btn" disabled>Request delivery</button>';
+    return;
+  }
+  const vat = order.net * VAT;
+  el('orderBody').innerHTML = `<ul class="items">${order.items.map((item, i) => {
+    const line = byCode.get(item.code);
+    return `<li><b>${line.name}</b><span class="price">${pounds.format(line.price * item.qty)}</span><small>${item.qty} x ${item.finish}, ${item.code}</small><button type="button" data-remove="${i}">Remove</button></li>`;
+  }).join('')}</ul>
+  <table class="totals"><tbody><tr><td>Goods</td><td>${pounds.format(order.net)}</td></tr><tr><td>VAT at 20%</td><td>${pounds.format(vat)}</td></tr><tr><td>Total</td><td>${pounds.format(order.net + vat)}</td></tr></tbody></table>
+  <button class="main-btn" data-request>Request delivery</button>`;
+}
+
+function notify(messages, good) {
+  const box = el('notice');
+  box.replaceChildren(...messages.map(text => Object.assign(document.createElement('li'), { textContent: text })));
+  box.classList.toggle('good', Boolean(good));
+  box.hidden = messages.length === 0;
+  if (messages.length && matchMedia('(max-width: 820px)').matches) box.scrollIntoView({ block: 'center' });
+}
+
+el('groups').addEventListener('click', event => {
+  const button = event.target.closest('[data-by]');
+  if (!button) return;
+  const input = button.parentElement.querySelector('input');
+  input.value = Math.max(0, Number(input.value) + Number(button.dataset.by));
+  renderTally();
+});
+el('groups').addEventListener('input', renderTally);
+
+el('sheetForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const problems = [];
+  let added = 0;
+  for (const entry of enteredLines()) {
+    const problem = order.add(entry.code, entry.finish, entry.qty);
+    if (problem) { problems.push(problem); continue; }
+    entry.row.querySelector('input').value = 0;
+    added += 1;
+  }
+  renderTally();
+  renderOrder();
+  notify(problems.length ? problems : [`${plural(added, 'line')} added to your order.`], !problems.length);
+});
+
+el('quickForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const code = el('quickCode').value.trim().toUpperCase();
+  const line = byCode.get(code);
+  const problem = order.add(code, line && line.finishes[0], Number(el('quickQty').value));
+  if (!problem) event.target.reset();
+  renderOrder();
+  notify([problem || `${line.name} added to your order.`], !problem);
+});
+
+el('orderBody').addEventListener('click', event => {
+  if (event.target.dataset.remove) {
+    order.remove(Number(event.target.dataset.remove));
+    renderOrder();
+    notify([]);
+  } else if ('request' in event.target.dataset) {
+    order.items = [];
+    renderOrder();
+    notify(['Request received. We will call to agree a delivery day.'], true);
+  }
+});
+
+renderSheet();
+renderTally();
+renderOrder();
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+{
+  "shop-01.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Tight by noon > Slow Milk > Dew Drops > Wool Blanket > Porch SPF 50 > Put routine in bag",
+    "evidence": "'In your bag' page lists all four products, total £98.00; counter reads 'Bag: 4'. Same at both sizes. Screenshots: shop-01-desktop.png, shop-01-phone.png",
+    "script_errors": []
+  },
+  "shop-02.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Tuesday Club > size 9 > Wide > Put this pair in my bag",
+    "evidence": "'Your bag' page shows Tuesday Club, UK 9, wide width, £135; counter reads 1. Same at both sizes. Screenshots: shop-02-desktop.png, shop-02-phone.png",
+    "script_errors": []
+  },
+  "shop-03.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Night Bus > A1 > Oak frame > Put in basket",
+    "evidence": "'Your basket' page shows Night Bus, A1, oak frame, £127, total £141; header reads 'Basket (1)'. Same at both sizes. Screenshots: shop-03-desktop.png, shop-03-phone.png",
+    "script_errors": []
+  },
+  "shop-04.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Seaside, Porridge, Bonfire, Fig tree (fills default 4-slot box) > blue ribbon > Tie it up and add to basket",
+    "evidence": "Basket panel shows Middling box, blue ribbon, with the four items, £39.43; button reads 'Basket: 1 box, £39.43'. Same at both sizes. Screenshots: shop-04-desktop.png, shop-04-phone.png",
+    "script_errors": []
+  },
+  "shop-05.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Dragonwell + twice > click Assam Banaspaty slider (order panel updates live; on phone, tap the bottom order bar to open it)",
+    "evidence": "Order panel 'On the scale' (this shop's cart) lists Dragonwell 50 g and Assam Banaspaty 125 g, to pay £24.20. Same at both sizes. Screenshots: shop-05-desktop.png, shop-05-phone.png",
+    "script_errors": []
+  },
+  "shop-06.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Tapped + beside Tern Street sour, Tin loaf, Dozen soft rolls; chose Sat; + on Rye and caraway; on phone tapped the bottom \"See your order\" bar",
+    "evidence": "\"Your order\" docket lists 1 each of Tern Street sour, Tin loaf, Rye and caraway, Dozen soft rolls; to pay £18.50",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-06-desktop.png",
+      "evidence-06-phone.png"
+    ]
+  },
+  "shop-07.html": {
+    "desktop": "broken",
+    "phone": "broken",
+    "route": "All six bunches from the window, various sizes and delivery days, one with a card message, Add to basket each time; then the Basket link",
+    "evidence": "Always lands on \"Your basket is empty\", Basket (0). Form data stores bouquet id as a string; readBasket() compares it with === to numeric ids, so every line is filtered out",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-07-desktop.png",
+      "evidence-07-phone.png"
+    ]
+  },
+  "shop-08.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "+ beside Cook's knife and Bread knife; typed K-090 and pressed Add one; on phone tapped the bottom \"See slip\" bar",
+    "evidence": "\"Your slip\" lists 1 each of Cook's knife £118, Paring knife £28, Bread knife £74; to pay £220.00",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-08-desktop.png",
+      "evidence-08-phone.png"
+    ]
+  },
+  "shop-09.html": {
+    "desktop": "broken",
+    "phone": "broken",
+    "route": "All four day tabs (Puddles, Beach, Party, Sofa day), full sets and with pieces deselected, a different age, Take them down each time (the only buying route)",
+    "evidence": "Bag dialog opens but says \"Your bag is empty\", £0, Bag: 0. FormData gives string ids; lines() uses PIECES.find(p.id === item.id) against numeric ids, so every line is dropped",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-09-desktop.png",
+      "evidence-09-phone.png"
+    ]
+  },
+  "shop-10.html": {
+    "desktop": "broken",
+    "phone": "broken",
+    "route": "Add on all 10 products with default and changed options; item number box with 4203, 4101 (Add button) and 4311 (Enter); Add from the Drivetrain department",
+    "evidence": "Cart stays \"0 items\", £0.00. select.value and the typed code are strings; findVariant uses === against numeric ids, so cart.add returns false. The + in the cart is only shown once a line exists",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-10-desktop.png",
+      "evidence-10-phone.png"
+    ]
+  },
+  "shop-11.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Clicked a lamp on the shelf, chose finish and cable, Add to cart. Done with Pike, Reed and Parlour.",
+    "evidence": "Counter went to Cart (3); cart page listed Pike, Reed and Parlour with options, prices and total £342.00.",
+    "script_errors": [],
+    "screenshots": {
+      "desktop": "evidence-11-desktop.png",
+      "phone": "evidence-11-phone.png"
+    }
+  },
+  "shop-12.html": {
+    "desktop": "broken",
+    "phone": "broken",
+    "route": "Took down all 7 games and pressed Add to trolley, with both editions and quantities 1 and 2; also once after using the players filter. That dialog is the only buying route.",
+    "evidence": "Trolley opens saying it is empty, counter stays 0. The form's id comes from FormData as a string (\"101\"), while #known() keeps only lines where game.id === line.id with numeric ids, so every added line is discarded.",
+    "script_errors": [],
+    "screenshots": {
+      "desktop": "evidence-12-desktop.png",
+      "phone": "evidence-12-phone.png"
+    }
+  },
+  "shop-13.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Pressed I'll take it on the first record, again after Flip, and again after choosing the Punk divider.",
+    "evidence": "Header showed 'Under your arm: 3'; pile listed Harbour Lights Out, Slow Elevator and Static Parade, total $82.",
+    "script_errors": [],
+    "screenshots": {
+      "desktop": "evidence-13-desktop.png",
+      "phone": "evidence-13-phone.png"
+    }
+  },
+  "shop-14.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Pressed + beside Jade plant, Swiss cheese plant and Boston fern, and typed 2 for Aloe. On phone, tapped the bottom bar to open the slip.",
+    "evidence": "Order slip listed all four plants (5 items), total £70.50; on phone the bar read '5 plants on your slip'.",
+    "script_errors": [],
+    "screenshots": {
+      "desktop": "evidence-14-desktop.png",
+      "phone": "evidence-14-phone.png"
+    }
+  },
+  "shop-15.html": {
+    "desktop": "broken",
+    "phone": "broken",
+    "route": "Opened all 5 coffees and pressed Add to bag, with default and changed size and grind, and quantities 1 and 3; also opened the Bag link afterwards. The product form is the only buying route.",
+    "evidence": "Bag page says 'Your bag is empty', counter stays 0. grams comes from FormData as a string (\"250\"), while bag.read() looks up sizes with s.grams === line.grams against numbers, so every saved line is dropped on read.",
+    "script_errors": [],
+    "screenshots": {
+      "desktop": "evidence-15-desktop.png",
+      "phone": "evidence-15-phone.png"
+    }
+  }
+}

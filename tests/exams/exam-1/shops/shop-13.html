@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead Wax Annie's / used LPs</title>
+<style>
+  body { margin: 0; background: #ffc21a; color: #1b1464; font: 16px/1.4 "Arial Narrow", "Helvetica Neue", Arial, sans-serif; min-height: 100vh; }
+  * { box-sizing: border-box; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible, .stage:focus-visible { outline: 4px solid #e5261f; outline-offset: 3px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; background: #1b1464; color: #ffc21a; }
+  .bar h1 { font: 900 30px/1 Impact, "Arial Black", sans-serif; margin: 0; letter-spacing: .01em; text-transform: uppercase; }
+  .bar a { color: inherit; font-weight: 700; padding: 8px 0; }
+  .floor { max-width: 1280px; margin: auto; display: flex; gap: 40px; padding: 22px 32px 40px; }
+  .dig { flex: 1; min-width: 0; }
+  .dividers { display: flex; gap: 4px; margin: 0 0 18px; padding: 0; overflow-x: auto; }
+  .dividers button { background: #fff3c9; border: 0; padding: 10px 16px; border-radius: 10px 10px 0 0; white-space: nowrap; border-bottom: 5px solid #1b1464; }
+  .dividers button[aria-pressed=true] { background: #1b1464; color: #fff; }
+  .browse { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 32px; }
+  .stage { position: relative; height: 462px; touch-action: pan-y; user-select: none; }
+  .sleeve { position: absolute; left: 0; right: 0; margin: auto; bottom: 26px; width: 380px; aspect-ratio: 1; box-shadow: 0 -1px 0 #0003, 0 6px 18px #0004; transition: transform .28s, opacity .28s; }
+  .sleeve svg, .thumb svg { display: block; width: 100%; height: 100%; }
+  .box { position: absolute; bottom: 0; left: 0; right: 0; height: 66px; background: #e5261f; color: #fff; display: grid; place-items: center; font: 900 20px/1 Impact, "Arial Black", sans-serif; text-transform: uppercase; }
+  .facts h2 { font: 900 42px/1 Impact, "Arial Black", sans-serif; margin: 0 0 6px; text-transform: uppercase; overflow-wrap: anywhere; }
+  .facts .by { font-size: 20px; margin: 0 0 14px; }
+  .sticker { display: inline-block; background: #fff; border-radius: 50%; width: 92px; height: 92px; text-align: center; line-height: 92px; font-weight: 800; font-size: 28px; transform: rotate(-7deg); }
+  .facts dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 14px 0; }
+  .facts dt { font-weight: 700; } .facts dd { margin: 0; }
+  .annie { margin: 0; max-width: 40ch; }
+  .hands { display: flex; gap: 10px; margin-top: 18px; }
+  .hands button { border: 3px solid #1b1464; background: transparent; padding: 13px 18px; font-weight: 700; }
+  .hands .keep { background: #1b1464; color: #fff; flex: 1; }
+  .hands .keep:hover { background: #e5261f; border-color: #e5261f; }
+  .pile { width: 290px; flex: none; }
+  .pile h2 { margin: 0 0 4px; font-size: 24px; }
+  .spines { list-style: none; margin: 14px 0 0; padding: 0; border-bottom: 10px solid #1b1464; min-height: 60px; display: flex; flex-direction: column; justify-content: end; }
+  .spines li { display: flex; align-items: center; gap: 8px; padding-left: 10px; min-height: 46px; animation: drop .3s; }
+  .spines li:nth-child(even) { margin: 0 8px 0 -8px; }
+  .spines span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+  .spines button { border: 0; background: #0002; color: inherit; align-self: stretch; width: 44px; font-size: 20px; }
+  @keyframes drop { from { transform: translateY(-40px); opacity: 0; } }
+  .till { display: flex; justify-content: space-between; font-size: 22px; font-weight: 800; margin: 12px 0; }
+  .pay { width: 100%; border: 0; background: #e5261f; color: #fff; padding: 15px; font-weight: 800; }
+  .pay:disabled { background: #d49f0c; color: #1b1464; cursor: default; }
+  @media (max-width: 1080px) { .browse { grid-template-columns: 1fr; } .stage { max-width: 420px; width: 100%; margin: auto; } }
+  @media (max-width: 760px) {
+    .bar { padding: 10px 16px; position: sticky; top: 0; z-index: 30; } .bar h1 { font-size: 21px; }
+    .floor { display: block; padding: 12px 16px 40px; }
+    .dividers { margin-bottom: 10px; } .dividers button { padding: 10px 13px; }
+    .browse { gap: 12px; } .stage { height: 312px; } .sleeve { width: 250px; bottom: 20px; } .box { height: 44px; font-size: 16px; }
+    .facts { display: grid; grid-template-columns: 1fr auto; } .facts > * { grid-column: 1 / -1; }
+    .facts h2 { font-size: 28px; grid-column: 1; } .facts .by { grid-column: 1; margin: 0; font-size: 17px; }
+    .sticker { grid-column: 2; grid-row: 1 / 3; width: 66px; height: 66px; line-height: 66px; font-size: 21px; }
+    .hands { order: 1; margin-top: 12px; } .facts dl, .annie { order: 2; } .hands button { padding: 13px 12px; }
+    .pile { width: auto; margin-top: 34px; scroll-margin-top: 70px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="bar"><h1>Dead Wax Annie's</h1><a href="#pile" id="tally"></a></div>
+<div class="floor">
+  <main class="dig">
+    <div class="dividers" id="dividers"></div>
+    <div class="browse">
+      <div class="stage" id="stage" tabindex="0" role="group" aria-label="Record crate. Use the left and right arrow keys to flip."></div>
+      <section class="facts" id="facts" aria-live="polite"></section>
+    </div>
+  </main>
+  <aside class="pile" id="pile"></aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // title, artist, year, crate, price, vinyl grade, sleeve grade, remark, art, colours
+  var stock = `
+Harbour Lights Out|The Marcy Dunn Quartet|1961|Jazz|34|VG+|VG|Light crackle before the first track, then silence. Side two is the one.|rings|#0d3b66,#f4d35e,#ee964b
+Eleven Doors|Osei Brathwaite|1967|Jazz|48|NM|VG+|Bought from a drummer who clearly never played it.|bars|#d62828,#f7f3e3,#111
+Slow Elevator|Lena Voss Trio|1959|Jazz|22|VG|G+|Tape on the spine. Sounds better than it looks.|sun|#2a9d8f,#e9c46a,#264653
+Tell It to the River|Pearl Addison|1971|Soul|40|VG+|VG+|Strings, horns, heartbreak. Original inner sleeve.|sun|#7b2cbf,#ff9e00,#ff5400
+Kitchen Table Funk|The Southside Seven|1974|Soul|29|VG|VG|A party record that has been to parties.|rings|#fb5607,#ffbe0b,#3a0ca3
+Sunday Clothes|Roy & Imani Tull|1969|Soul|18|G+|VG|Plays through with no skips. Priced for the hiss.|tiles|#ffafcc,#c1121f,#fdf0d5
+Static Parade|Glass Commuters|1979|Punk|26|VG+|VG|Somebody wrote KEV on the label. Sorry, Kev.|tiles|#111,#f1f1f1,#ff006e
+No Lifeguard|The Wet Paint|1981|Punk|31|NM|VG+|Eleven songs, twenty-two minutes.|bars|#00b4d8,#111,#fff
+Bus Shelter Demos|Tin Curfew|1983|Punk|15|VG|G|The corner has been chewed, probably by a dog.|rings|#d9ed92,#1b4332,#d00000
+Moss Computer|Yuki Arden|1978|Oddities|37|VG+|NM|Synthesiser music written for a fern house.|sun|#606c38,#fefae0,#bc6c25
+Learn to Waltz in an Hour|Instruction record|1964|Oddities|6|VG|VG|Paper footprints still inside.|tiles|#90e0ef,#03045e,#ff6b6b
+Trains of the Northern Line|Field recordings|1970|Oddities|12|NM|VG|Forty minutes of trains. No talking.|bars|#6a4c93,#ffca3a,#fff`
+    .trim().split('\n').map(function (row, i) {
+      var f = row.split('|');
+      return { no: i, title: f[0], artist: f[1], year: f[2], crate: f[3], price: +f[4], vinyl: f[5], sleeve: f[6], remark: f[7], art: f[8], ink: f[9].split(',') };
+    });
+
+  var grades = { 'NM': 'near mint', 'VG+': 'very good plus', 'VG': 'very good', 'G+': 'good plus', 'G': 'good' };
+  var crates = ['Everything', 'Jazz', 'Soul', 'Punk', 'Oddities'];
+  var openCrate = 'Everything', position = 0, underArm = [], paid = false;
+  var $ = function (s) { return document.querySelector(s); };
+
+  function make(tag, props, kids) {
+    var n = Object.assign(document.createElement(tag), props || {});
+    (kids || []).forEach(function (k) { n.append(k); });
+    return n;
+  }
+
+  function cover(r) {
+    var a = r.ink[0], b = r.ink[1], c = r.ink[2], out = '<rect width="200" height="200" fill="' + a + '"/>', i;
+    if (r.art === 'rings') for (i = 6; i > 0; i--) out += '<circle cx="' + (60 + r.no * 9) + '" cy="138" r="' + i * 14 + '" fill="' + (i % 2 ? b : c) + '"/>';
+    if (r.art === 'bars') for (i = 0; i < 9; i++) out += '<rect x="' + (14 + i * 20) + '" y="' + (70 + (i * 37 + r.no * 11) % 60) + '" width="12" height="130" fill="' + (i % 3 ? b : c) + '"/>';
+    if (r.art === 'sun') { out += '<circle cx="100" cy="122" r="56" fill="' + b + '"/>'; for (i = 0; i < 6; i++) out += '<path d="M0 ' + (128 + i * 13) + 'q50 -16 100 0t100 0v' + (3 + i) + 'q-50 16-100 0t-100 0z" fill="' + c + '"/>'; }
+    if (r.art === 'tiles') for (i = 0; i < 24; i++) out += '<path d="M0 0h25v25a25 25 0 0 1-25-25z" fill="' + (i % 2 ? b : c) + '" transform="translate(' + (25 + i % 6 * 25) + ' ' + (75 + Math.floor(i / 6) * 25) + ') rotate(' + (i * (r.no + 1) % 4) * 90 + ' 12.5 12.5)"/>';
+    var light = parseInt(a.length === 4 ? a[1] + a[1] : a.slice(1, 3), 16) * 0.3 + parseInt(a.length === 4 ? a[2] + a[2] : a.slice(3, 5), 16) * 0.59 > 125;
+    out += '<g fill="' + (light ? '#111' : '#fff') + '" font-family="Impact,Arial Black,sans-serif"><text x="10" y="28" font-size="19" textLength="' + Math.min(180, r.title.length * 10) + '" lengthAdjust="spacingAndGlyphs">' + r.title + '</text><text x="10" y="45" font-size="11" font-family="Arial">' + r.artist.replace('&', '&amp;') + '</text></g>';
+    return '<svg viewBox="0 0 200 200" aria-hidden="true">' + out + '</svg>';
+  }
+
+  function inCrate() {
+    return stock.filter(function (r) { return !underArm.includes(r) && (openCrate === 'Everything' || r.crate === openCrate); });
+  }
+  function flip(by) {
+    var n = inCrate().length;
+    if (n) { position = (position + by + n) % n; showCrate(); }
+  }
+  function keep(r) { underArm.push(r); paid = false; showAll(); }
+  function putBack(r) { underArm.splice(underArm.indexOf(r), 1); showAll(); }
+
+  function showDividers() {
+    $('#dividers').replaceChildren.apply($('#dividers'), crates.map(function (c) {
+      var b = make('button', { type: 'button', textContent: c, onclick: function () { openCrate = c; position = 0; showDividers(); showCrate(); } });
+      b.setAttribute('aria-pressed', c === openCrate);
+      return b;
+    }));
+  }
+
+  function showCrate() {
+    var list = inCrate(), stage = $('#stage'), facts = $('#facts');
+    if (position >= list.length) position = 0;
+    stage.replaceChildren();
+    for (var d = Math.min(4, list.length) - 1; d >= 0; d--) {
+      var s = make('div', { className: 'sleeve', innerHTML: cover(list[(position + d) % list.length]) });
+      s.style.transform = 'translateY(' + -d * 15 + 'px) scale(' + (1 - d * 0.045) + ')';
+      s.style.filter = 'brightness(' + (1 - d * 0.13) + ')';
+      stage.append(s);
+    }
+    stage.append(make('div', { className: 'box', textContent: list.length ? openCrate + ' ' + (position + 1) + ' of ' + list.length : openCrate + ': all gone' }));
+    if (!list.length) {
+      facts.replaceChildren(make('h2', { textContent: 'You cleaned us out' }), make('p', { textContent: 'Every record from this crate is under your arm. Try another divider.' }));
+      return;
+    }
+    var r = list[position], dl = make('dl');
+    [['Pressed', r.year], ['Vinyl', r.vinyl + ', ' + grades[r.vinyl]], ['Sleeve', r.sleeve + ', ' + grades[r.sleeve]]].forEach(function (p) {
+      dl.append(make('dt', { textContent: p[0] }), make('dd', { textContent: p[1] }));
+    });
+    facts.replaceChildren(
+      make('h2', { textContent: r.title }), make('p', { className: 'by', textContent: r.artist }),
+      make('div', { className: 'sticker', textContent: '$' + r.price }), dl,
+      make('p', { className: 'annie', textContent: r.remark }),
+      make('div', { className: 'hands' }, [
+        make('button', { type: 'button', textContent: '← Back', onclick: function () { flip(-1); } }),
+        make('button', { type: 'button', className: 'keep', textContent: "I'll take it", onclick: function () { keep(r); } }),
+        make('button', { type: 'button', textContent: 'Flip →', onclick: function () { flip(1); } })
+      ]));
+  }
+
+  function showPile() {
+    var total = underArm.reduce(function (t, r) { return t + r.price; }, 0);
+    $('#tally').textContent = 'Under your arm: ' + underArm.length;
+    var pay = make('button', { type: 'button', className: 'pay', disabled: !underArm.length, textContent: 'Take the pile to Annie', onclick: function () { stock = stock.filter(function (r) { return !underArm.includes(r); }); underArm = []; paid = true; showAll(); } });
+    $('#pile').replaceChildren(
+      make('h2', { textContent: 'Under your arm' }),
+      make('div', { textContent: paid ? 'Sold! Annie is bagging them up. Collect from the counter until six.' : underArm.length ? 'Only one copy of each, and these are yours for now.' : 'Empty so far. Keep flipping.' }),
+      make('ul', { className: 'spines' }, underArm.slice().reverse().map(function (r) {
+        var x = make('button', { type: 'button', textContent: '×', title: 'Put back', onclick: function () { putBack(r); } });
+        x.setAttribute('aria-label', 'Put back ' + r.title);
+        var li = make('li', {}, [make('span', { textContent: r.title, title: r.title + ', ' + r.artist }), '$' + r.price, x]);
+        li.style.cssText = 'background:#1b1464;color:#fff;border-left:14px solid ' + r.ink[1] + ';border-top:1px solid #ffc21a';
+        return li;
+      })),
+      make('div', { className: 'till' }, [make('span', { textContent: 'Pile comes to' }), make('span', { textContent: '$' + total })]), pay);
+  }
+  function showAll() { showCrate(); showPile(); }
+
+  $('#stage').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') flip(1);
+    if (e.key === 'ArrowLeft') flip(-1);
+  });
+  var startX = null;
+  $('#stage').addEventListener('pointerdown', function (e) { startX = e.clientX; });
+  window.addEventListener('pointercancel', function () { startX = null; });
+  window.addEventListener('pointerup', function (e) {
+    if (startX === null) return;
+    var moved = e.clientX - startX; startX = null;
+    flip(moved > 30 ? -1 : 1);
+  });
+
+  showDividers(); showAll();
+})();
+</script>
+</body>
+</html>

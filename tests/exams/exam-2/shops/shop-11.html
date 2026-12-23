@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lee Side | Tents matched to your trip</title>
+<style>
+:root { --night:#141b34; --dusk:#26305a; --line:#46518a; --lamp:#ffd35c; --pale:#e8ebfa; --soft:#b4bce2; }
+* { box-sizing:border-box; }
+html { background:var(--night); }
+body { margin:0; color:var(--pale); font:400 17px/1.5 "Trebuchet MS","Gill Sans",Verdana,sans-serif; min-height:100vh; overflow-x:hidden; }
+button { font:inherit; color:inherit; cursor:pointer; }
+:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+[hidden] { display:none !important; }
+.bar { display:flex; align-items:center; justify-content:space-between; padding:18px 40px; }
+.bar strong { font-size:23px; }
+.bar div { display:flex; gap:22px; align-items:center; }
+.link { background:none; border:0; padding:8px 0; text-decoration:underline; text-underline-offset:4px; }
+.pack-btn { background:none; border:2px solid var(--lamp); color:var(--lamp); border-radius:99px; padding:7px 18px; }
+.stage { max-width:1120px; margin:0 auto; padding:30px 40px 70px; }
+h1 { font-size:clamp(32px,5vw,58px); line-height:1.08; margin:0 0 12px; font-weight:700; max-width:22ch; text-wrap:balance; }
+h2 { font-size:28px; margin:0 0 4px; line-height:1.15; }
+.lead { color:var(--soft); max-width:52ch; margin:0 0 30px; }
+.answers { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:34px; }
+.answers button { text-align:left; background:var(--dusk); border:2px solid transparent; border-radius:22px; padding:24px; min-height:150px; display:flex; flex-direction:column; justify-content:flex-end; }
+.answers button:hover { border-color:var(--lamp); }
+.answers b { font-size:23px; line-height:1.2; }
+.answers span { color:var(--soft); }
+.pips { display:flex; gap:8px; margin-bottom:26px; }
+.pips i { width:44px; height:5px; border-radius:9px; background:var(--line); }
+.pips i.on { background:var(--lamp); }
+.match { display:grid; grid-template-columns:1.15fr 1fr; background:var(--dusk); border-radius:28px; overflow:hidden; }
+.scene { min-height:400px; background:linear-gradient(#0f1530,#3a3f77 70%,#6b5a8a 90%); display:flex; }
+.scene svg { width:100%; height:auto; align-self:flex-end; display:block; }
+.info { padding:32px; }
+.info p { margin:8px 0 14px; }
+.facts { display:flex; gap:22px; margin:0 0 18px; }
+.facts div { line-height:1.25; } .facts dt { color:var(--soft); font-size:14px; } .facts dd { margin:0; font-size:19px; }
+.opts { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.opts label { position:relative; }
+.opts input { position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
+.opts span { display:flex; align-items:center; gap:8px; border:2px solid var(--line); border-radius:99px; padding:6px 14px; }
+.opts span::before { content:""; width:16px; height:16px; border-radius:50%; background:var(--c); }
+.opts input:checked + span { border-color:var(--lamp); }
+.opts input:focus-visible + span { outline:3px solid #fff; outline-offset:2px; }
+.sheet { display:flex; gap:10px; align-items:center; margin-bottom:20px; }
+.sheet input { width:20px; height:20px; accent-color:var(--lamp); }
+.buy { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.buy output { font-size:30px; font-weight:700; }
+.main { background:var(--lamp); color:var(--night); border:0; border-radius:99px; padding:13px 26px; font-weight:700; }
+.main:disabled { background:var(--line); color:var(--soft); cursor:default; }
+.others { margin-top:28px; display:flex; flex-wrap:wrap; gap:6px 26px; align-items:center; }
+.list { border-top:1px solid var(--line); }
+.list article { display:grid; grid-template-columns:120px 1.3fr 2fr 80px auto; gap:20px; align-items:center; padding:14px 0; border-bottom:1px solid var(--line); }
+.list svg { width:120px; height:66px; display:block; }
+.list h2 { font-size:20px; } .list p { margin:0; color:var(--soft); }
+.quick { background:none; border:2px solid var(--lamp); border-radius:99px; padding:8px 16px; color:var(--lamp); }
+.drawer { position:fixed; inset:0 0 0 auto; width:min(420px,100%); background:var(--pale); color:var(--night); transform:translateX(100%); visibility:hidden; transition:transform .22s,visibility .22s; padding:26px; display:flex; flex-direction:column; z-index:5; }
+.drawer.open { transform:none; visibility:visible; }
+.drawer header { display:flex; justify-content:space-between; align-items:center; }
+.drawer ul { list-style:none; margin:20px 0; padding:0; flex:1; overflow:auto; }
+.drawer li { display:grid; grid-template-columns:1fr auto; padding:12px 0; border-bottom:1px solid #b4bce2; }
+.drawer li small { font-size:15px; } .drawer li .link { justify-self:end; font-size:15px; }
+.tot { display:flex; justify-content:space-between; font-size:22px; font-weight:700; margin-bottom:14px; }
+.drawer .main { background:var(--night); color:#fff; } .drawer .main:disabled { background:#b4bce2; color:#46518a; }
+.toast { position:fixed; left:50%; bottom:26px; transform:translate(-50%,150%); background:#fff; color:var(--night); border-radius:16px; padding:13px 20px; transition:transform .22s; display:flex; gap:18px; align-items:center; z-index:4; width:max-content; max-width:calc(100% - 32px); }
+.toast.up { transform:translate(-50%,0); }
+.toast .link { font-weight:700; white-space:nowrap; }
+@media (max-width:760px) {
+  .bar { padding:14px 18px; } .bar strong { font-size:20px; } .bar div { gap:14px; } .pack-btn { padding:6px 13px; }
+  .stage { padding:18px 18px 90px; }
+  .answers { grid-template-columns:1fr; gap:10px; margin-top:22px; } .answers button { min-height:0; padding:18px 20px; }
+  .match { grid-template-columns:1fr; } .scene { min-height:0; height:auto; } .info { padding:22px 20px; }
+  .list article { grid-template-columns:84px 1fr auto; gap:4px 14px; } .list svg { width:84px; height:52px; } .list p { grid-column:1/-1; grid-row:2; } .list .cost { justify-self:end; } .list .quick { grid-column:1/-1; margin-top:8px; }
+}
+</style>
+</head>
+<body>
+<header class="bar"><strong>Lee Side</strong><div><button class="link" data-go="all">All tents</button><button class="pack-btn" data-pack="open">Pack (<span data-count>0</span>)</button></div></header>
+<main class="stage" data-stage></main>
+<div class="toast" role="status" data-toast><span></span><button class="link" data-pack="open">See pack</button></div>
+<aside class="drawer" aria-label="Your pack" data-drawer>
+  <header><h2>Your pack</h2><button class="link" data-pack="close">Close</button></header>
+  <ul></ul>
+  <div class="tot"><span>Total</span><span data-total></span></div>
+  <button class="main" data-checkout>Check out</button>
+</aside>
+<script>
+(function () {
+  'use strict';
+
+  var COLOURS = { moss: ['Moss', '#7fa05a'], ember: ['Ember', '#e8743b'], tarn: ['Tarn', '#4c9fc4'], sand: ['Sand', '#d9bd86'] };
+  var TENTS = [
+    { id: 'WREN1', name: 'Wren', sleeps: 1, kg: 0.9, mins: 4, price: 215, sheet: 24, use: ['carry'], shape: 'ridge', colours: ['moss', 'ember'], about: 'A one-person tent that packs down to the size of a loaf.' },
+    { id: 'PIPIT2', name: 'Pipit', sleeps: 2, kg: 1.6, mins: 6, price: 290, sheet: 32, use: ['carry', 'storm'], shape: 'dome', colours: ['ember', 'tarn'], about: 'Two doors, two porches, no climbing over each other.' },
+    { id: 'SKUA2', name: 'Skua', sleeps: 2, kg: 2.8, mins: 9, price: 445, sheet: 38, use: ['storm'], shape: 'tunnel', colours: ['ember', 'moss'], about: 'Built for ridgelines, snow and stubborn people.' },
+    { id: 'DABCHICK3', name: 'Dabchick', sleeps: 3, kg: 3.4, mins: 5, price: 180, sheet: 30, use: ['car', 'carry'], shape: 'dome', colours: ['tarn', 'sand'], about: 'A cheerful weekend tent for not much money.' },
+    { id: 'HERON5', name: 'Heron', sleeps: 5, kg: 11.5, mins: 15, price: 520, sheet: 55, use: ['car'], shape: 'tunnel', colours: ['sand', 'tarn'], about: 'You can stand up in it. So can your tall friend.' },
+    { id: 'BITTERN6', name: 'Bittern', sleeps: 6, kg: 16, mins: 20, price: 690, sheet: 70, use: ['car', 'storm'], shape: 'bell', colours: ['sand', 'moss'], about: 'A canvas bell with room for a stove and an argument.' }
+  ];
+  var QUESTIONS = [
+    { key: 'people', title: 'Who is sleeping in it?', options: [[1, 'Just me', 'And a rucksack'], [2, 'Two of us', 'Friends or otherwise'], [5, 'A whole gang', 'Three to six people']] },
+    { key: 'use', title: 'How will it get there?', options: [['carry', 'On my back', 'Every gram matters'], ['car', 'In the car', 'Comfort comes first'], ['storm', 'Somewhere wild', 'It has to stand up to wind']] }
+  ];
+
+  function euro(n) { return '€' + n.toLocaleString('en-GB'); }
+  function byId(id) { return TENTS.filter(function (t) { return t.id === id; })[0]; }
+  function one(sel) { return document.querySelector(sel); }
+
+  function drawing(shape, fill) {
+    var body = {
+      ridge: '<path d="M60 150L150 60L260 150Z"/><path d="M150 60L118 150H172Z" fill="#141b34" opacity=".55"/>',
+      dome: '<path d="M45 150Q60 50 160 50T275 150Z"/><path d="M160 72Q120 90 116 150H204Q200 90 160 72Z" fill="#141b34" opacity=".55"/>',
+      tunnel: '<path d="M30 150Q32 70 85 66H235Q290 74 292 150Z"/><path d="M85 66Q58 90 58 150H112Q112 90 85 66Z" fill="#141b34" opacity=".55"/><path d="M150 66V150M215 66V150" stroke="#141b34" stroke-opacity=".3" stroke-width="3"/>',
+      bell: '<path d="M160 22L262 104V150H58V104Z"/><path d="M160 60L130 150H190Z" fill="#141b34" opacity=".55"/>'
+    }[shape];
+    return '<svg viewBox="0 0 320 176" aria-hidden="true"><path d="M0 150Q160 138 320 150V176H0Z" fill="#0f1530"/><g fill="' + fill + '">' + body + '</g></svg>';
+  }
+
+  var pack = (function () {
+    var lines = [], watchers = [];
+    function commit(next) {
+      lines = next.filter(function (l) { return l.qty > 0 && byId(l.sku); });
+      watchers.forEach(function (fn) { fn(lines); });
+    }
+    return {
+      add: function (item) {
+        var match = lines.filter(function (l) { return l.sku === item.sku; })[0];
+        commit(match
+          ? lines.map(function (l) { return l === match ? Object.assign({}, l, { qty: l.qty + 1 }) : l; })
+          : lines.concat(Object.assign({ qty: 1 }, item)));
+      },
+      remove: function (sku) { commit(lines.filter(function (l) { return l.sku !== sku; })); },
+      watch: function (fn) { watchers.push(fn); fn(lines); }
+    };
+  })();
+
+  function addTent(tent, colour, withSheet) {
+    pack.add({
+      sku: [tent.id, colour, withSheet ? 'GS' : 'STD'].join('-'),
+      name: tent.name,
+      detail: COLOURS[colour][0] + (withSheet ? ', with groundsheet' : ''),
+      price: tent.price + (withSheet ? tent.sheet : 0)
+    });
+    toast(tent.name + ' in ' + COLOURS[colour][0].toLowerCase() + ' is in your pack.');
+  }
+
+  var timer;
+  function toast(text) {
+    one('[data-toast] span').textContent = text;
+    one('[data-toast]').classList.add('up');
+    clearTimeout(timer);
+    timer = setTimeout(function () { one('[data-toast]').classList.remove('up'); }, 4500);
+  }
+
+  var stage = one('[data-stage]'), answers = {};
+
+  function ask(step) {
+    var q = QUESTIONS[step];
+    stage.innerHTML = '<div class="pips"><i class="on"></i><i class="' + (step ? 'on' : '') + '"></i></div><h1>' + q.title + '</h1>' +
+      '<p class="lead">' + (step ? 'Last question, then we will show you a tent.' : 'Two quick questions and we will suggest the right tent.') + '</p>' +
+      '<div class="answers">' + q.options.map(function (o, i) { return '<button data-answer="' + i + '"><b>' + o[1] + '</b><span>' + o[2] + '</span></button>'; }).join('') + '</div>';
+    stage.querySelectorAll('[data-answer]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        answers[q.key] = q.options[b.dataset.answer][0];
+        if (step + 1 < QUESTIONS.length) ask(step + 1); else suggest(rank());
+      });
+    });
+    scrollTo(0, 0);
+  }
+
+  function rank() {
+    return TENTS.map(function (t) {
+      var room = t.sleeps < answers.people && !(answers.people === 5 && t.sleeps > 2) ? 10 : Math.abs(t.sleeps - answers.people);
+      return { t: t, score: room + (t.use.indexOf(answers.use) < 0 ? 2.5 : 0) };
+    }).sort(function (a, b) { return a.score - b.score; }).slice(0, 3).map(function (r) { return r.t; });
+  }
+
+  function suggest(tents) {
+    var t = tents[0];
+    stage.innerHTML = '<p class="lead" style="margin-bottom:14px">For your trip, we would take this one.</p><form class="match"><div class="scene"></div><div class="info"><h2>' + t.name + '</h2><p>' + t.about + '</p>' +
+      '<dl class="facts"><div><dt>Sleeps</dt><dd>' + t.sleeps + '</dd></div><div><dt>Weight</dt><dd>' + t.kg + ' kg</dd></div><div><dt>Pitching</dt><dd>' + t.mins + ' min</dd></div></dl>' +
+      '<div class="opts" role="radiogroup" aria-label="Colour">' + t.colours.map(function (c, i) { return '<label style="--c:' + COLOURS[c][1] + '"><input type="radio" name="colour" value="' + c + '"' + (i ? '' : ' checked') + '><span>' + COLOURS[c][0] + '</span></label>'; }).join('') + '</div>' +
+      '<label class="sheet"><input type="checkbox" name="sheet"> Add a fitted groundsheet, ' + euro(t.sheet) + '</label>' +
+      '<div class="buy"><output></output><button class="main">Add to pack</button></div></div></form>' +
+      '<div class="others"><span>Or look at</span>' + tents.slice(1).map(function (o) { return '<button class="link" data-swap="' + o.id + '">' + o.name + ', sleeps ' + o.sleeps + ', ' + euro(o.price) + '</button>'; }).join('') + '<button class="link" data-again>Start again</button></div>';
+    var form = stage.querySelector('form');
+    function refresh() {
+      form.querySelector('.scene').innerHTML = drawing(t.shape, COLOURS[form.elements.colour.value][1]);
+      form.querySelector('output').textContent = euro(t.price + (form.elements.sheet.checked ? t.sheet : 0));
+    }
+    form.addEventListener('change', refresh);
+    form.addEventListener('submit', function (e) { e.preventDefault(); addTent(t, form.elements.colour.value, form.elements.sheet.checked); });
+    stage.querySelectorAll('[data-swap]').forEach(function (b) {
+      b.addEventListener('click', function () { var o = byId(b.dataset.swap); suggest([o].concat(tents.filter(function (x) { return x !== o; }))); });
+    });
+    stage.querySelector('[data-again]').addEventListener('click', function () { ask(0); });
+    refresh();
+    scrollTo(0, 0);
+  }
+
+  function listAll() {
+    stage.innerHTML = '<h1>All six tents</h1><p class="lead">Know what you want already? Add it straight from here. <button class="link" data-again>Or let us suggest one</button></p><div class="list">' + TENTS.map(function (t) {
+      return '<article>' + drawing(t.shape, COLOURS[t.colours[0]][1]) + '<h2>' + t.name + '</h2><p>Sleeps ' + t.sleeps + ', ' + t.kg + ' kg. ' + t.about + '</p><span class="cost">' + euro(t.price) + '</span><button class="quick" data-quick="' + t.id + '">Add in ' + COLOURS[t.colours[0]][0].toLowerCase() + '</button></article>';
+    }).join('') + '</div>';
+    stage.querySelectorAll('[data-quick]').forEach(function (b) {
+      b.addEventListener('click', function () { var t = byId(b.dataset.quick); addTent(t, t.colours[0], false); });
+    });
+    stage.querySelector('[data-again]').addEventListener('click', function () { ask(0); });
+    scrollTo(0, 0);
+  }
+
+  pack.watch(function (lines) {
+    var total = lines.reduce(function (s, l) { return s + l.price * l.qty; }, 0);
+    one('[data-count]').textContent = lines.reduce(function (s, l) { return s + l.qty; }, 0);
+    one('[data-total]').textContent = euro(total);
+    one('[data-checkout]').disabled = !lines.length;
+    one('[data-drawer] ul').innerHTML = lines.length ? lines.map(function (l) {
+      return '<li><b>' + l.name + (l.qty > 1 ? ' × ' + l.qty : '') + '</b><span>' + euro(l.price * l.qty) + '</span><small>' + l.detail + '</small><button class="link" data-remove="' + l.sku + '">Remove</button></li>';
+    }).join('') : '<li>Your pack is empty.</li>';
+  });
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.pack) { one('[data-drawer]').classList.toggle('open', b.dataset.pack === 'open'); one('[data-toast]').classList.remove('up'); }
+    if (b.dataset.go) listAll();
+    if (b.dataset.remove) pack.remove(b.dataset.remove);
+    if ('checkout' in b.dataset) { one('[data-drawer] ul').innerHTML = '<li>Thanks. We will hold these for you and email a payment link.</li>'; b.disabled = true; }
+  });
+
+  ask(0);
+})();
+</script>
+</body>
+</html>

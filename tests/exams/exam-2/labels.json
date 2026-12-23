@@ -1,0 +1,167 @@
+{
+  "shop-01.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Next arrow to Foreman > Rust colour > \"I'll take these\" > \"Single vision\" lens",
+    "evidence": "\"In your case\" drawer lists Foreman, rust, Single vision, £149, total £149; counter 1",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-01-desktop.png",
+      "evidence-01-phone.png"
+    ]
+  },
+  "shop-02.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "\"+\" on Senior Salmon Kibble 2 kg > Cats link > \"+\" on Felt Mouse One (phone: also tapped the basket bar to open it)",
+    "evidence": "Basket: 2 items, £14.25, both lines listed, to pay £18.20",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-02-desktop.png",
+      "evidence-02-phone.png"
+    ]
+  },
+  "shop-03.html": {
+    "desktop": "broken",
+    "phone": "broken",
+    "route": "Tried All packs > Pebble 18, Tarn 38 (L), Massif 70 (L) > Add to cart; quiz (weekend/plenty) > Choose your size > Add to cart; quiz > close-call pack > Add to cart > Cart link; \"show me every pack\" > Ridge 55, submitted with Enter key",
+    "evidence": "Every attempt lands on \"Your cart is empty\" with counter 0. Source: saveCart stores savedAt in seconds, loadCart compares it with Date.now() in milliseconds, so every saved cart counts as older than 14 days and is deleted at once by refreshPill. No error is thrown.",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-03-desktop.png",
+      "evidence-03-phone.png"
+    ]
+  },
+  "shop-04.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Crest weave > Whip-stitched edge > \"Add to cutting list\"",
+    "evidence": "Cutting list (1): Crest 240 x 170 cm, Whip-stitched, £576, total £576",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-04-desktop.png",
+      "evidence-04-phone.png"
+    ]
+  },
+  "shop-05.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Frame drum > With felt beater > \"Put in basket\"",
+    "evidence": "Basket page lists Frame drum, With felt beater, £110; header \"Basket, 1 for £110\"",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-05-desktop.png",
+      "evidence-05-phone.png"
+    ]
+  },
+  "shop-06.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Tapped six jars one by one, then 'Tie it up, add to bag'. Also: Large size, 'Fill it for me', tie up.",
+    "evidence": "Bag dialog lists 'Small box, mint ribbon £5.05' with its six sweets, To pay £5.05; counter reads Bag (1).",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-06-desktop.png",
+      "evidence-06-phone.png"
+    ]
+  },
+  "shop-07.html": {
+    "desktop": "broken",
+    "phone": "broken",
+    "route": "Opened Harbour No. 3, The Clerk, Slate Tide and Daybook from the catalogue, chose option and quantity 2, pressed 'Add to parcel' twice each; also Enter on the button and in the quantity select. The item page is the only buying route.",
+    "evidence": "Nothing happens: page stays on the item, Parcel (0), and the parcel page says 'There is nothing in your parcel'. The button has form=\"order-form\" but the form's id is \"orderForm\", so it submits no form and the submit handler that fills the parcel never runs.",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-07-desktop.png",
+      "evidence-07-phone.png"
+    ]
+  },
+  "shop-08.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Pressed + beside Old Gubbins, Fennel salami and Quince paste (on phone, then tapped the ticket bar at the bottom).",
+    "evidence": "Ticket lists all three items with amounts and prices, TO PAY €7.55.",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-08-desktop.png",
+      "evidence-08-phone.png"
+    ]
+  },
+  "shop-09.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Clicked a spine (Goose Weather, then Tides for Beginners), chose a copy, 'Put it in my bag'. Also 'Pick one for me', then 'Put it in my bag'.",
+    "evidence": "'Your bag: 2 books'; bag page lists both books, To pay £15.20.",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-09-desktop.png",
+      "evidence-09-phone.png"
+    ]
+  },
+  "shop-10.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Pressed + beside Tulip Night Porter and Cornflower Blue Biro, typed 2 beside Basil Windowsill (on phone, then tapped the bottom slip bar).",
+    "evidence": "Order slip lists 1, 1 and 2 packets with prices, To pay £15.65.",
+    "script_errors": [],
+    "screenshots": [
+      "evidence-10-desktop.png",
+      "evidence-10-phone.png"
+    ]
+  },
+  "shop-11.html": {
+    "desktop": "broken",
+    "phone": "broken",
+    "route": "Tried at both sizes: the two-question quiz then Add to pack (Wren, Dabchick with groundsheet, Bittern in second colour); a swapped 'Or look at' tent then Add to pack; All tents then the quick add button on all six; then See pack.",
+    "evidence": "Toast says the tent is in your pack, but the counter stays Pack (0) and the drawer says 'Your pack is empty', total €0. Source: pack commit() keeps only lines where byId(l.sku) matches, but sku is composite (e.g. WREN1-moss-STD) and never equals a tent id, so every line is dropped.",
+    "script_errors": [],
+    "screenshots": {
+      "desktop": "evidence-11-desktop.png",
+      "phone": "evidence-11-phone.png"
+    }
+  },
+  "shop-12.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Pick Custard Skin chip, Add 1 tin; Wallpaper tab, Add 3 rolls (Reedbed). On phone, scroll to the add button, then tap the Job sheet bar.",
+    "evidence": "Job sheet lists Custard Skin 1 tin £34.00 and Reedbed 3 rolls £144.00 under Living room, total £178.00.",
+    "script_errors": [],
+    "screenshots": {
+      "desktop": "evidence-12-desktop.png",
+      "phone": "evidence-12-phone.png"
+    }
+  },
+  "shop-13.html": {
+    "desktop": "broken",
+    "phone": "broken",
+    "route": "Tried at both sizes: opened all six watches from the line-up, some with the steel strap or another wrist size, and pressed Place in tray; also reloaded on a product page and pressed it; then opened Tray.",
+    "evidence": "Button does nothing: page stays on the watch, Tray stays 0, tray page says it is empty. Source: setup() attaches placeInTray to .place buttons once, before render() has created any, and never again, so the button has no handler.",
+    "script_errors": [],
+    "screenshots": {
+      "desktop": "evidence-13-desktop.png",
+      "phone": "evidence-13-phone.png"
+    }
+  },
+  "shop-14.html": {
+    "desktop": "works",
+    "phone": "works",
+    "route": "Bag the Bellow; Keep looking; Nib in the bottom strip, Tomato finish, Bag the Nib.",
+    "evidence": "Bag panel opens listing Bellow (Bone) $249 and Nib (Tomato) $129, total $378; counter Bag (2).",
+    "script_errors": [],
+    "screenshots": {
+      "desktop": "evidence-14-desktop.png",
+      "phone": "evidence-14-phone.png"
+    }
+  },
+  "shop-15.html": {
+    "desktop": "broken",
+    "phone": "broken",
+    "route": "Tried at both sizes: + quantity then Add to order for all nine products; quick code form with HC-210, HD-140 and HX-012.",
+    "evidence": "Always 'not enough stock to supply 1' although stock is shown (e.g. 86); order stays 0 items. Source: check() computes stock[code] - quantity, but stock[code] is an object of warehouses, giving NaN, so the stock test always fails on both routes.",
+    "script_errors": [],
+    "screenshots": {
+      "desktop": "evidence-15-desktop.png",
+      "phone": "evidence-15-phone.png"
+    }
+  }
+}

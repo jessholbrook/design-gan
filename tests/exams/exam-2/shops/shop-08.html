@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halloran & Pike, cheese and cured meat by weight</title>
+<style>
+  html { background: #dcebf0; color: #14323c; font: 17px/1.45 Georgia, "Times New Roman", serif; }
+  body { margin: 0; background-image: linear-gradient(#fff9 2px, transparent 2px), linear-gradient(90deg, #fff9 2px, transparent 2px); background-size: 64px 64px; }
+  .awning { height: 46px; background: repeating-linear-gradient(90deg, #c62f22 0 40px, #fff 40px 80px);
+    -webkit-mask: radial-gradient(circle at 20px 26px, #000 20px, transparent 20.5px) 0 0/40px 100%, linear-gradient(#000 0 0) top/100% 26px no-repeat; mask: radial-gradient(circle at 20px 26px, #000 20px, transparent 20.5px) 0 0/40px 100%, linear-gradient(#000 0 0) top/100% 26px no-repeat; }
+  .shop { max-width: 1180px; margin: 0 auto; padding: 22px 28px 60px; display: grid; grid-template-columns: 1fr 330px; gap: 0 44px; align-items: start; }
+  .masthead { grid-column: 1 / -1; margin-bottom: 22px; }
+  .masthead h1 { font: 900 46px/1 "Rockwell", "Roboto Slab", "Courier New", serif; letter-spacing: -.03em; margin: 0 0 8px; color: #c62f22; }
+  .masthead p { margin: 0; max-width: 60ch; }
+  table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 30px; border-bottom: 8px solid #a9c4cd; }
+  caption { text-align: left; font: 800 21px "Rockwell", "Roboto Slab", "Courier New", serif; background: #14323c; color: #fff; padding: 9px 18px; }
+  td { padding: 13px 0 13px 18px; border-top: 1px solid #d5e2e6; vertical-align: middle; }
+  td:first-child { width: 70px; }
+  td svg { display: block; width: 70px; height: 52px; }
+  td strong { font-size: 19px; }
+  td p { margin: 0; font-size: 15.5px; color: #44606a; }
+  .rate { width: 92px; text-align: center; padding: 8px 0 8px 14px; }
+  .rate b { display: block; background: #ffd84a; font: 800 19px/1.1 "Rockwell", "Roboto Slab", "Courier New", serif; padding: 7px 4px 5px; }
+  .rate span { display: block; background: #ffd84a; font-size: 14px; padding-bottom: 5px; }
+  .dial { width: 206px; padding-right: 16px; }
+  .dial div { display: grid; grid-template-columns: 46px 1fr 46px; border: 2px solid #14323c; }
+  .dial button { border: 0; background: #14323c; color: #fff; font: 700 24px/1 sans-serif; height: 44px; cursor: pointer; }
+  .dial button:disabled { background: #a9c4cd; cursor: default; }
+  .dial output { align-self: center; text-align: center; font: 700 16px "Courier New", monospace; }
+  tr.cut { background: #fffbe6; }
+  .ticket { position: sticky; top: 20px; background: #fffefa; font: 15px/1.5 "Courier New", monospace; padding: 24px 22px 34px; filter: drop-shadow(0 8px 14px #14323c33);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), 95% 100%, 90% calc(100% - 9px), 85% 100%, 80% calc(100% - 9px), 75% 100%, 70% calc(100% - 9px), 65% 100%, 60% calc(100% - 9px), 55% 100%, 50% calc(100% - 9px), 45% 100%, 40% calc(100% - 9px), 35% 100%, 30% calc(100% - 9px), 25% 100%, 20% calc(100% - 9px), 15% 100%, 10% calc(100% - 9px), 5% 100%, 0 calc(100% - 9px)); }
+  .ticket h2 { font: inherit; font-weight: 700; margin: 0; text-align: center; }
+  .number { font-size: 58px; line-height: 1.1; font-weight: 700; text-align: center; }
+  dl { margin: 12px 0; border-block: 2px dashed #14323c; padding: 10px 0; display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; }
+  dd { margin: 0; text-align: right; }
+  dl .none { grid-column: 1 / -1; }
+  .due { display: flex; justify-content: space-between; font-size: 21px; font-weight: 700; }
+  .ticket label { display: block; margin: 14px 0; }
+  .ticket select { font: inherit; width: 100%; padding: 9px; margin-top: 4px; border: 2px solid #14323c; background: #fff; border-radius: 0; color: inherit; }
+  .hand { width: 100%; font: 800 18px "Rockwell", "Roboto Slab", "Courier New", serif; background: #c62f22; color: #fff; border: 0; padding: 14px; cursor: pointer; }
+  .hand:disabled { background: #b9c6ca; color: #14323c; cursor: default; }
+  .peek { display: none; }
+  @media (max-width: 860px) {
+    .shop { display: block; padding: 14px 14px 110px; }
+    .masthead h1 { font-size: 34px; }
+    table, tbody { display: block; }
+    caption { display: block; }
+    tr { display: grid; grid-template-columns: 58px 1fr 84px; border-top: 1px solid #d5e2e6; padding: 12px; gap: 8px 10px; }
+    td, .rate, .dial { border: 0; padding: 0; width: auto !important; }
+    td svg { width: 58px; }
+    .dial { grid-column: 1 / -1; }
+    .ticket { position: fixed; top: auto; bottom: 0; left: 0; right: 0; clip-path: none; padding: 0; max-height: 86vh; overflow: auto; filter: none; box-shadow: 0 -6px 22px #14323c40; }
+    .peek { display: flex; justify-content: space-between; width: 100%; font: 700 17px "Courier New", monospace; background: #14323c; color: #fff; border: 0; padding: 19px 18px; cursor: pointer; }
+    .paper { display: none; padding: 18px; }
+    .ticket.up .paper { display: block; }
+    .number { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="awning"></div>
+<div class="shop">
+  <div class="masthead">
+    <h1>Halloran &amp; Pike</h1>
+    <p>Tell us how much of each and we cut it while you travel over. Your ticket adds up as you go; collect from the counter on Tanner Street.</p>
+  </div>
+  <main id="counter">
+    <table data-kind="cheese"><caption>Cheese, cut from the wheel</caption><tbody></tbody></table>
+    <table data-kind="meat"><caption>Cured meat, sliced to order</caption><tbody></tbody></table>
+    <table data-kind="extra"><caption>To go alongside</caption><tbody></tbody></table>
+  </main>
+  <aside class="ticket" id="ticket" aria-label="Your ticket">
+    <button class="peek" id="peek" aria-expanded="false"><span id="peekText">Ticket 47: empty</span><span id="peekSum"></span></button>
+    <div class="paper">
+      <h2>NOW SERVING</h2>
+      <div class="number">47</div>
+      <dl id="lines"></dl>
+      <div class="due"><span>TO PAY</span><span id="due"></span></div>
+      <label>Collect <select id="when"><option>Today, after 4 pm</option><option>Tomorrow morning</option><option>Saturday, 9 to 1</option></select></label>
+      <button class="hand" id="hand">Hand over the ticket</button>
+      <p id="word" role="status"></p>
+    </div>
+  </aside>
+</div>
+<script>
+(function () {
+  'use strict';
+  // cents: price for one step. Things on the scale go in 50 g steps, the rest by the piece.
+  var stock = {
+    gub:  { kind: 'cheese', name: 'Old Gubbins', about: 'Two-year cow’s milk cheddar. Crunchy, a bit rude.', cents: 145, art: ['wedge', '#f0a92e'] },
+    tar:  { kind: 'cheese', name: 'Tarn Blue', about: 'Soft blue from the lake farms. Spreads if you leave it out.', cents: 170, art: ['wedge', '#e9e6cf', '#4d6f9c'] },
+    nan:  { kind: 'cheese', name: 'Nanny Ash', about: 'Young goat’s log rolled in vine ash. Lemony.', cents: 195, art: ['log', '#fbfaf2', '#6d6d6d'] },
+    vel:  { kind: 'cheese', name: 'Washed Velda', about: 'Orange rind, strong smell, very gentle middle.', cents: 180, art: ['wedge', '#f6e2a6', '#d7642c'] },
+    fen:  { kind: 'meat', name: 'Fennel salami', about: 'Coarse pork, whole seeds, sliced thin.', cents: 160, art: ['slice', '#a92c2c', '#f3d6cb'] },
+    ham:  { kind: 'meat', name: 'Attic ham', about: 'Hung for fourteen months above the shop.', cents: 245, art: ['slice', '#c4505a', '#fbe9df'] },
+    cop:  { kind: 'meat', name: 'Smoked coppa', about: 'Neck of pork, beechwood, black pepper.', cents: 220, art: ['slice', '#7d1f27', '#e8b9a4'] },
+    oat:  { kind: 'extra', name: 'Oat biscuits', about: 'A sleeve of twelve, baked Tuesdays.', cents: 380, each: 'sleeve', art: ['log', '#cf9e5c', '#a8763a'] },
+    qui:  { kind: 'extra', name: 'Quince paste', about: 'A dark, sticky block. Best with the Gubbins.', cents: 450, each: 'block', art: ['wedge', '#a3341f'] }
+  };
+  var drawings = {
+    wedge: function (a, b) { return '<path d="M4 30L56 8l10 14v22H4z" fill="' + a + '"/><path d="M4 30h62v14H4z" fill="#0002"/>' + (b ? '<path d="M56 8l10 14v22h-5V24L52 10z" fill="' + b + '"/><circle cx="22" cy="37" r="3" fill="' + b + '"/><circle cx="42" cy="34" r="2.5" fill="' + b + '"/>' : ''); },
+    log: function (a, b) { return '<rect x="8" y="14" width="50" height="26" rx="13" fill="' + b + '"/><ellipse cx="54" cy="27" rx="10" ry="13" fill="' + a + '" stroke="' + b + '" stroke-width="2"/>'; },
+    slice: function (a, b) { return [16, 32, 50].map(function (x, i) { return '<g transform="translate(' + x + ' ' + (30 - i * 3) + ')"><circle r="16" fill="' + a + '" stroke="#fff" stroke-width="1.5"/><g fill="' + b + '"><circle cx="-5" cy="-6" r="3"/><circle cx="6" cy="-2" r="2.4"/><circle cx="-3" cy="6" r="2.6"/><circle cx="6" cy="8" r="1.8"/></g></g>'; }).join(''); }
+  };
+  var order = {};
+  function el(id) { return document.getElementById(id); }
+  function money(c) { return '€' + (c / 100).toFixed(2); }
+  function amount(id) { var n = order[id] || 0; return stock[id].each ? n + ' ' + stock[id].each + (n === 1 ? '' : 's') : n * 50 + ' g'; }
+
+  Object.keys(stock).forEach(function (id) {
+    var it = stock[id], row = document.createElement('tr');
+    row.id = 'row-' + id;
+    row.innerHTML = '<td><svg viewBox="0 0 70 52" aria-hidden="true">' + drawings[it.art[0]](it.art[1], it.art[2]) + '</svg></td>' +
+      '<td><strong>' + it.name + '</strong><p>' + it.about + '</p></td>' +
+      '<td class="rate"><b>' + money(it.each ? it.cents : it.cents * 2) + '</b><span>' + (it.each ? 'a ' + it.each : 'per 100 g') + '</span></td>' +
+      '<td class="dial"><div><button data-id="' + id + '" data-by="-1" aria-label="Less ' + it.name + '">−</button><output></output><button data-id="' + id + '" data-by="1" aria-label="More ' + it.name + '">+</button></div></td>';
+    document.querySelector('[data-kind=' + it.kind + '] tbody').appendChild(row);
+  });
+
+  function total() {
+    var ids = Object.keys(order), sum = 0, html = '';
+    ids.forEach(function (id) { var c = order[id] * stock[id].cents; sum += c; html += '<dt>' + stock[id].name + '<br>&nbsp;&nbsp;' + amount(id) + '</dt><dd>' + money(c) + '</dd>'; });
+    el('lines').innerHTML = html || '<dt class="none">Nothing cut yet. Press + beside anything you fancy.</dt>';
+    el('due').textContent = money(sum);
+    el('peekText').textContent = ids.length ? 'Ticket 47: ' + ids.length + (ids.length > 1 ? ' things' : ' thing') : 'Ticket 47: empty';
+    el('peekSum').textContent = ids.length ? money(sum) + ' ▴' : '';
+    el('hand').disabled = !ids.length;
+    Object.keys(stock).forEach(function (id) {
+      var row = el('row-' + id);
+      row.classList.toggle('cut', !!order[id]);
+      row.querySelector('output').textContent = amount(id);
+      row.querySelector('[data-by="-1"]').disabled = !order[id];
+    });
+  }
+  el('counter').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-id]');
+    if (!b) return;
+    var n = (order[b.dataset.id] || 0) + Number(b.dataset.by);
+    if (n > 0) order[b.dataset.id] = n; else delete order[b.dataset.id];
+    el('word').textContent = '';
+    total();
+  });
+  el('peek').addEventListener('click', function () { this.setAttribute('aria-expanded', el('ticket').classList.toggle('up')); });
+  el('hand').addEventListener('click', function () {
+    order = {}; total();
+    el('word').textContent = 'Got it, number 47. We’ll have it wrapped: ' + el('when').value.toLowerCase() + '.';
+  });
+  total();
+}());
+</script>
+</body>
+</html>

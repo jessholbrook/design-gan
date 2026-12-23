@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suds &amp; Wick: fill a box</title>
+<style>
+
+  body { margin: 0; font-family: "Trebuchet MS", "Lucida Grande", sans-serif; color: #4a1231; background: #ffd9e2; line-height: 1.45; }
+  * { box-sizing: border-box; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, textarea:focus-visible { outline: 3px solid #1f5fd0; outline-offset: 2px; }
+
+  #top { background: #e8385c; color: #fff; padding: 18px 5vw 36px; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+  #top h1 { font-family: "Cooper Black", "Bookman Old Style", Georgia, serif; font-size: clamp(30px, 4.4vw, 52px); line-height: 1; margin: 0 0 10px; }
+  #top p { margin: 0; max-width: 46ch; }
+  #basketBtn { background: #fff; color: #a4123a; border: 0; border-radius: 99px; padding: 12px 20px; font-weight: bold; white-space: nowrap; }
+  .scallop { height: 22px; margin-top: -22px; background: radial-gradient(circle at 22px 22px, #ffd9e2 21px, #0000 22px) 0 0 / 44px 22px repeat-x; position: relative; }
+
+  #basket { background: #fff8d6; padding: 28px 5vw 34px; }
+  #basket h2, #bench h2 { font-family: "Cooper Black", "Bookman Old Style", Georgia, serif; margin: 0 0 12px; font-size: 26px; font-weight: normal; }
+  .parcel { display: flex; gap: 20px; padding: 16px; background: #fff; border-radius: 18px; margin-bottom: 12px; align-items: flex-start; max-width: 860px; }
+  .parcel .bow { width: 52px; height: 52px; flex: none; border-radius: 10px; background: #e9c9a0; position: relative; }
+  .parcel .bow::before, .parcel .bow::after { content: ""; position: absolute; background: var(--ribbon); }
+  .parcel .bow::before { left: 21px; width: 10px; top: 0; bottom: 0; } .parcel .bow::after { top: 21px; height: 10px; left: 0; right: 0; }
+  .parcel ul { margin: 4px 0; padding-left: 18px; } .parcel div:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .parcel .cost { text-align: right; font-weight: bold; }
+  .plain { background: none; border: 0; text-decoration: underline; padding: 8px 0; font-weight: normal; }
+  .solid { background: #4a1231; color: #fff; border: 0; border-radius: 99px; padding: 14px 24px; font-weight: bold; }
+  .solid:disabled { background: #b48a9c; cursor: default; }
+
+  #shop { display: grid; grid-template-columns: 400px 1fr; gap: 44px; padding: 20px 5vw 70px; align-items: start; }
+  #bench { position: sticky; top: 20px; }
+  #sizes { display: flex; gap: 8px; margin-bottom: 16px; }
+  #sizes button { flex: 1; background: #fff; border: 3px solid #fff; border-radius: 14px; padding: 8px; }
+  #sizes button[aria-pressed=true] { border-color: #e8385c; }
+  #sizes b { display: block; } #sizes small { font-size: 13px; }
+  #box { background: #d9ab74; border-radius: 12px; padding: 14px; display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); box-shadow: inset 0 0 0 5px #c08f55; }
+  #box[data-size="4"] { grid-template-columns: repeat(2, 1fr); }
+  #box button { height: 76px; border: 2px dashed #8c6030; background: #edcfa6; border-radius: 10px; padding: 4px; color: #6a431b; }
+  #box[data-size="3"] button { height: 110px; }
+  #box button.full { border-style: solid; border-color: #fff; background: #fff; }
+  #box svg { width: 100%; height: 100%; display: block; }
+  #ribbons { display: flex; align-items: center; gap: 10px; margin: 14px 0; }
+  #ribbons button { width: 38px; height: 38px; border-radius: 50%; border: 4px solid #fff; padding: 0; }
+  #ribbons button[aria-pressed=true] { box-shadow: 0 0 0 3px #4a1231; }
+  #note { width: 100%; border: 0; border-radius: 12px; padding: 12px; font: inherit; color: inherit; resize: vertical; }
+  #status { min-height: 1.5em; margin: 10px 0; }
+  #tie { width: 100%; }
+
+  .aisle h2 { font-family: "Cooper Black", "Bookman Old Style", Georgia, serif; font-weight: normal; font-size: 34px; margin: 0; color: #a4123a; }
+  .aisle > p { margin: 2px 0 14px; }
+  .goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 26px 18px; margin-bottom: 44px; align-items: start; }
+  .goods button { background: none; border: 0; text-align: left; padding: 0; }
+  .goods .pic { display: block; border-radius: 50% 50% 18px 18px / 34% 34% 18px 18px; padding: 16px; height: 170px; transition: transform .2s; }
+  .goods button:hover .pic { transform: rotate(-2deg) scale(1.03); }
+  .goods svg { width: 100%; height: 100%; }
+  .goods strong { display: flex; justify-content: space-between; margin-top: 10px; font-size: 18px; }
+  .goods small { font-size: 15px; display: block; }
+  footer { background: #4a1231; color: #ffd9e2; padding: 28px 5vw; }
+
+  @media (max-width: 860px) {
+    #top { flex-wrap: wrap; } #top p { font-size: 15px; }
+    #shop { grid-template-columns: 1fr; padding-bottom: 40px; gap: 26px; }
+    #bench { position: static; display: contents; }
+    #bench .lid { order: 0; }
+    #aisles { order: 1; }
+    #bench .tray { order: 2; position: sticky; bottom: 0; background: #ffc2d0; margin: 0 -5vw -40px; padding: 10px 5vw 14px; }
+    #box, #box[data-size="4"] { display: flex; padding: 7px; gap: 6px; }
+    #box button, #box[data-size="3"] button { flex: 1; height: 50px; min-width: 0; font-size: 13px; padding: 2px; }
+    #ribbons { margin: 8px 0; } #ribbons button { width: 32px; height: 32px; }
+    #note { height: 44px; } #status { margin: 4px 0; font-size: 14px; }
+    .goods { grid-template-columns: 1fr 1fr; gap: 22px 14px; } .goods .pic { height: 130px; } .goods strong { font-size: 16px; display: block; }
+    .parcel { flex-wrap: wrap; gap: 12px; } .parcel .bow { display: none; } .parcel .cost { flex-basis: 100%; text-align: left; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header id="top">
+  <div><h1>Suds &amp; Wick</h1><p>Soap and candles made in our kitchen, sold by the boxful. Pick a box, fill it with what smells good to you, and we'll tie the ribbon.</p></div>
+  <button id="basketBtn" aria-expanded="false" aria-controls="basket">Basket: empty</button>
+</header>
+<div class="scallop"></div>
+<section id="basket" hidden aria-label="Basket"></section>
+
+<main id="shop">
+  <div id="bench">
+    <div class="lid"><h2>Pick your box</h2><div id="sizes"></div></div>
+    <div class="tray">
+      <div id="box"></div>
+      <div id="ribbons" role="group" aria-label="Ribbon colour"><span>Ribbon</span></div>
+      <textarea id="note" rows="2" maxlength="140" aria-label="Gift note" placeholder="Gift note, if it's a present"></textarea>
+      <p id="status" role="status"></p>
+      <button id="tie" class="solid" disabled>Tie it up</button>
+    </div>
+  </div>
+  <div id="aisles"></div>
+</main>
+<footer>Suds &amp; Wick. Soaps cure for six weeks; candles burn for about thirty hours. Post is included in every box price.</footer>
+
+<script>
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+
+  // name, pence, blurb, background, main colour, accent
+  var SOAPS = [
+    ['Seaside', 650, 'Salt, kelp and spearmint', '#a9dcec', '#3f93b5', '#e4f7fb'],
+    ['Porridge', 600, 'Oats and honey, no scent', '#f6e3b8', '#d8b06a', '#8c6030'],
+    ['Allotment', 700, 'Tomato leaf and basil', '#c6e3a4', '#5c9440', '#d8413a'],
+    ['Marmalade', 650, 'Bitter orange, poppy seed', '#ffd3a1', '#f08a24', '#5b2a08'],
+    ['Soot', 750, 'Charcoal and tea tree', '#d5cfe0', '#3a3546', '#9a8fb5'],
+    ['Rhubarb', 700, 'Pink clay and ginger', '#ffb3c4', '#e35d80', '#fff0f3']
+  ];
+  var CANDLES = [
+    ['Bonfire', 1400, 'Birch smoke and clove', '#ffcfa8', '#c9472b', '#ffb020'],
+    ['Clean sheets', 1300, 'Cotton, soap flakes, air', '#cfe4ff', '#7fa8dc', '#ffb020'],
+    ['Fig tree', 1500, 'Green fig and warm stone', '#cfe5c4', '#6a8a58', '#ffb020'],
+    ['Hot toddy', 1450, 'Lemon, whisky and nutmeg', '#fff0a8', '#dba21c', '#ffb020']
+  ];
+  var goods = SOAPS.map(make('soap')).concat(CANDLES.map(make('candle')));
+  var sizes = [{ n: 3, off: 0, say: 'Little' }, { n: 4, off: 5, say: 'Middling' }, { n: 6, off: 10, say: 'Generous' }];
+  var ribbonColours = [['Red', '#e8385c'], ['Blue', '#2c62c9'], ['Green', '#2f7d4a'], ['Yellow', '#f2b705']];
+
+  var size = sizes[1], inside = [], ribbon = 0, basket = [];
+
+  function make(kind) {
+    return function (r) { return { kind: kind, name: r[0], pence: r[1], blurb: r[2], bg: r[3], main: r[4], dot: r[5] }; };
+  }
+  function money(p) { return '£' + (p / 100).toFixed(2); }
+  function art(g) {
+    if (g.kind === 'candle') {
+      return '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8c12 16 10 28 0 28s-12-12 0-28" fill="' + g.dot + '"/><path d="M60 32v16" stroke="#4a1231" stroke-width="3"/><rect x="28" y="46" width="64" height="66" rx="9" fill="' + g.main + '"/><rect x="28" y="66" width="64" height="26" fill="#fff"/><path d="M40 79h40" stroke="' + g.main + '" stroke-width="4"/></svg>';
+    }
+    var bits = '';
+    for (var i = 0; i < 9; i++) bits += '<circle cx="' + (26 + (i * 29) % 67) + '" cy="' + (50 + (i * 17) % 39) + '" r="' + (2 + i % 3) + '" fill="' + g.dot + '"/>';
+    return '<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="12" y="36" width="96" height="66" rx="18" fill="' + g.main + '"/><rect x="20" y="42" width="80" height="54" rx="12" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/>' + bits + '</svg>';
+  }
+  function el(tag, props, html) {
+    var n = document.createElement(tag);
+    for (var k in props) k in n ? n[k] = props[k] : n.setAttribute(k, props[k]);
+    if (html !== undefined) n.innerHTML = html;
+    return n;
+  }
+  function boxPrice() {
+    var sum = inside.reduce(function (t, g) { return t + g.pence; }, 0);
+    return Math.round(sum * (100 - size.off) / 100);
+  }
+
+  function drawBench() {
+    $('sizes').replaceChildren.apply($('sizes'), sizes.map(function (s) {
+      return el('button', { type: 'button', 'aria-pressed': s === size, onclick: function () { size = s; inside = inside.slice(0, s.n); drawBench(); } },
+        '<b>' + s.say + '</b><small>holds ' + s.n + (s.off ? ', ' + s.off + '% off' : '') + '</small>');
+    }));
+    var box = $('box');
+    box.dataset.size = size.n;
+    box.textContent = '';
+    for (var i = 0; i < size.n; i++) box.appendChild(slot(i));
+    ribbonColours.forEach(function (c, i) { $('ribbons').children[i + 1].setAttribute('aria-pressed', i === ribbon); });
+    var left = size.n - inside.length;
+    $('status').textContent = !inside.length ? 'Tap a soap or candle to put it in the box.' :
+      left ? money(boxPrice()) + ' so far. Room for ' + left + ' more.' : 'Full! This box comes to ' + money(boxPrice()) + '.';
+    $('tie').disabled = left > 0;
+    $('tie').textContent = left ? 'Fill the box to finish' : 'Tie it up and add to basket';
+  }
+  function slot(i) {
+    var g = inside[i];
+    if (!g) return el('button', { type: 'button', disabled: true, 'aria-label': 'Empty space' }, String(i + 1));
+    return el('button', { type: 'button', className: 'full', title: 'Take out', 'aria-label': 'Take out ' + g.name, onclick: function () { inside.splice(i, 1); drawBench(); } }, art(g));
+  }
+
+  function drawBasket() {
+    var sec = $('basket');
+    sec.textContent = '';
+    sec.appendChild(el('h2', {}, basket.length ? 'In your basket' : 'Nothing in your basket yet'));
+    if (!basket.length) sec.appendChild(el('p', {}, 'Fill a box below and it will turn up here.'));
+    var total = 0;
+    basket.forEach(function (b, i) {
+      total += b.pence;
+      var p = el('div', { className: 'parcel' }, '<div class="bow"></div><div><b>' + b.title + '</b><ul>' + b.items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div><div class="cost">' + money(b.pence) + '<br></div>');
+      p.style.setProperty('--ribbon', b.colour);
+      if (b.note) p.children[1].appendChild(el('i', { textContent: 'Note: ' + b.note }));
+      p.lastChild.appendChild(el('button', { type: 'button', className: 'plain', onclick: function () { basket.splice(i, 1); drawBasket(); } }, 'Take out'));
+      sec.appendChild(p);
+    });
+    if (basket.length) {
+      sec.appendChild(el('p', {}, '<b>Total ' + money(total) + '</b>, postage included'));
+      sec.appendChild(el('button', { type: 'button', className: 'solid', onclick: function () {
+        basket = []; drawBasket();
+        sec.replaceChildren(el('h2', {}, 'Lovely, that\'s ordered'), el('p', {}, 'We\'ll wrap everything this week and pop it in the post.'));
+      } }, 'Send my order'));
+    }
+    $('basketBtn').textContent = basket.length ? 'Basket: ' + basket.length + (basket.length > 1 ? ' boxes, ' : ' box, ') + money(total) : 'Basket: empty';
+  }
+  function openBasket(yes) {
+    $('basket').hidden = !yes;
+    $('basketBtn').setAttribute('aria-expanded', yes);
+  }
+
+  [['Soap', 'Cold-process bars, 110 g each', 'soap'], ['Candles', 'Rapeseed and beeswax, poured in tins', 'candle']].forEach(function (a) {
+    var part = el('section', { className: 'aisle' }, '<h2>' + a[0] + '</h2><p>' + a[1] + '</p>'), grid = el('div', { className: 'goods' });
+    goods.filter(function (g) { return g.kind === a[2]; }).forEach(function (g) {
+      grid.appendChild(el('button', { type: 'button', onclick: function () {
+        if (inside.length >= size.n) { $('status').textContent = 'The box is full. Take something out, or pick a bigger box.'; return; }
+        inside.push(g); drawBench();
+      } }, '<span class="pic" style="background:' + g.bg + '">' + art(g) + '</span><strong><span>' + g.name + '</span> <span>' + money(g.pence) + '</span></strong><small>' + g.blurb + '</small>'));
+    });
+    part.appendChild(grid);
+    $('aisles').appendChild(part);
+  });
+  ribbonColours.forEach(function (c, i) {
+    var b = el('button', { type: 'button', 'aria-label': c[0], onclick: function () { ribbon = i; drawBench(); } });
+    b.style.background = c[1];
+    $('ribbons').appendChild(b);
+  });
+  $('basketBtn').onclick = function () { openBasket($('basket').hidden); };
+  $('tie').onclick = function () {
+    basket.push({ title: size.say + ' box, ' + ribbonColours[ribbon][0].toLowerCase() + ' ribbon', colour: ribbonColours[ribbon][1], items: inside.map(function (g) { return g.name + ' ' + g.kind; }), note: $('note').value.trim(), pence: boxPrice() });
+    inside = []; $('note').value = '';
+    drawBench(); drawBasket(); openBasket(true);
+    window.scrollTo(0, 0);
+  };
+  drawBench(); drawBasket();
+})();
+</script>
+</body>
+</html>

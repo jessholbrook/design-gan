@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pell &amp; Quarrie, tea by the gram</title>
+<style>
+  :root {
+    --deep: #17324a; --mist: #dce8ec; --card: #f4f9fa; --rule: #9fb9c4;
+    --saffron: #f4b52e; --soft: #47627a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--mist); color: var(--deep);
+    font: 16px/1.5 "Gill Sans", "Gill Sans MT", "Trebuchet MS", Candara, sans-serif;
+  }
+  h1, h2, h3, p { margin: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+  form {
+    display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 0 48px;
+    max-width: 1220px; margin: 0 auto; padding: 36px 32px 60px;
+  }
+  .top { grid-column: 1 / -1; display: flex; gap: 40px; align-items: end; justify-content: space-between; margin-bottom: 30px; }
+  h1 { font: 400 46px/1.05 "Hoefler Text", "Iowan Old Style", Palatino, "Palatino Linotype", serif; }
+  .top p { max-width: 40ch; }
+
+  section { margin-bottom: 34px; }
+  h2 { font: italic 400 24px/1.3 "Iowan Old Style", Palatino, "Palatino Linotype", serif; padding-bottom: 6px; }
+  .tea {
+    display: grid; grid-template-columns: 54px minmax(0, 1fr) 78px 268px; gap: 18px; align-items: center;
+    padding: 14px 0; border-top: 1px solid var(--rule);
+  }
+  .cup {
+    width: 54px; height: 54px; border-radius: 50%; border: 5px solid #fff;
+    background: radial-gradient(circle at 38% 34%, #ffffff66 0 9%, transparent 22%), var(--cup);
+    box-shadow: 0 2px 5px #17324a40;
+  }
+  h3 { font-size: 19px; line-height: 1.25; }
+  .about p { color: var(--soft); }
+  .about .brew { font-size: 14px; }
+  .rate { text-align: right; font-size: 18px; }
+  .rate small { display: block; font-size: 13px; color: var(--soft); }
+  .weigh { display: grid; grid-template-columns: 44px 1fr 44px 54px; gap: 6px; align-items: center; }
+  .weigh button { height: 44px; border-radius: 50%; border: 1px solid var(--deep); background: none; font-size: 22px; line-height: 1; }
+  .weigh button:hover { background: var(--deep); color: #fff; }
+  .weigh input { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--deep); }
+  .weigh output { text-align: right; font-variant-numeric: tabular-nums; }
+  .tea.chosen h3 { text-decoration: underline 4px var(--saffron); text-underline-offset: 3px; }
+  .tea.chosen output { font-weight: 700; }
+
+  aside { position: sticky; top: 24px; align-self: start; background: var(--card); border-radius: 14px; padding: 22px 24px 24px; }
+  .fold { display: none; }
+  aside h2 { padding: 0; }
+  .dial { display: block; width: 190px; margin: 8px auto 0; }
+  #needle { transform-origin: 100px 100px; transition: transform .4s cubic-bezier(.3, 1.5, .6, 1); }
+  #slip { list-style: none; margin: 10px 0 0; padding: 0; max-height: 30vh; overflow: auto; }
+  #slip li { display: grid; grid-template-columns: 14px 1fr auto 44px; gap: 8px; align-items: center; border-top: 1px solid var(--rule); }
+  #slip li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--cup); }
+  #slip small { display: block; color: var(--soft); font-size: 14px; }
+  #slip button { border: 0; background: none; height: 48px; font-size: 20px; }
+  .hint { padding: 12px 0; color: var(--soft); }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 4px; margin: 0 0 16px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  dl .big { font-size: 22px; font-weight: 700; }
+  .pack { width: 100%; min-height: 50px; border: 0; border-radius: 25px; background: var(--saffron); font-weight: 700; font-size: 18px; }
+  .pack:disabled { background: #cfdce1; color: var(--soft); cursor: default; }
+
+  @media (max-width: 1040px) and (min-width: 761px) {
+    form { grid-template-columns: minmax(0, 1fr) 290px; gap: 0 28px; }
+    .tea { grid-template-columns: 54px minmax(0, 1fr) 78px; }
+    .weigh { grid-column: 2 / -1; }
+  }
+  @media (max-width: 760px) {
+    form { display: block; padding: 22px 16px 110px; }
+    .top { display: block; margin-bottom: 24px; }
+    h1 { font-size: 36px; margin-bottom: 10px; }
+    .tea { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 8px 12px; align-items: start; }
+    .cup { width: 46px; height: 46px; }
+    .weigh { grid-column: 1 / -1; }
+    aside {
+      position: fixed; inset: auto 0 0; top: auto; z-index: 3; padding: 0 16px; border-radius: 14px 14px 0 0;
+      box-shadow: 0 -4px 20px #17324a33; max-height: 88vh; overflow: auto;
+    }
+    .fold { display: flex; justify-content: space-between; align-items: center; width: 100%; height: 64px; border: 0; background: none; padding: 0; font-weight: 700; font-size: 17px; }
+    aside > h2 { display: none; }
+    #body { display: none; padding-bottom: 20px; }
+    aside.open #body { display: block; }
+    .dial { width: 150px; margin-top: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { #needle { transition: none; } }
+</style>
+</head>
+<body>
+<form id="sheet">
+  <div class="top">
+    <h1>Pell &amp; Quarrie,<br>tea by the gram</h1>
+    <p>Slide each tea to the weight you want and we will scoop it. 25 g makes about ten cups.</p>
+  </div>
+  <div>
+    <section>
+      <h2>Greens, steamed and pan-fired</h2>
+      <div class="tea" data-name="Sencha Asanoha" data-rate="0.14" style="--cup:#c9d27a">
+        <i class="cup"></i>
+        <div class="about"><h3>Sencha Asanoha</h3><p>Shizuoka, first flush. Cut grass and sea air.</p><p class="brew">75° for 1 min</p></div>
+        <div class="rate">£14.00<small>per 100 g</small></div>
+        <div class="weigh">
+          <button type="button" data-step="-25" aria-label="25 grams less Sencha Asanoha">−</button>
+          <input type="range" name="sencha-asanoha" min="0" max="250" step="25" value="0" aria-label="Grams of Sencha Asanoha">
+          <button type="button" data-step="25" aria-label="25 grams more Sencha Asanoha">+</button>
+          <output>0 g</output>
+        </div>
+      </div>
+      <div class="tea" data-name="Dragonwell" data-rate="0.22" style="--cup:#dccf7d">
+        <i class="cup"></i>
+        <div class="about"><h3>Dragonwell</h3><p>Zhejiang, flat-pressed by hand. Toasted chestnut.</p><p class="brew">80° for 2 min</p></div>
+        <div class="rate">£22.00<small>per 100 g</small></div>
+        <div class="weigh">
+          <button type="button" data-step="-25" aria-label="25 grams less Dragonwell">−</button>
+          <input type="range" name="dragonwell" min="0" max="250" step="25" value="0" aria-label="Grams of Dragonwell">
+          <button type="button" data-step="25" aria-label="25 grams more Dragonwell">+</button>
+          <output>0 g</output>
+        </div>
+      </div>
+      <div class="tea" data-name="Genmaicha" data-rate="0.09" style="--cup:#cdbf62">
+        <i class="cup"></i>
+        <div class="about"><h3>Genmaicha</h3><p>Sencha with popped rice. Good with soup.</p><p class="brew">85° for 2 min</p></div>
+        <div class="rate">£9.00<small>per 100 g</small></div>
+        <div class="weigh">
+          <button type="button" data-step="-25" aria-label="25 grams less Genmaicha">−</button>
+          <input type="range" name="genmaicha" min="0" max="250" step="25" value="0" aria-label="Grams of Genmaicha">
+          <button type="button" data-step="25" aria-label="25 grams more Genmaicha">+</button>
+          <output>0 g</output>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>Oolongs</h2>
+      <div class="tea" data-name="Iron Goddess" data-rate="0.19" style="--cup:#dfb84e">
+        <i class="cup"></i>
+        <div class="about"><h3>Iron Goddess</h3><p>Anxi, lightly rolled. Orchid, then butter.</p><p class="brew">90° for 3 min</p></div>
+        <div class="rate">£19.00<small>per 100 g</small></div>
+        <div class="weigh">
+          <button type="button" data-step="-25" aria-label="25 grams less Iron Goddess">−</button>
+          <input type="range" name="iron-goddess" min="0" max="250" step="25" value="0" aria-label="Grams of Iron Goddess">
+          <button type="button" data-step="25" aria-label="25 grams more Iron Goddess">+</button>
+          <output>0 g</output>
+        </div>
+      </div>
+      <div class="tea" data-name="Dan Cong Honey" data-rate="0.31" style="--cup:#d2913a">
+        <i class="cup"></i>
+        <div class="about"><h3>Dan Cong Honey</h3><p>Phoenix mountain, single bush. Peach skin.</p><p class="brew">95° for 1 min</p></div>
+        <div class="rate">£31.00<small>per 100 g</small></div>
+        <div class="weigh">
+          <button type="button" data-step="-25" aria-label="25 grams less Dan Cong Honey">−</button>
+          <input type="range" name="dan-cong-honey" min="0" max="250" step="25" value="0" aria-label="Grams of Dan Cong Honey">
+          <button type="button" data-step="25" aria-label="25 grams more Dan Cong Honey">+</button>
+          <output>0 g</output>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>Blacks</h2>
+      <div class="tea" data-name="Assam Banaspaty" data-rate="0.08" style="--cup:#8e3514">
+        <i class="cup"></i>
+        <div class="about"><h3>Assam Banaspaty</h3><p>Malty enough for milk and two sugars.</p><p class="brew">100° for 4 min</p></div>
+        <div class="rate">£8.00<small>per 100 g</small></div>
+        <div class="weigh">
+          <button type="button" data-step="-25" aria-label="25 grams less Assam Banaspaty">−</button>
+          <input type="range" name="assam-banaspaty" min="0" max="250" step="25" value="0" aria-label="Grams of Assam Banaspaty">
+          <button type="button" data-step="25" aria-label="25 grams more Assam Banaspaty">+</button>
+          <output>0 g</output>
+        </div>
+      </div>
+      <div class="tea" data-name="Keemun Hao Ya" data-rate="0.17" style="--cup:#a04a1c">
+        <i class="cup"></i>
+        <div class="about"><h3>Keemun Hao Ya</h3><p>Anhui. Cocoa with a thread of smoke.</p><p class="brew">95° for 3 min</p></div>
+        <div class="rate">£17.00<small>per 100 g</small></div>
+        <div class="weigh">
+          <button type="button" data-step="-25" aria-label="25 grams less Keemun Hao Ya">−</button>
+          <input type="range" name="keemun-hao-ya" min="0" max="250" step="25" value="0" aria-label="Grams of Keemun Hao Ya">
+          <button type="button" data-step="25" aria-label="25 grams more Keemun Hao Ya">+</button>
+          <output>0 g</output>
+        </div>
+      </div>
+      <div class="tea" data-name="Darjeeling Second Flush" data-rate="0.21" style="--cup:#c07427">
+        <i class="cup"></i>
+        <div class="about"><h3>Darjeeling Second Flush</h3><p>Muscatel grape, brisk finish. Skip the milk.</p><p class="brew">95° for 3 min</p></div>
+        <div class="rate">£21.00<small>per 100 g</small></div>
+        <div class="weigh">
+          <button type="button" data-step="-25" aria-label="25 grams less Darjeeling Second Flush">−</button>
+          <input type="range" name="darjeeling-second-flush" min="0" max="250" step="25" value="0" aria-label="Grams of Darjeeling Second Flush">
+          <button type="button" data-step="25" aria-label="25 grams more Darjeeling Second Flush">+</button>
+          <output>0 g</output>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>No caffeine</h2>
+      <div class="tea" data-name="Rooibos, plain" data-rate="0.07" style="--cup:#b5421a">
+        <i class="cup"></i>
+        <div class="about"><h3>Rooibos, plain</h3><p>Cederberg. Sweet hay and vanilla.</p><p class="brew">100° for 6 min</p></div>
+        <div class="rate">£7.00<small>per 100 g</small></div>
+        <div class="weigh">
+          <button type="button" data-step="-25" aria-label="25 grams less Rooibos, plain">−</button>
+          <input type="range" name="rooibos-plain" min="0" max="250" step="25" value="0" aria-label="Grams of Rooibos, plain">
+          <button type="button" data-step="25" aria-label="25 grams more Rooibos, plain">+</button>
+          <output>0 g</output>
+        </div>
+      </div>
+      <div class="tea" data-name="Lemon Verbena" data-rate="0.12" style="--cup:#dfe08a">
+        <i class="cup"></i>
+        <div class="about"><h3>Lemon Verbena</h3><p>Whole leaves from one farm in Provence.</p><p class="brew">95° for 5 min</p></div>
+        <div class="rate">£12.00<small>per 100 g</small></div>
+        <div class="weigh">
+          <button type="button" data-step="-25" aria-label="25 grams less Lemon Verbena">−</button>
+          <input type="range" name="lemon-verbena" min="0" max="250" step="25" value="0" aria-label="Grams of Lemon Verbena">
+          <button type="button" data-step="25" aria-label="25 grams more Lemon Verbena">+</button>
+          <output>0 g</output>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside id="order" aria-label="Your order">
+    <button class="fold" type="button" aria-expanded="false" aria-controls="body"><span id="foldText">Your order is empty</span><span id="foldSum">Show</span></button>
+    <h2>On the scale</h2>
+    <div id="body">
+      <svg class="dial" viewBox="0 0 200 118" role="img" aria-label="Scale dial">
+        <path d="M14 100a86 86 0 0 1 172 0" fill="none" stroke="#17324a" stroke-width="2"/>
+        <path d="M24 100a76 76 0 0 1 152 0" fill="none" stroke="#9fb9c4" stroke-width="9" stroke-dasharray="2 9.94"/>
+        <path id="needle" d="M100 100H30" stroke="#17324a" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="100" cy="100" r="8" fill="#f4b52e" stroke="#17324a" stroke-width="2"/>
+      </svg>
+      <p class="hint" id="hint">Nothing weighed out yet.</p>
+      <ul id="slip"></ul>
+      <dl>
+        <dt>Weight</dt><dd id="grams">0 g</dd>
+        <dt>Postage</dt><dd id="postage">–</dd>
+        <dt class="big">To pay</dt><dd class="big" id="due">£0.00</dd>
+      </dl>
+      <button class="pack" disabled>Pack my tea</button>
+    </div>
+  </aside>
+</form>
+
+<script>
+(function () {
+  'use strict';
+  var sheet = document.getElementById('sheet');
+  var teas = Array.prototype.slice.call(sheet.querySelectorAll('.tea'));
+  var order = document.getElementById('order');
+  var fold = order.querySelector('.fold');
+  var packed = false;
+
+  function el(id) { return document.getElementById(id); }
+  function money(n) { return '£' + n.toFixed(2); }
+  function slider(tea) { return tea.querySelector('input'); }
+
+  function weigh() {
+    var grams = 0, goods = 0, kinds = 0;
+    var slip = el('slip');
+    slip.textContent = '';
+
+    teas.forEach(function (tea) {
+      var g = slider(tea).valueAsNumber;
+      tea.querySelector('output').textContent = g + ' g';
+      tea.classList.toggle('chosen', g > 0);
+      if (!g) return;
+      var price = g * parseFloat(tea.dataset.rate);
+      grams += g; goods += price; kinds += 1;
+
+      var li = document.createElement('li');
+      li.style.setProperty('--cup', tea.style.getPropertyValue('--cup'));
+      var name = document.createElement('span');
+      name.textContent = tea.dataset.name;
+      var w = document.createElement('small');
+      w.textContent = g + ' g';
+      name.appendChild(w);
+      var cost = document.createElement('span');
+      cost.textContent = money(price);
+      var off = document.createElement('button');
+      off.type = 'button';
+      off.textContent = '×';
+      off.setAttribute('aria-label', 'Tip out ' + tea.dataset.name);
+      off.onclick = function () { slider(tea).value = 0; weigh(); };
+      li.append(name, cost, off);
+      slip.appendChild(li);
+    });
+
+    var post = grams === 0 || goods >= 30 ? 0 : 3.2;
+    el('hint').hidden = grams > 0;
+    el('hint').textContent = packed ? 'Thank you. Your tea goes out tomorrow morning.' : 'Nothing weighed out yet.';
+    el('grams').textContent = grams + ' g';
+    el('postage').textContent = !grams ? '–' : post ? money(post) + ' (free from £30)' : 'Free';
+    el('due').textContent = money(goods + post);
+    el('needle').style.transform = 'rotate(' + Math.min(180, grams / 1000 * 180) + 'deg)';
+    el('foldText').textContent = kinds ? kinds + (kinds === 1 ? ' tea, ' : ' teas, ') + grams + ' g' : packed ? 'Order sent, thank you' : 'Your order is empty';
+    el('foldSum').textContent = (kinds ? money(goods + post) + '  ' : '') + (order.classList.contains('open') ? 'Hide' : 'Show');
+    order.querySelector('.pack').disabled = !grams;
+  }
+
+  sheet.addEventListener('input', function () { packed = false; weigh(); });
+  sheet.addEventListener('click', function (e) {
+    var step = e.target.dataset.step;
+    if (!step) return;
+    var s = slider(e.target.closest('.tea'));
+    s.value = s.valueAsNumber + Number(step);
+    packed = false;
+    weigh();
+  });
+  fold.addEventListener('click', function () {
+    fold.setAttribute('aria-expanded', order.classList.toggle('open'));
+    weigh();
+  });
+  sheet.addEventListener('submit', function (e) {
+    e.preventDefault();
+    packed = true;
+    teas.forEach(function (t) { slider(t).value = 0; });
+    weigh();
+  });
+  weigh();
+})();
+</script>
+</body>
+</html>
