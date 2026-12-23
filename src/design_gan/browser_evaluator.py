@@ -25,7 +25,7 @@ from typing import Any
 
 # Bump whenever the actor's pass/fail behavior changes. Runs freeze this value,
 # and the incumbent ledger never compares evidence across versions.
-EVALUATOR_VERSION = 9
+EVALUATOR_VERSION = 10
 ACTOR = f"semantic-v{EVALUATOR_VERSION}"
 
 
@@ -183,6 +183,16 @@ _PERCEIVABLE_JS = """
     right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom),
   });
   const hasArea = (r) => r.right > r.left && r.bottom > r.top;
+  // A person can scroll a panel, so whatever its scroll range covers counts as
+  // being in the panel. Returns the box along one axis after that scrolling.
+  const scrolledInto = (start, end, clipStart, clipEnd, offset, range) => {
+    if (end > clipStart && start < clipEnd) {
+      return [Math.max(start, clipStart), Math.min(end, clipEnd)];
+    }
+    const origin = clipStart - offset;
+    const within = end > origin && start < origin + range;
+    return within ? [clipStart, Math.min(clipEnd, clipStart + end - start)] : [0, 0];
+  };
   const perceivable = (el, rect) => {
     if (!el || getComputedStyle(el).visibility !== 'visible') return false;
     let box = {left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom};
@@ -201,6 +211,17 @@ _PERCEIVABLE_JS = """
       if (!root && !escapes) {
         const clip = node.getBoundingClientRect();
         const clips = (value) => value === 'hidden' || value === 'clip';
+        const scrolls = (value) => value === 'auto' || value === 'scroll';
+        if (node !== el && scrolls(style.overflowX)) {
+          const [left, right] = scrolledInto(
+            box.left, box.right, clip.left, clip.right, node.scrollLeft, node.scrollWidth);
+          box = {...box, left, right};
+        }
+        if (node !== el && scrolls(style.overflowY)) {
+          const [top, bottom] = scrolledInto(
+            box.top, box.bottom, clip.top, clip.bottom, node.scrollTop, node.scrollHeight);
+          box = {...box, top, bottom};
+        }
         if (clips(style.overflowX)) {
           box = intersect(box, {...clip.toJSON(), top: box.top, bottom: box.bottom});
         }

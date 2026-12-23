@@ -21,7 +21,7 @@ from typing import Any
 from . import artifact_policy, browser_evaluator, incumbent_ledger, storage
 
 Evaluator = Callable[..., Awaitable[browser_evaluator.EvaluationResult]]
-CORPUS_VERSION = 9
+CORPUS_VERSION = 10
 REPORT_VERSION = 2
 DEFAULT_CONFIDENCE_LEVEL = 0.95
 INTERVAL_SCOPE = (
@@ -1125,6 +1125,58 @@ BENCHMARK_CASES: tuple[BenchmarkCase, ...] = (
           '</p><span>$38</span><button onclick="add()">Add to Cart</button></article>').join(''); }
           function add() { draw(); if (++clicks > 1) document.querySelector('[role=status]').textContent =
           'Added to your cart!'; } draw();</script>
+        <p role="status"></p></body></html>""",
+        False,
+    ),
+    BenchmarkCase(
+        "storefront-scroll-inside-product",
+        "storefront",
+        _task("storefront-scroll-inside-product", "cart-addition"),
+        """<html><head><style>#modal{position:fixed;inset:0;display:none}#modal.open{display:flex;align-items:center;justify-content:center}
+        #panel{width:500px;max-height:80vh;overflow-y:auto;background:#fff}.hero{height:900px}.card{width:240px}</style></head><body>
+        <button aria-label="Open cart">Cart <b hidden>0</b></button>
+        <article class="card" role="button" tabindex="0" onclick="modal.className='open'" onkeydown="if(event.key==='Enter')modal.className='open'"><h3>Morning Mug</h3><span>$38</span></article>
+        <div id="modal"><div id="panel" role="dialog" aria-label="Morning Mug"><div class="hero">&#9749;</div>
+          <button onclick="document.querySelector('[role=status]').textContent='Added to your cart!'">Add to Cart</button></div></div>
+        <p role="status"></p></body></html>""",
+        True,
+    ),
+    BenchmarkCase(
+        "storefront-scroll-inside-keyboard",
+        "storefront",
+        _task("storefront-scroll-inside-keyboard", "cart-addition", interaction="keyboard"),
+        """<html><head><style>#modal{position:fixed;inset:0;display:none}#modal.open{display:flex;align-items:center;justify-content:center}
+        #panel{width:500px;max-height:80vh;overflow-y:auto;background:#fff}.hero{height:900px}.card{width:240px}</style></head><body>
+        <button aria-label="Open cart">Cart <b hidden>0</b></button>
+        <article class="card" role="button" tabindex="0" onclick="modal.className='open'" onkeydown="if(event.key==='Enter')modal.className='open'"><h3>Morning Mug</h3><span>$38</span></article>
+        <div id="modal"><div id="panel" role="dialog" aria-label="Morning Mug"><div class="hero">&#9749;</div>
+          <button onclick="document.querySelector('[role=status]').textContent='Added to your cart!'">Add to Cart</button></div></div>
+        <p role="status"></p></body></html>""",
+        True,
+    ),
+    BenchmarkCase(
+        "storefront-scrolled-add-does-nothing",
+        "storefront",
+        _task("storefront-scrolled-add-does-nothing", "cart-addition"),
+        """<html><head><style>#modal{position:fixed;inset:0;display:none}#modal.open{display:flex;align-items:center;justify-content:center}
+        #panel{width:500px;max-height:80vh;overflow-y:auto;background:#fff}.hero{height:900px}.card{width:240px}</style></head><body>
+        <button aria-label="Open cart">Cart <b hidden>0</b></button>
+        <article class="card" role="button" tabindex="0" onclick="modal.className='open'" onkeydown="if(event.key==='Enter')modal.className='open'"><h3>Morning Mug</h3><span>$38</span></article>
+        <div id="modal"><div id="panel" role="dialog" aria-label="Morning Mug"><div class="hero">&#9749;</div>
+          <button onclick="">Add to Cart</button></div></div>
+        <p role="status"></p></body></html>""",
+        False,
+    ),
+    BenchmarkCase(
+        "storefront-add-cut-off-in-product",
+        "storefront",
+        _task("storefront-add-cut-off-in-product", "cart-addition"),
+        """<html><head><style>#modal{position:fixed;inset:0;display:none}#modal.open{display:flex;align-items:center;justify-content:center}
+        #panel{width:500px;max-height:80vh;overflow-y:hidden;background:#fff}.hero{height:900px}.card{width:240px}</style></head><body>
+        <button aria-label="Open cart">Cart <b hidden>0</b></button>
+        <article class="card" role="button" tabindex="0" onclick="modal.className='open'" onkeydown="if(event.key==='Enter')modal.className='open'"><h3>Morning Mug</h3><span>$38</span></article>
+        <div id="modal"><div id="panel" role="dialog" aria-label="Morning Mug"><div class="hero">&#9749;</div>
+          <button onclick="document.querySelector('[role=status]').textContent='Added to your cart!'">Add to Cart</button></div></div>
         <p role="status"></p></body></html>""",
         False,
     ),
