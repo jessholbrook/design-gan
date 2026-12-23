@@ -25,7 +25,10 @@ async def _judge(shops: dict[str, str]) -> dict[str, list[bool]]:
             result = await browser_evaluator.evaluate(html, tasks=SIZES)
             return name, [task.passed for task in result.tasks]
 
-    return dict(await asyncio.gather(*[one(*shop) for shop in shops.items()]))
+    # A group stops the other shops cleanly if one fails, such as with no browser.
+    async with asyncio.TaskGroup() as group:
+        tasks = [group.create_task(one(*shop)) for shop in shops.items()]
+    return dict(task.result() for task in tasks)
 
 
 @pytest.mark.asyncio

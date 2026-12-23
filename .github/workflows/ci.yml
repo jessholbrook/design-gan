@@ -8,6 +8,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,6 +18,9 @@ jobs:
         run: pip install -e ".[dev]"
       - name: Lint
         run: ruff check src tests
+      # The storefront exams buy from real pages.
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
       - name: Test
         run: pytest -q
 
