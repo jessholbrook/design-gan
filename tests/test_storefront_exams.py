@@ -18,7 +18,7 @@ SIZES = [task for task in get_domain("storefront").tasks if task.split == "devel
 
 
 async def _judge(shops: dict[str, str]) -> dict[str, list[bool]]:
-    limit = asyncio.Semaphore(3)
+    limit = asyncio.Semaphore(4)
 
     async def one(name: str, html: str) -> tuple[str, list[bool]]:
         async with limit:

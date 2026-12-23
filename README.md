@@ -300,15 +300,17 @@ the provenance-corpus admission contract, and the CLI.
   Two holdout conditions per domain are excluded from generator feedback and
   run only against the final promoted artifact; they are an audit, not another
   tuning signal.
-- **Actor admission is evidence-based.** The recorded semantic-v9 baseline is
-  63/63 on labeled corpus v9. Its three-replay calibration is 189/189 with 0%
-  observed flakes. The descriptive 95% Wilson intervals are 94.3–100% for
-  the 63-case accuracy and 98.0–100% for the 189 replay outcomes; zero
-  unstable cases still has a 0–5.7% interval. Earlier
+- **Actor admission is evidence-based.** The recorded semantic-v10 baseline is
+  67/67 on labeled corpus v10. Its three-replay calibration is 201/201 with 0%
+  observed flakes. The descriptive 95% Wilson intervals are 94.6–100% for
+  the 67-case accuracy and 98.1–100% for the 201 replay outcomes; zero
+  unstable cases still has a 0–5.4% interval. Earlier
   versions also scored perfectly on their own corpora while misreading live Runs 7,
-  11, 13, 14, 15, and 17; semantic-v8 scores 59/63 on corpus v9. A perfect score only
-  covers the failures someone thought to
-  include. These curated cases are not a random production sample, so the intervals quantify finite-corpus uncertainty rather than
+  11, 13, 14, 15, 17, and 18, because a perfect score only covers the failures
+  someone thought to include. So the storefront tester also sits blind exams on
+  shops it has never seen: semantic-v10 scored 15/15 on the second, after the
+  first exposed 9 misjudged shops out of 15. See
+  [`tests/exams`](tests/exams/README.md). These curated cases are not a random production sample, so the intervals quantify finite-corpus uncertainty rather than
   production prevalence. A model-driven actor remains outside the loop until it
   demonstrates better validity within cost and repeatability budgets.
 - **Calibrated repeated trials.** At α=0.05, five all-win discordant pairs are
@@ -353,8 +355,8 @@ the provenance-corpus admission contract, and the CLI.
 This implementation intentionally does not introduce a generic action/assertion
 DSL. It supports three semantic behaviors: activate a landing page's primary
 action, complete a lead form, or add a storefront product to a visible cart,
-opening the product first when the page has no add-to-cart control, or when that
-control opens the product instead of adding it.
+trying the direct route first and then exploring the shop as a person would. An
+apparent add is checked against the shop's own cart.
 New behavior requires a versioned product-domain profile, labeled benchmark
 cases, and a concrete evaluator implementation.
 

@@ -340,7 +340,7 @@ All criteria above are met by `codex/product-optimization-roadmap`.
      `docs/evaluator-benchmark-semantic-v9-corpus-v9.json` and
      `docs/evaluator-calibration-semantic-v9-corpus-v9.json`.
 5. **Known limits**
-   - It still recognizes the add-to-cart control by its wording.
+   - Superseded in part by semantic-v10 below.
    - It takes one route to the cart. Run 17, iteration 4 also logs a script error
      when adding from the product view, which the tester's quick-add route misses.
    - It buys the first product that opens, and tries only the first choice in each
@@ -348,13 +348,44 @@ All criteria above are met by `codex/product-optimization-roadmap`.
    - Every storefront failure so far was found by shopping the page by hand. Treat
      a zero as unconfirmed until someone has.
 
+## Blind exams and exploring — complete
+
+1. **The problem**
+   - Every storefront fix added the shop that exposed it to the corpus, so the
+     benchmark stayed at 100% while new shops kept fooling the tester. In live
+     Run 18 it scored two working shops 0/5 on desktop because "Add to Cart" was
+     below the fold inside the product window.
+2. **Blind exams**
+   - The tester is frozen, then judged once on 15 new shops that others wrote and
+     labeled. The steps, shops, labels, and results are in `tests/exams/`.
+   - With only the scrolling fix it scored 6/15: it failed 9 of 10 working shops.
+3. **Semantic-v10**
+   - Reaches anything a panel can scroll to, but not content that is cut off.
+   - Tries the direct route first. If that fails, it explores: it tries the likeliest
+     control, watches what changes, and stops when the order holds something. This
+     covers quantity steppers, sliders, order sheets, bundles, and quizzes.
+   - Checks an apparent add against the shop's own cart, so an "Added!" message or
+     a count alone cannot pass.
+   - Loads pages from a real address, so shops can use browser storage.
+   - Scored 15/15 on a second exam with new shops.
+4. **Corpus v10**
+   - Adds four scrolling cases, two of which must fail: 67/67. Reports are
+     `docs/evaluator-benchmark-semantic-v10-corpus-v10.json` and
+     `docs/evaluator-calibration-semantic-v10-corpus-v10.json`.
+5. **Known limits**
+   - It needs the shop to show its order in words: a count, a total, or a message.
+   - It buys by one route, so an error on another route goes unseen.
+   - It explores for at most 28 seconds. The slowest working exam shop, a build-a-box
+     sweet shop, took 24, so a slow server could still fail one like it.
+   - 10 working shops is a small sample. Set a new exam before relying on it more.
+
 ## Next research decisions
 
 - Use the balanced, blinded review queue during actual design runs to
   accumulate pass and failure examples; the repository intentionally does not
   fabricate or check in a private run fixture merely to claim real-run
   coverage.
-- Reconsider a model actor only if it beats semantic-v9 on the expanded,
+- Reconsider a model actor only if it beats semantic-v10 on the expanded,
   provenance-backed corpus within explicit cost, latency, and repeatability
   budgets.
 - Decide whether final actor adoption requires a second blinded reviewer and an
