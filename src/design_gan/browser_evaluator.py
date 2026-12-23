@@ -23,6 +23,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from . import shopper
+
 # Bump whenever the actor's pass/fail behavior changes. Runs freeze this value,
 # and the incumbent ledger never compares evidence across versions.
 EVALUATOR_VERSION = 10
@@ -513,13 +515,38 @@ async def _product_controls(page: Any, task: BrowserTask) -> list[dict[str, Any]
     return list(kinds.values())[:_MAX_PRODUCT_TRIES]
 
 
-async def _load(page: Any, html: str) -> None:
-    await page.set_content(html, wait_until="domcontentloaded")
+# A real address, so that pages can use browser storage and history as they would
+# when served. Nothing leaves the browser: every request is answered here.
+_PAGE_URL = "https://artifact.test/"
+
+
+async def _serve(context: Any, html: str) -> None:
+    async def answer(route: Any) -> None:
+        request = route.request
+        if request.url.split("#")[0].split("?")[0] == _PAGE_URL and request.method == "GET":
+            await route.fulfill(content_type="text/html; charset=utf-8", body=html)
+        elif request.is_navigation_request() and request.url.startswith(_PAGE_URL):
+            await route.fulfill(status=204)  # no such page: stay where we are
+        else:
+            await route.abort()
+
+    await context.route("**/*", answer)
+
+
+async def _load(page: Any) -> None:
+    await page.goto(_PAGE_URL, wait_until="domcontentloaded")
     await page.wait_for_timeout(300)
 
 
+async def _reload(page: Any) -> None:
+    """Start over as a new visitor would."""
+    await page.evaluate("() => { try { localStorage.clear(); sessionStorage.clear(); } catch {} }")
+    await page.goto("about:blank")
+    await _load(page)
+
+
 async def _open_product(
-    page: Any, task: BrowserTask, html: str, console_errors: list[str]
+    page: Any, task: BrowserTask, console_errors: list[str]
 ) -> tuple[str | None, list[str]]:
     """Find a product to buy, as a shopper would: try things until one works.
 
@@ -535,9 +562,7 @@ async def _open_product(
             break
         on_product = on_product or product["score"] >= _ON_PRODUCT_SCORE
         if tried:
-            # A blank page first: scripts cannot redeclare their variables.
-            await page.goto("about:blank")
-            await _load(page, html)
+            await _reload(page)
         label = str(product.get("ariaLabel") or product.get("text") or "product")
         label = " ".join(label.split())[:60]
         seen = len(console_errors)
@@ -556,8 +581,7 @@ async def _open_product(
         else:
             tried.append("")
     if tried:
-        await page.goto("about:blank")
-        await _load(page, html)
+        await _reload(page)
     return None, [label for label in tried if label]
 
 
@@ -732,7 +756,7 @@ async def _activate(page: Any, target: Any, task: BrowserTask) -> None:
     await page.wait_for_timeout(350)
 
 
-async def _primary_action(page: Any, task: BrowserTask, html: str) -> TaskResult:
+async def _primary_action(page: Any, task: BrowserTask) -> TaskResult:
     page_errors: list[str] = []
     console_errors: list[str] = []
     dialogs: list[str] = []
@@ -758,7 +782,7 @@ async def _primary_action(page: Any, task: BrowserTask, html: str) -> TaskResult
     if behavior == "cart-addition" and any(map(_is_cart_action, visible)):
         visible = [candidate for candidate in visible if _is_cart_action(candidate)]
     elif behavior == "cart-addition":
-        opened, tried = await _open_product(page, task, html, console_errors)
+        opened, tried = await _open_product(page, task, console_errors)
         actions, visible = await _visible_actions(page)
         if opened is not None:
             visible = [candidate for candidate in visible if _is_cart_action(candidate)]
@@ -1083,6 +1107,56 @@ async def _form_completion(page: Any, task: BrowserTask) -> TaskResult:
     )
 
 
+# Errors the evaluator reports about its own attempt, not about the page.
+_OWN_ERRORS = ("activation failed:", "option selection failed:", "adding from the opened product")
+
+
+async def _shop(page: Any, task: BrowserTask) -> TaskResult:
+    """Buy something by exploring, for shops the direct route does not fit."""
+    errors: list[str] = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+    page.on("dialog", lambda dialog: asyncio.create_task(dialog.dismiss()))
+    visit = await shopper.explore(_shopper(page, task), lambda: _reload(page))
+    return TaskResult(
+        task_id=task.id,
+        name=task.name,
+        instruction=task.instruction,
+        passed=visit.bought and not errors,
+        target=" → ".join(visit.route)[:160] or None,
+        observed=visit.observed,
+        errors=errors,
+    )
+
+
+def _shopper(page: Any, task: BrowserTask) -> shopper.Shopper:
+    return shopper.Shopper(
+        page,
+        keyboard=task.interaction == "keyboard",
+        perceivable=_PERCEIVABLE_JS,
+        state=_VISIBLE_STATE_JS,
+    )
+
+
+async def _cart_addition(new_page: Any, task: BrowserTask) -> TaskResult:
+    """Try the direct route first, then explore. Either way, check the cart itself."""
+    page = await new_page()
+    result = await _primary_action(page, task)
+    if result.passed:
+        if await _shopper(page, task).contradicted():
+            result.passed = False
+            result.observed = [*result.observed, "but the cart itself is empty"]
+        return result
+    if any(not error.startswith(_OWN_ERRORS) for error in result.errors):
+        return result  # the shop threw while being used
+    explored = await _shop(await new_page(), task)
+    # Exploring says little about why a shop failed; the direct attempt says more.
+    stalled = any("add-to-cart control" in item for item in result.observed)
+    if explored.passed or explored.errors or not result.target or (stalled and explored.target):
+        return explored
+    return result
+
+
 async def evaluate(
     html: str,
     *,
@@ -1106,14 +1180,21 @@ async def evaluate(
                     context = await browser.new_context(
                         viewport={"width": task_viewport[0], "height": task_viewport[1]}
                     )
-                    await context.route("**/*", lambda route: route.abort())
-                    page = await context.new_page()
+                    await _serve(context, html)
+
+                    async def new_page(context: Any = context) -> Any:
+                        page = await context.new_page()
+                        await _load(page)
+                        return page
+
                     try:
-                        await _load(page, html)
-                        if (task.behavior or task.id) in {"primary-action", "cart-addition"}:
-                            result = await _primary_action(page, task, html)
+                        behavior = task.behavior or task.id
+                        if behavior == "cart-addition":
+                            result = await _cart_addition(new_page, task)
+                        elif behavior == "primary-action":
+                            result = await _primary_action(await new_page(), task)
                         else:
-                            result = await _form_completion(page, task)
+                            result = await _form_completion(await new_page(), task)
                         result.trial = trial
                         result.split = task.split
                         result.interaction = task.interaction
