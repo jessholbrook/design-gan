@@ -300,13 +300,13 @@ the provenance-corpus admission contract, and the CLI.
   Two holdout conditions per domain are excluded from generator feedback and
   run only against the final promoted artifact; they are an audit, not another
   tuning signal.
-- **Actor admission is evidence-based.** The recorded semantic-v8 baseline is
-  55/55 on labeled corpus v8. Its three-replay calibration is 165/165 with 0%
-  observed flakes. The descriptive 95% Wilson intervals are 93.5–100% for
-  the 55-case accuracy and 97.7–100% for the 165 replay outcomes; zero
-  unstable cases still has a 0–6.5% interval. Earlier
+- **Actor admission is evidence-based.** The recorded semantic-v9 baseline is
+  63/63 on labeled corpus v9. Its three-replay calibration is 189/189 with 0%
+  observed flakes. The descriptive 95% Wilson intervals are 94.3–100% for
+  the 63-case accuracy and 98.0–100% for the 189 replay outcomes; zero
+  unstable cases still has a 0–5.7% interval. Earlier
   versions also scored perfectly on their own corpora while misreading live Runs 7,
-  11, 13, 14, and 15; semantic-v7 scores 50/55 on corpus v8. A perfect score only
+  11, 13, 14, 15, and 17; semantic-v8 scores 59/63 on corpus v9. A perfect score only
   covers the failures someone thought to
   include. These curated cases are not a random production sample, so the intervals quantify finite-corpus uncertainty rather than
   production prevalence. A model-driven actor remains outside the loop until it
@@ -327,6 +327,8 @@ the provenance-corpus admission contract, and the CLI.
   `tolerance` points. Until a run has its first eligible version, a rejected
   version that completes more tasks, or matches the best so far with fewer
   blocking problems, also counts as progress.
+- **A winner has to work.** The first winner needs no blocking defects and at
+  least one completed task. Later versions must beat it.
 - **Feedback names the problem.** The next version is told the exact script
   error and the exact elements the accessibility scan rejected, not a count.
 - **Greedy hill-climb.** Each iteration evolves from the best-scoring eligible
@@ -351,7 +353,8 @@ the provenance-corpus admission contract, and the CLI.
 This implementation intentionally does not introduce a generic action/assertion
 DSL. It supports three semantic behaviors: activate a landing page's primary
 action, complete a lead form, or add a storefront product to a visible cart,
-opening the product first when the page itself has no add-to-cart control.
+opening the product first when the page has no add-to-cart control, or when that
+control opens the product instead of adding it.
 New behavior requires a versioned product-domain profile, labeled benchmark
 cases, and a concrete evaluator implementation.
 

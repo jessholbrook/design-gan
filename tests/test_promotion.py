@@ -32,6 +32,21 @@ def test_first_eligible_candidate_is_promoted():
     assert result.reason == "initial_eligible_candidate"
 
 
+def test_a_version_that_completes_nothing_cannot_be_the_first_winner():
+    # Live Run 17 named a 0/10 version the winner because nothing came before it.
+    result = decide(
+        candidate_score=0,
+        candidate_eligible=True,
+        candidate_results=_results(0),
+        baseline_score=None,
+        baseline_results=None,
+        minimum_effect=1,
+        alpha=0.05,
+    )
+    assert result.promoted is False
+    assert result.reason == "no_task_completed"
+
+
 def test_guardrail_blocks_before_significance():
     result = decide(
         candidate_score=100,

@@ -21,7 +21,7 @@ from typing import Any
 from . import artifact_policy, browser_evaluator, incumbent_ledger, storage
 
 Evaluator = Callable[..., Awaitable[browser_evaluator.EvaluationResult]]
-CORPUS_VERSION = 8
+CORPUS_VERSION = 9
 REPORT_VERSION = 2
 DEFAULT_CONFIDENCE_LEVEL = 0.95
 INTERVAL_SCOPE = (
@@ -992,6 +992,139 @@ BENCHMARK_CASES: tuple[BenchmarkCase, ...] = (
         <button aria-pressed="true">All</button><button aria-pressed="false">Mugs</button>
         <article class="picture"><div>Morning Mug</div><span>$38</span>
           <button onclick="document.querySelector('[role=status]').textContent='Added to your cart!'">Save to wishlist</button></article>
+        <p role="status"></p></body></html>""",
+        False,
+    ),
+    # Corpus v9: "Add to Cart" on a product card that opens the product instead, so an
+    # option can be picked first. The first and "view-and-add-label" reduce live Run 17,
+    # which semantic-v8 misread. The tester must follow through, not just forgive.
+    BenchmarkCase(
+        "storefront-add-button-opens-product",
+        "storefront",
+        _task("storefront-add-button-opens-product", "cart-addition"),
+        """<html><head><style>#modal{position:fixed;inset:0;opacity:0;pointer-events:none;background:#fff}
+        #modal.open{opacity:1;pointer-events:all}.card{width:240px}.picture{height:120px}</style></head><body>
+        <button aria-label="Open cart">Cart <b hidden>0</b></button>
+        <article class="card"><div class="picture">&#9749;</div><div>Morning Mug</div><span>$38</span>
+          <button onclick="modal.className='open'">+ Choose Glaze &amp; Add to Cart</button></article>
+        <article class="card"><div class="picture">&#9749;</div><div>Ramen Bowl</div><span>$38</span>
+          <button onclick="modal.className='open'">+ Choose Glaze &amp; Add to Cart</button></article>
+        <div id="modal"><div role="dialog" aria-label="Morning Mug"><p>Morning Mug</p><button aria-label="Close">x</button>
+          <div class="glazes"><button class="glaze" aria-pressed="false" onclick="this.setAttribute('aria-pressed','true');add.disabled=false">Ash</button>
+          <button class="glaze" aria-pressed="false">Iron</button></div><button id="add" disabled onclick="document.querySelector('[role=status]').textContent='Added to your cart!'">Add to Cart</button></div></div>
+        <p role="status"></p></body></html>""",
+        True,
+    ),
+    BenchmarkCase(
+        "storefront-add-button-opens-keyboard",
+        "storefront",
+        _task("storefront-add-button-opens-keyboard", "cart-addition", interaction="keyboard"),
+        """<html><head><style>#modal{position:fixed;inset:0;opacity:0;pointer-events:none;background:#fff}
+        #modal.open{opacity:1;pointer-events:all}.card{width:240px}.picture{height:120px}</style></head><body>
+        <button aria-label="Open cart">Cart <b hidden>0</b></button>
+        <article class="card"><div class="picture">&#9749;</div><div>Morning Mug</div><span>$38</span>
+          <button onclick="modal.className='open'">+ Choose Glaze &amp; Add to Cart</button></article>
+        <article class="card"><div class="picture">&#9749;</div><div>Ramen Bowl</div><span>$38</span>
+          <button onclick="modal.className='open'">+ Choose Glaze &amp; Add to Cart</button></article>
+        <div id="modal"><div role="dialog" aria-label="Morning Mug"><p>Morning Mug</p><button aria-label="Close">x</button>
+          <div class="glazes"><button class="glaze" aria-pressed="false" onclick="this.setAttribute('aria-pressed','true');add.disabled=false">Ash</button>
+          <button class="glaze" aria-pressed="false">Iron</button></div><button id="add" disabled onclick="document.querySelector('[role=status]').textContent='Added to your cart!'">Add to Cart</button></div></div>
+        <p role="status"></p></body></html>""",
+        True,
+    ),
+    BenchmarkCase(
+        "storefront-view-and-add-label",
+        "storefront",
+        _task("storefront-view-and-add-label", "cart-addition"),
+        """<html><head><style>#modal{position:fixed;inset:0;opacity:0;pointer-events:none;background:#fff}
+        #modal.open{opacity:1;pointer-events:all}.card{width:240px}.picture{height:120px}</style></head><body>
+        <button aria-label="Open cart">Cart <b hidden>0</b></button>
+        <article class="card"><div class="picture">&#9749;</div><div>Morning Mug</div><span>$38</span>
+          <button aria-label="View Morning Mug and add to cart" onclick="modal.className='open'">+ Add to Cart</button></article>
+        <div id="modal"><div role="dialog" aria-label="Morning Mug"><p>Morning Mug</p><button aria-label="Close">x</button>
+          <div class="glazes"><button class="glaze" aria-pressed="false" onclick="this.setAttribute('aria-pressed','true');add.disabled=false">Ash</button>
+          <button class="glaze" aria-pressed="false">Iron</button></div><button id="add" disabled onclick="document.querySelector('[role=status]').textContent='Added to your cart!'">Add to Cart</button></div></div>
+        <p role="status"></p></body></html>""",
+        True,
+    ),
+    BenchmarkCase(
+        "storefront-add-button-changes-page",
+        "storefront",
+        _task("storefront-add-button-changes-page", "cart-addition"),
+        """<html><head><style>#modal{position:fixed;inset:0;opacity:0;pointer-events:none;background:#fff}
+        #modal.open{opacity:1;pointer-events:all}.card{width:240px}.picture{height:120px}</style></head><body>
+        <button aria-label="Open cart">Cart <b hidden>0</b></button>
+        <main id="shop"><article class="card"><p>Morning Mug</p><span>$38</span><button onclick="show()">Add to Cart</button></article>
+        <article class="card"><p>Ramen Bowl</p><span>$52</span><button onclick="show()">Add to Cart</button></article></main>
+        <script>function show() { document.getElementById('shop').innerHTML =
+          '<h1>Morning Mug</h1><button onclick="add()">Add to Cart</button>'; }
+          function add() { document.querySelector('[role=status]').textContent = 'Added to your cart!'; }</script>
+        <p role="status"></p></body></html>""",
+        True,
+    ),
+    BenchmarkCase(
+        "storefront-opened-add-does-nothing",
+        "storefront",
+        _task("storefront-opened-add-does-nothing", "cart-addition"),
+        """<html><head><style>#modal{position:fixed;inset:0;opacity:0;pointer-events:none;background:#fff}
+        #modal.open{opacity:1;pointer-events:all}.card{width:240px}.picture{height:120px}</style></head><body>
+        <button aria-label="Open cart">Cart <b hidden>0</b></button>
+        <article class="card"><div class="picture">&#9749;</div><div>Morning Mug</div><span>$38</span>
+          <button onclick="modal.className='open'">+ Choose Glaze &amp; Add to Cart</button></article>
+        <article class="card"><div class="picture">&#9749;</div><div>Ramen Bowl</div><span>$38</span>
+          <button onclick="modal.className='open'">+ Choose Glaze &amp; Add to Cart</button></article>
+        <div id="modal"><div role="dialog" aria-label="Morning Mug"><p>Morning Mug</p><button aria-label="Close">x</button>
+          <div class="glazes"><button class="glaze" aria-pressed="false" onclick="this.setAttribute('aria-pressed','true');add.disabled=false">Ash</button>
+          <button class="glaze" aria-pressed="false">Iron</button></div><button id="add" disabled>Add to Cart</button></div></div>
+        <p role="status"></p></body></html>""",
+        False,
+    ),
+    BenchmarkCase(
+        "storefront-opened-add-stays-disabled",
+        "storefront",
+        _task("storefront-opened-add-stays-disabled", "cart-addition"),
+        """<html><head><style>#modal{position:fixed;inset:0;opacity:0;pointer-events:none;background:#fff}
+        #modal.open{opacity:1;pointer-events:all}.card{width:240px}.picture{height:120px}</style></head><body>
+        <button aria-label="Open cart">Cart <b hidden>0</b></button>
+        <article class="card"><div class="picture">&#9749;</div><div>Morning Mug</div><span>$38</span>
+          <button onclick="modal.className='open'">+ Choose Glaze &amp; Add to Cart</button></article>
+        <article class="card"><div class="picture">&#9749;</div><div>Ramen Bowl</div><span>$38</span>
+          <button onclick="modal.className='open'">+ Choose Glaze &amp; Add to Cart</button></article>
+        <div id="modal"><div role="dialog" aria-label="Morning Mug"><p>Morning Mug</p><button aria-label="Close">x</button>
+          <button disabled>Add to Cart</button></div></div>
+        <p role="status"></p></body></html>""",
+        False,
+    ),
+    BenchmarkCase(
+        "storefront-opened-add-throws",
+        "storefront",
+        _task("storefront-opened-add-throws", "cart-addition"),
+        """<html><head><style>#modal{position:fixed;inset:0;opacity:0;pointer-events:none;background:#fff}
+        #modal.open{opacity:1;pointer-events:all}.card{width:240px}.picture{height:120px}</style></head><body>
+        <button aria-label="Open cart">Cart <b hidden>0</b></button>
+        <article class="card"><div class="picture">&#9749;</div><div>Morning Mug</div><span>$38</span>
+          <button onclick="modal.className='open'">+ Choose Glaze &amp; Add to Cart</button></article>
+        <article class="card"><div class="picture">&#9749;</div><div>Ramen Bowl</div><span>$38</span>
+          <button onclick="modal.className='open'">+ Choose Glaze &amp; Add to Cart</button></article>
+        <div id="modal"><div role="dialog" aria-label="Morning Mug"><p>Morning Mug</p><button aria-label="Close">x</button>
+          <div class="glazes"><button class="glaze" aria-pressed="false" onclick="this.setAttribute('aria-pressed','true');add.disabled=false">Ash</button>
+          <button class="glaze" aria-pressed="false">Iron</button></div><button id="add" disabled onclick="document.querySelector('[role=status]').textContent='Added to your cart!';null.name">Add to Cart</button></div></div>
+        <p role="status"></p></body></html>""",
+        False,
+    ),
+    BenchmarkCase(
+        "storefront-add-only-redraws-list",
+        "storefront",
+        _task("storefront-add-only-redraws-list", "cart-addition"),
+        """<html><head><style>#modal{position:fixed;inset:0;opacity:0;pointer-events:none;background:#fff}
+        #modal.open{opacity:1;pointer-events:all}.card{width:240px}.picture{height:120px}</style></head><body>
+        <button aria-label="Open cart">Cart <b hidden>0</b></button>
+        <main id="shop"></main>
+        <script>let clicks = 0; function draw() { document.getElementById('shop').innerHTML =
+          ['Morning Mug', 'Ramen Bowl'].map((name) => '<article class="card"><p>' + name +
+          '</p><span>$38</span><button onclick="add()">Add to Cart</button></article>').join(''); }
+          function add() { draw(); if (++clicks > 1) document.querySelector('[role=status]').textContent =
+          'Added to your cart!'; } draw();</script>
         <p role="status"></p></body></html>""",
         False,
     ),
